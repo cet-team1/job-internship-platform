@@ -12,14 +12,22 @@ Rules for everyone working on this project, people and AI assistants alike. Read
 |---|----------|-----------|
 | S1 | **Course project specification** (the instructor's requirements document, Arabic, 2 pages) | **Mandatory.** Every item must be met. It overrides everything else. |
 | S2 | **Project Proposal — Job & Internship Management Platform** (8 pages) | **Project scope.** Defines what we build. Every FR and NFR in it is a commitment. |
-| S3 | **Decisions Log** (Section 11 of this file) | Decisions the team has explicitly approved. They resolve ambiguities in S1/S2. |
+| S3 | **Decisions Log** (Section 11 of this file) | Decisions explicitly approved by a team member, each recorded with that member's name. They resolve ambiguities in S1/S2. |
 
 Rules:
 1. Build only what S1 and S2 require or what S3 records as approved. Do not invent features, fields, statuses, roles, pages or business rules.
-2. Do not expand, reduce or change scope without the team's explicit approval.
-3. If S1 and S2 disagree, or either is silent on something the code needs, **stop and ask** (Section 10 lists the known cases). Never resolve it silently.
+2. Do not expand, reduce or change scope without explicit approval (see below).
+3. If S1 and S2 disagree, or either is silent on something the code needs, **stop and ask** a team member (Section 10 lists the known cases). Never resolve it silently.
 4. When a requirement is referenced in code or a summary, cite its ID (e.g. `FR8`, `S1-SEC-3`).
 5. Use the official terms in `GLOSSARY.md` (Post, Student, Applicant, Suspended, Closed, Expired, …) in code, comments and documentation. Page names follow the S2 site map instead (Section 8).
+
+### Authority and approval
+- **Equal authority:** both members are equal Owners of the GitHub organization (Section 15) and have equal authority. Neither has a veto.
+- **Approval** means an explicit decision by **any one** team member, recorded in Section 11 with that member's name. Wherever this file says "approval" or "approved", this is what it means.
+- Either member may make or change any decision alone: scope, architecture, schema, this file, and decisions the other member made. No change needs the other member's agreement before it is built or merged.
+- A decision stays in effect until either member replaces it. When two decisions conflict, the one merged most recently is in effect.
+- Neither Owner removes or demotes the other, changes the other's access, or deletes the organization or the repository. Leaving or giving up ownership happens only by one's own choice.
+- For an AI assistant, approval comes from the member it is working with.
 
 ---
 
@@ -160,7 +168,7 @@ Online interviews or video calls, payments, mobile applications, AI-based CV ana
 | Editor / VCS | VS Code, Git/GitHub |
 
 Stack rules:
-- **No frameworks or libraries** (Laravel, Symfony, Bootstrap, Tailwind, jQuery, React and so on) unless the team approves one explicitly. Neither document mentions any; the course is about applying PHP, MVC, sessions and Fetch directly.
+- **No frameworks or libraries** (Laravel, Symfony, Bootstrap, Tailwind, jQuery, React and so on) unless one is explicitly approved. Neither document mentions any; the course is about applying PHP, MVC, sessions and Fetch directly.
 - **No new dependency of any kind** (Composer package, npm package, CDN script) without approval. If something seems to need one, explain the trade-off and ask.
 - **Approved exception:** PHPMailer, copied into `lib/PHPMailer/` (no Composer), for email only (D-Q4).
 - **Versions (D-Q11):** target the latest official XAMPP, 8.2.12: **PHP 8.2** and **MariaDB 10.4**. XAMPP ships MariaDB, the MySQL-compatible server, which satisfies S1-DB-1. Write SQL that runs on both MySQL 8 and MariaDB 10.4; avoid engine-specific features.
@@ -213,7 +221,7 @@ Relationships: users→companies and users→students are 1:0..1 (an admin has n
 Database rules:
 1. The schema above is the baseline. **Do not add, rename or remove a table or column, or change a relationship, without approval.** Raise new gaps in Section 10.
 2. Every FK is a real constraint with the `ON DELETE` rule in the table above.
-3. Data types, lengths and the indexes needed for search (title, type, category, location, status) must be proposed and approved before the first schema is written.
+3. Data types, lengths and the indexes needed for search (title, type, category, location, status) must be proposed and approved (Section 1) before the first schema is written.
 4. Application status changes are written to `applications.status` **and** `application_status_history` in one transaction. The two must never drift apart.
 5. Keep the schema file, the Models and the report's ER diagram consistent. If one changes, flag the others.
 6. Seed data lives in `database/seed.sql`: the first admin account (D-Q10) and the category list above (D-Q9). The seed admin's password must be a placeholder that the README tells whoever installs the project to change. Never put a real password in the repo.
@@ -328,75 +336,77 @@ These are mandatory (S1 §5, S2 Security NFR). Apply them to every feature, not 
 
 ## 10. Open questions
 
-Not resolved. Do not decide these alone. Ask the team **one question at a time**, starting with whichever the current task depends on. When answered, move the decision into Section 11 and delete the question here.
+Not resolved. Never decide these silently: either member may decide one (Section 1), and an AI assistant asks the member it is working with, **one question at a time**, starting with whichever the current task depends on. When decided, move the decision into Section 11 with the deciding member's name and delete the question here.
 
 - **Q28 — SMTP account.** Which SMTP account sends the emails? Needed only when email is implemented; until then mail goes to the log. Recommendation (not yet approved): a new Gmail account created for the project, with an app password, not a personal account.
 - **Q29 — Supervisor confirmation.** Results of asking the supervisor about D-Q1 and D-Q2, once the team has asked.
 
 ---
 
-## 11. Decisions Log (approved by the team)
+## 11. Decisions Log
 
-Record each decision once the team explicitly approves it. A recommendation the team has not approved does not go here. "Recommended" means the team accepted the recommendation recorded in the section shown.
+Record each decision once a team member explicitly approves it (Section 1). **By** names who decided: `Abdalmalek`, `Jehad`, or `Both` for a decision made together; every row before Self-merge is `Both`. A recommendation nobody has approved does not go here. "Recommended" means the deciding member accepted the recommendation recorded in the section shown. A replaced decision stays in the log, marked *(superseded by <Ref>, <date>)*, and a new row states the rule now in effect.
 
-| Date | Ref | Decision |
-|---|---|---|
-| 2026-11-22 | D-Q1 | Admin "products" = job posts, "orders" = applications. Team will confirm with the supervisor. (§3) |
-| 2026-11-22 | D-Q2 | Purchase tracking is not applicable; the application status timeline is the equivalent. Team will confirm with the supervisor. (§3) |
-| 2026-11-22 | D-Q3 | PDO. (§5) |
-| 2026-11-22 | D-Q4 | Recommended: PHPMailer vendored without Composer, SMTP, with a log-to-file fallback. (§5, §8) |
-| 2026-11-22 | D-Q5 | `users.is_active` column; suspended users can't log in. (§6, §8) |
-| 2026-11-22 | D-Q6 | Any status can be set at any time by the company or admin; every change is logged. No student withdrawal (not in scope). (§8) |
-| 2026-11-22 | D-Q7 | First history row `NULL → Submitted` is written on apply; `changed_by` column added. (§6) |
-| 2026-11-22 | D-Q8 | Recommended: protect data with RESTRICT; suspend or close instead of delete. (§6) |
-| 2026-11-22 | D-Q10 | First admin is seeded; admin can create users of any role, including admins. (§6, §8) |
-| 2026-11-22 | D-Q11 | Latest official XAMPP (8.2.12): PHP 8.2, MariaDB 10.4. (§5) |
-| 2026-11-22 | D-Q12 | Recommended: front controller and the folder tree in §7. |
-| 2026-11-22 | D-Q13 | Recommended password policy. (§9) |
-| 2026-11-22 | D-Q14 | Recommended logo rules. (§9) |
-| 2026-11-22 | D-Q15 | CV max 5 MB, logo max 2 MB, page size 10. (§9) |
-| 2026-11-22 | D-Q16 | CVs downloadable only by the owner, a company the student applied to with that CV, and the admin; not public, not guests. (§9) Wording confirmed 2026-11-23. |
-| 2026-11-22 | D-Q17 | `jobs.status` is `open`/`closed`; students can't apply to closed or expired posts. (§6, §8) |
-| 2026-11-22 | D-Q18 | One default CV per student; rules in §8. |
-| 2026-11-22 | D-Q19 | UNIQUE (student_id, job_id) on `saved_jobs`. (§6) |
-| 2026-11-22 | D-Q20 | Admin has full control over companies and applications. (§8) |
-| 2026-11-22 | D-Q21 | Companies see the full profile of their own applicants. (§8) |
-| 2026-11-22 | D-Q22 | Cover letter is optional plain text. (§6) |
-| 2026-11-22 | D-Q23 | Location is a fixed list (contents in D-Q23b). (§6) |
-| 2026-11-22 | D-Q24 | Bilingual UI: English and Arabic, with RTL. (§8) |
-| 2026-11-22 | D-Q25 | Registration email is a welcome message; no address verification for now. (§8) |
-| 2026-11-22 | Rule | Admin can't suspend or delete themselves or the last active admin (lock-out safety, part of the D-Q8 recommendation). (§8) |
-| 2026-11-23 | Review | The rules were checked against S1 and S2. S1-BE-5 reworded to "use cookies"; admin powers listed per entity; UNIQUE on `companies.user_id` / `students.user_id` marked (+). The other additions (`is_active`, `changed_by`, `saved_jobs` UNIQUE, PHPMailer, fixed city list, admin-creates-admins, lock-out rule) and the bilingual UI (D-Q24) are kept. (§2, §6, §8) |
-| 2026-11-23 | D-Q9 | Fixed list of 10 seeded categories, no CRUD; Arabic names stored in `categories.name_ar` (+). (§6) |
-| 2026-11-23 | D-Q23b | 12 Libyan cities plus Remote; keys in config, display names in the lang files. (§6) |
-| 2026-11-23 | D-Q26 | English is the default language. Emails contain both languages, English first, with a two-language subject. (§8) |
-| 2026-11-23 | D-Q27 | Closed and expired posts are hidden from public browse and search, still visible to their company, the admin, and students who saved or applied to them; a passed deadline counts as closed without changing `jobs.status`. (§8) |
-| 2026-11-23 | Terms | `GLOSSARY.md` holds the official terms. Page names follow the S2 site map. (§1, §8) |
-| 2026-11-23 | Rules files | `PROJECT_RULES.md` is the single source of truth. `CLAUDE.md` only points to it and holds no rules of its own. Both are committed. (§7) |
-| 2026-11-23 | Approval | "The team approves" means both members; every change to this file goes through a pull request reviewed by the other member. (§15) |
-| 2026-11-23 | Repo | Private repository on GitHub Free under the owner's account, no licence; branch rules are kept by agreement. Project folder `C:\xampp\htdocs\job-internship-platform` on both machines. (§15) |
-| 2026-11-23 | Branches | Permanent `main` (production) and `dev` (integration, default branch); feature branches from `dev`; no direct pushes to either. (§15) |
-| 2026-11-23 | Merging | Squash merge into `dev`, merge commit into `main`; rebase merging off; merged branches deleted automatically. (§15) |
-| 2026-11-23 | Releases | `v0.1`, `v0.9`, `v1.0`, each after the §13 checklist passes on `dev`. (§15) |
-| 2026-11-23 | Attribution | No AI-tool attribution anywhere; commits use each member's GitHub no-reply email. (§15) |
-| 2026-11-23 | Tracking | One issue per work item, labels, milestones matching releases, and a project board. (§15) |
-| 2026-11-23 | Work split | Abdalmalek: foundation core and the public + Student area. Jehad: database, auth and the Company + Admin area. (§15) |
-| 2026-11-23 | Privacy | The repository holds no student IDs, full legal names, supervisor name, institution or course details; the team is listed as "Abdalmalek Marsoka, Jehad Al-Fantazi". To remove them from history, the initial commit was amended and force-pushed once, before anyone cloned the repository; a one-time exception to the no-direct-push rule. (§15) |
+| Date | Ref | By | Decision |
+|---|---|---|---|
+| 2026-11-22 | D-Q1 | Both | Admin "products" = job posts, "orders" = applications. Team will confirm with the supervisor. (§3) |
+| 2026-11-22 | D-Q2 | Both | Purchase tracking is not applicable; the application status timeline is the equivalent. Team will confirm with the supervisor. (§3) |
+| 2026-11-22 | D-Q3 | Both | PDO. (§5) |
+| 2026-11-22 | D-Q4 | Both | Recommended: PHPMailer vendored without Composer, SMTP, with a log-to-file fallback. (§5, §8) |
+| 2026-11-22 | D-Q5 | Both | `users.is_active` column; suspended users can't log in. (§6, §8) |
+| 2026-11-22 | D-Q6 | Both | Any status can be set at any time by the company or admin; every change is logged. No student withdrawal (not in scope). (§8) |
+| 2026-11-22 | D-Q7 | Both | First history row `NULL → Submitted` is written on apply; `changed_by` column added. (§6) |
+| 2026-11-22 | D-Q8 | Both | Recommended: protect data with RESTRICT; suspend or close instead of delete. (§6) |
+| 2026-11-22 | D-Q10 | Both | First admin is seeded; admin can create users of any role, including admins. (§6, §8) |
+| 2026-11-22 | D-Q11 | Both | Latest official XAMPP (8.2.12): PHP 8.2, MariaDB 10.4. (§5) |
+| 2026-11-22 | D-Q12 | Both | Recommended: front controller and the folder tree in §7. |
+| 2026-11-22 | D-Q13 | Both | Recommended password policy. (§9) |
+| 2026-11-22 | D-Q14 | Both | Recommended logo rules. (§9) |
+| 2026-11-22 | D-Q15 | Both | CV max 5 MB, logo max 2 MB, page size 10. (§9) |
+| 2026-11-22 | D-Q16 | Both | CVs downloadable only by the owner, a company the student applied to with that CV, and the admin; not public, not guests. (§9) Wording confirmed 2026-11-23. |
+| 2026-11-22 | D-Q17 | Both | `jobs.status` is `open`/`closed`; students can't apply to closed or expired posts. (§6, §8) |
+| 2026-11-22 | D-Q18 | Both | One default CV per student; rules in §8. |
+| 2026-11-22 | D-Q19 | Both | UNIQUE (student_id, job_id) on `saved_jobs`. (§6) |
+| 2026-11-22 | D-Q20 | Both | Admin has full control over companies and applications. (§8) |
+| 2026-11-22 | D-Q21 | Both | Companies see the full profile of their own applicants. (§8) |
+| 2026-11-22 | D-Q22 | Both | Cover letter is optional plain text. (§6) |
+| 2026-11-22 | D-Q23 | Both | Location is a fixed list (contents in D-Q23b). (§6) |
+| 2026-11-22 | D-Q24 | Both | Bilingual UI: English and Arabic, with RTL. (§8) |
+| 2026-11-22 | D-Q25 | Both | Registration email is a welcome message; no address verification for now. (§8) |
+| 2026-11-22 | Rule | Both | Admin can't suspend or delete themselves or the last active admin (lock-out safety, part of the D-Q8 recommendation). (§8) |
+| 2026-11-23 | Review | Both | The rules were checked against S1 and S2. S1-BE-5 reworded to "use cookies"; admin powers listed per entity; UNIQUE on `companies.user_id` / `students.user_id` marked (+). The other additions (`is_active`, `changed_by`, `saved_jobs` UNIQUE, PHPMailer, fixed city list, admin-creates-admins, lock-out rule) and the bilingual UI (D-Q24) are kept. (§2, §6, §8) |
+| 2026-11-23 | D-Q9 | Both | Fixed list of 10 seeded categories, no CRUD; Arabic names stored in `categories.name_ar` (+). (§6) |
+| 2026-11-23 | D-Q23b | Both | 12 Libyan cities plus Remote; keys in config, display names in the lang files. (§6) |
+| 2026-11-23 | D-Q26 | Both | English is the default language. Emails contain both languages, English first, with a two-language subject. (§8) |
+| 2026-11-23 | D-Q27 | Both | Closed and expired posts are hidden from public browse and search, still visible to their company, the admin, and students who saved or applied to them; a passed deadline counts as closed without changing `jobs.status`. (§8) |
+| 2026-11-23 | Terms | Both | `GLOSSARY.md` holds the official terms. Page names follow the S2 site map. (§1, §8) |
+| 2026-11-23 | Rules files | Both | `PROJECT_RULES.md` is the single source of truth. `CLAUDE.md` only points to it and holds no rules of its own. Both are committed. (§7) |
+| 2026-11-23 | Approval | Both | "The team approves" means both members; every change to this file goes through a pull request reviewed by the other member. (§15) *(superseded by Self-merge, 2026-11-23)* |
+| 2026-11-23 | Repo | Both | Private repository on GitHub Free under the owner's account, no licence; branch rules are kept by agreement. Project folder `C:\xampp\htdocs\job-internship-platform` on both machines. (§15) *(superseded by Organization, 2026-11-23)* |
+| 2026-11-23 | Branches | Both | Permanent `main` (production) and `dev` (integration, default branch); feature branches from `dev`; no direct pushes to either. (§15) |
+| 2026-11-23 | Merging | Both | Squash merge into `dev`, merge commit into `main`; rebase merging off; merged branches deleted automatically. (§15) |
+| 2026-11-23 | Releases | Both | `v0.1`, `v0.9`, `v1.0`, each after the §13 checklist passes on `dev`. (§15) |
+| 2026-11-23 | Attribution | Both | No AI-tool attribution anywhere; commits use each member's GitHub no-reply email. (§15) |
+| 2026-11-23 | Tracking | Both | One issue per work item, labels, milestones matching releases, and a project board. (§15) |
+| 2026-11-23 | Work split | Both | Abdalmalek: foundation core and the public + Student area. Jehad: database, auth and the Company + Admin area. (§15) |
+| 2026-11-23 | Privacy | Both | The repository holds no student IDs, full legal names, supervisor name, institution or course details; the team is listed as "Abdalmalek Marsoka, Jehad Al-Fantazi". To remove them from history, the initial commit was amended and force-pushed once, before anyone cloned the repository; a one-time exception to the no-direct-push rule. (§15) |
+| 2026-11-23 | Self-merge | Both | Both members have equal authority; neither has a veto. Approval is an explicit decision by any one member, recorded with that member's name. Either member may decide or change anything alone, including this file and the other member's decisions, and merges their own pull requests. Reviews are optional and advisory; the author never has to wait for one. The author runs the §13 checks before merging and states in the PR what was tested. A PR that adds, changes or replaces a decision tags the other member, for awareness only. When two decisions conflict, the one merged most recently is in effect. Agreed by both members under the previous Approval rule. (§1, §10, §12, §15) |
+| 2026-11-23 | Organization | Both | The repository and the project board belong to the GitHub Free organization `cet-team1`, with both members as Owners. Neither Owner removes or demotes the other, changes the other's access, or deletes the organization or the repository. Private repository, no licence; branch protection isn't available for private repositories on Free, so the branch rules are kept by agreement. Project folder `C:\xampp\htdocs\job-internship-platform` on both machines. (§1, §15) |
 
 ---
 
 ## 12. Working agreement
 
 1. **Before a feature:** re-read the relevant FRs and S1 items, inspect the existing code it touches, and check Sections 10–11 for related decisions.
-2. **Questions:** if an important requirement or architectural choice is unclear, ask the team **one question at a time**. Give a short recommendation when alternatives exist.
+2. **Questions:** if an important requirement or architectural choice is unclear, ask the member you are working with **one question at a time**. Give a short recommendation when alternatives exist.
 3. **Explain** significant technical decisions briefly: what, why, and the alternatives.
-4. **Wait for the team's approval** before any significant architectural or scope decision. A recommendation is not approval; silence is not approval.
+4. **Wait for explicit approval** (Section 1) from the member you are working with before any significant architectural or scope decision. A recommendation is not approval; silence is not approval.
 5. **Stay in scope of the task:** no unrelated refactors, renames, reformatting or "while I'm here" changes.
-6. **Never overwrite or delete existing work** (code, data, uploads, the database, this file's approved content) without the team's permission.
-7. **Git:** follow Section 15. AI assistants do not create branches, commits, tags, issues or pull requests unless a team member explicitly asks.
-8. **Problems in the requirements:** report them; never make an arbitrary call. Add new ones to Section 10.
+6. **Never overwrite or delete existing work** (code, data, uploads, the database, this file's approved content) without a team member's explicit permission.
+7. **Git:** follow Section 15. AI assistants do not create branches, commits, tags, issues or pull requests, and do not merge, unless a team member explicitly asks.
+8. **Problems in the requirements:** report them to the member you are working with; never make an arbitrary call. Add new ones to Section 10.
 9. **After every task, report:** what changed (files), which requirement IDs it addresses, what was tested and how, and anything left open.
-10. **Keep this file current:** with the team's approval, record decisions in Section 11 and remove answered questions from Section 10.
+10. **Keep this file current:** with approval (Section 1), record decisions in Section 11 with the deciding member's name, and remove answered questions from Section 10.
 
 ---
 
@@ -424,7 +434,7 @@ AI assistants draft the report or presentation only when asked.
 
 ## 15. Git workflow
 
-The repository is private, on GitHub Free, owned by Abdalmalek, with Jehad as a collaborator with write access. GitHub Free can't enforce branch protection on a private repository, so every rule below is a team agreement that both members keep.
+The repository is private and belongs, with the project board, to the GitHub Free organization `cet-team1`. Both members are Owners with identical rights; neither has a veto, and neither removes, demotes or restricts the other (Section 1). GitHub Free can't enforce branch protection on a private repository, so the branch rules below are an agreement both members keep.
 
 ### Branches
 - **`main`** — production. Contains only stable, tested releases that are ready for submission.
@@ -435,10 +445,12 @@ The repository is private, on GitHub Free, owned by Abdalmalek, with Jehad as a 
 - **No direct pushes to `main` or `dev`.** The only exception is the initial commit on `main`, which exists before `dev`.
 
 ### Pull requests and review
-- Every change reaches `dev` through a pull request from a feature branch. The **other member** reviews and tests it before it is merged; nobody merges their own pull request.
+- Every change reaches `dev` through a pull request from a feature branch. The **author** runs the Section 13 checks, states in the PR what was tested and how, and merges it.
+- Review is optional and advisory. Either member may ask the other to review a PR, but the author never has to wait for a review or an approval before merging.
+- A PR that adds, changes or replaces a decision tags the other member in its description, for awareness only.
 - The PR title starts with the requirement ID when applicable (e.g. `FR5: CV upload`); the description links its issue (`Closes #12`).
 - Feature branch → `dev`: **squash merge**. `dev` → `main`: **merge commit**. Rebase merging is disabled. Merged feature branches are deleted automatically.
-- Changes to this file follow the same path, so every rule or decision change is approved by both members.
+- Changes to this file follow the same path. Either member may change it alone; Section 11 records who decided.
 
 ### Commits
 - The message starts with the requirement ID when applicable: `FR5: add CV upload validation`.
@@ -446,7 +458,7 @@ The repository is private, on GitHub Free, owned by Abdalmalek, with Jehad as a 
 - **No AI attribution:** no AI-tool attribution, co-author lines or tool names in commits, pull requests, issues, files or repository settings. Commits are authored only by the team members. The `CLAUDE.md` pointer file is the one allowed exception, by file name only.
 
 ### Releases
-A release is a pull request from `dev` into `main`, opened only after the Section 13 checklist passes on `dev`. Each release is tagged on `main`:
+A release is a pull request from `dev` into `main`, opened only after the Section 13 checklist passes on `dev`. Either member may open and merge it. Each release is tagged on `main` right after the merge:
 - **`v0.1`** — foundation done (end of Phase 1).
 - **`v0.9`** — all features done (end of Phase 2).
 - **`v1.0`** — tested and polished; the version submitted (end of Phase 3).
@@ -459,9 +471,11 @@ A release is a pull request from `dev` into `main`, opened only after the Sectio
 | 2 — Features | Public + Student: browse and live search (FR7), post details, student profile (FR4), CVs (FR5), apply (FR8), Saved Jobs (FR10), My Applications and timeline (FR9) | Company + Admin: company profile and logo (FR4), posts (FR6), applicants and status updates (FR9), Mailer (FR11), admin dashboard (FR12), manage users, companies, posts, applications (FR3) |
 | 3 — Testing and polish | Each member tests the other's features against Section 13; both share the Arabic/RTL, responsive, tooltip and pagination passes | |
 
+The split is the plan of who does what, not a limit: either member may work in the other's area or change the other's code.
+
 The two areas meet in the Application model: the student side creates applications, the company/admin side changes their status. Agree on its methods before Phase 2 starts.
 
-Shared files (`config/routes.php`, `lang/en.php`, `lang/ar.php`, `database/schema.sql`, the menu): each member adds only to their own section. Merge `dev` into your feature branch daily. Schema changes go only through a reviewed pull request.
+Shared files (`config/routes.php`, `lang/en.php`, `lang/ar.php`, `database/schema.sql`, the menu): to avoid merge conflicts, each member adds to their own section; this is advice, not a restriction. Merge `dev` into your feature branch daily. Schema changes go through a pull request like every other change.
 
 ### Tracking
 - One GitHub issue per piece of work: each FR, infrastructure tasks, the report and the presentation. Each issue is assigned to the member who owns that area.
