@@ -264,7 +264,7 @@ project-root/
 
 ### Naming
 - **Database:** snake_case, as in Section 6.
-- **PHP:** classes `PascalCase` (`JobController`, `Application`), methods and variables `camelCase`, constants `UPPER_SNAKE_CASE`. One class per file, file name = class name.
+- **PHP:** classes `PascalCase` (`PostController`, `Application`), methods and variables `camelCase`, constants `UPPER_SNAKE_CASE`. One class per file, file name = class name.
 - **Views:** grouped by area/role folder, lowercase file names.
 - **JS/CSS:** camelCase in JS; kebab-case CSS classes and file names.
 - Role names and status values are defined once as constants and reused everywhere (PHP, SQL, JS). Never hard-code the strings in multiple places.
@@ -280,7 +280,7 @@ project-root/
 
 - **Consistency:** every feature is implemented on both sides. A button exists only if the endpoint exists; an endpoint exists only if the feature is specified. Role checks in the UI are cosmetic; the server always enforces them.
 - **Validation:** validate on the client (JS, for UX) **and** on the server (authoritative, S1-BE-3, S1-SEC-1). Server validation never relies on client validation.
-- **Feedback (FR13, S1-FE-5):** every create/update/delete/apply/upload/login action shows a clear success or error message. Use the post-redirect-get pattern for normal forms with a session flash message. Fetch endpoints return JSON with a consistent shape (success flag, message, data or errors) agreed once and reused.
+- **Feedback (FR13, S1-FE-5):** every create/update/delete/apply/upload/login action shows a clear success or error message. Use the post-redirect-get pattern for normal forms with a session flash message. Fetch endpoints return JSON with a consistent shape (success flag, message, data or errors) agreed once and reused (Section 16).
 - **Fetch (S1-BE-9, FR7):** live search and filters must use Fetch; S2 also names status updates. Fetch endpoints enforce the same auth, role and CSRF checks as normal forms.
 - **Errors:** users see friendly messages; technical details go to logs only. Never show SQL errors, stack traces or file paths in the browser.
 - **Pagination:** all lists that can grow (posts, applicants, users, applications) are paginated.
@@ -294,8 +294,8 @@ project-root/
 - **Default CV (D-Q18):** each student has at most one default CV. The first upload becomes the default automatically; choosing a new default clears the old one in the same transaction. If the default is deleted, the most recent remaining CV becomes the default.
 - **Company view of applicants (D-Q21):** a company sees the full student profile (name, email, phone, university, major, skills, bio), the CV and the cover letter, but only for students who applied to its own posts. There is no browsing of all students.
 - **Admin powers (D-Q10, D-Q20):** the admin can create users of any role, including other admins. Per entity (deletes follow Section 6; "moderate any post" in FR6 means edit, close or delete):
-  - **Users:** add, view, edit, suspend, delete.
-  - **Companies:** view, edit, suspend (through the company's user account), delete.
+  - **Users:** add, view, edit, suspend, activate (lift a suspension), delete.
+  - **Companies:** view, edit, suspend, activate and delete (the last three through the company's user account).
   - **Posts:** view, edit, close or reopen, delete.
   - **Applications:** view, change status, delete.
 
@@ -382,6 +382,11 @@ Record each decision once the team explicitly approves it. A recommendation the 
 | 2026-11-23 | Tracking | One issue per work item, labels, milestones matching releases, and a project board. (§15) |
 | 2026-11-23 | Work split | Abdalmalek: foundation core and the public + Student area. Jehad: database, auth and the Company + Admin area. (§15) |
 | 2026-11-23 | Privacy | The repository holds no student IDs, full legal names, supervisor name, institution or course details; the team is listed as "Abdalmalek Marsoka, Jehad Al-Fantazi". To remove them from history, the initial commit was amended and force-pushed once, before anyone cloned the repository; a one-time exception to the no-direct-push rule. (§15) |
+| 2026-11-23 | Contracts | URL rules, route table, JSON format, Fetch use, access failures, translation keys and controller list are fixed in §16. In code and URLs the concept is **Post** (`PostController`, `/posts`); the `jobs` table name stays inside the model; page names still follow the site map. (§7, §16) |
+| 2026-11-23 | D-Q5b | The admin can lift a suspension (`activate`). Companies are suspended, activated and deleted through their user account. (§8, §16) |
+| 2026-11-23 | Reopen | Only the admin can reopen a Closed post; a company can close its own post but not reopen it. (§8, §16) |
+| 2026-11-23 | Passwords | No self-service password change or reset (not in S2). The admin can set a new password when editing a user, under the D-Q13 policy. (§9, §16) |
+| 2026-11-23 | Login landing | After login, every role lands on its own dashboard (FR2); there is no return to the previous page. (§16) |
 
 ---
 
@@ -472,3 +477,141 @@ Shared files (`config/routes.php`, `lang/en.php`, `lang/ar.php`, `database/schem
 - Both members work in `C:\xampp\htdocs\job-internship-platform`, so local URLs match.
 - Each member has their own local database, built from `database/schema.sql`. Never share one database.
 - Local editor and assistant settings folders are excluded per machine in `.git/info/exclude`, not in `.gitignore`.
+
+---
+
+## 16. Interface contracts
+
+Agreements both members code against (issue #1). Change them only through a reviewed pull request, like the rest of this file.
+
+### URL rules
+- **Term:** code and URLs use **Post** (`/posts`, `PostController`, `Post` model). The `Post` model reads and writes the `jobs` table. Page names in the UI still follow the S2 site map ("Browse Jobs / Internships", "Saved Jobs", …).
+- **Base path:** the app runs under `http://localhost/job-internship-platform/`. The base URL comes from config and is never hard-coded; links are built through one helper.
+- **Areas:** public pages have no prefix. Each role's pages live under `/student`, `/company` or `/admin`, and the prefix root is that role's dashboard. The router checks the role per prefix; controllers still check ownership (§9.6).
+- **Methods:** only `GET` and `POST`. Every change is a `POST` to a URL ending in a verb (`…/delete`, `…/close`). No `PUT`/`DELETE`, no `_method` field.
+- **Forms:** a form submits to its own URL (`GET` shows it, `POST` saves it). A validation failure shows the same form again with the errors and the entered values; success redirects with a flash message.
+- **IDs:** numeric database IDs (`/posts/{id}`).
+- **Language:** not in the URL. The switcher on every page sends `POST /language` with a CSRF token, which sets the session and the cookie and redirects back to the same page.
+- **Fetch:** Fetch endpoints live under `/api/…`, always return JSON, and never redirect. Pages outside `/api` always return HTML.
+- **Shared URLs:** two URLs are used by more than one role and sit outside the role prefixes: `GET /cvs/{id}` (D-Q16 check inside) and `POST /api/applications/{id}/status` (the owning company or the admin, one code path, D-Q6).
+
+### Route table
+
+Who may call each route: **all** = anyone including guests; **guest** = not logged in.
+
+**Public and shared**
+
+| Method | URL | Controller@method | Who |
+|---|---|---|---|
+| GET | `/` | HomeController@index | all |
+| GET | `/posts` | PostController@index | all |
+| GET | `/posts/{id}` | PostController@show | all (Closed posts per D-Q27) |
+| GET | `/api/posts/search` | PostController@search | all |
+| GET, POST | `/posts/{id}/apply` | ApplicationController@create / @store | student |
+| GET | `/register` | AuthController@register | guest |
+| GET, POST | `/register/student` | AuthController@registerStudentForm / @registerStudent | guest |
+| GET, POST | `/register/company` | AuthController@registerCompanyForm / @registerCompany | guest |
+| GET, POST | `/login` | AuthController@loginForm / @login | guest |
+| POST | `/logout` | AuthController@logout | logged in |
+| POST | `/language` | LanguageController@switch | all |
+| GET | `/cvs/{id}` | CvController@download | CV owner, a company that received an application with it, admin |
+| POST | `/api/applications/{id}/status` | ApplicationController@updateStatus | owning company, admin |
+
+**Student** (`/student`, role `student`)
+
+| Method | URL | Controller@method |
+|---|---|---|
+| GET | `/student` | StudentController@dashboard |
+| GET, POST | `/student/profile` | StudentController@profile / @updateProfile (CVs are managed on the same page) |
+| POST | `/student/cvs/upload` | CvController@upload |
+| POST | `/student/cvs/{id}/default` | CvController@setDefault |
+| POST | `/student/cvs/{id}/delete` | CvController@delete |
+| GET | `/student/saved` | SavedPostController@index |
+| POST | `/api/student/posts/{id}/save` | SavedPostController@save |
+| POST | `/api/student/posts/{id}/unsave` | SavedPostController@unsave |
+| GET | `/student/applications` | StudentController@applications |
+| GET | `/student/applications/{id}` | StudentController@application (with the Timeline) |
+
+**Company** (`/company`, role `company`)
+
+| Method | URL | Controller@method |
+|---|---|---|
+| GET | `/company` | CompanyController@dashboard |
+| GET, POST | `/company/profile` | CompanyController@profile / @updateProfile (logo in the same form) |
+| GET | `/company/posts` | CompanyPostController@index |
+| GET, POST | `/company/posts/create` | CompanyPostController@create / @store |
+| GET, POST | `/company/posts/{id}/edit` | CompanyPostController@edit / @update |
+| POST | `/company/posts/{id}/close` | CompanyPostController@close |
+| POST | `/company/posts/{id}/delete` | CompanyPostController@delete |
+| GET | `/company/applicants` (optional `?post={id}`) | ApplicantController@index |
+| GET | `/company/applicants/{id}` | ApplicantController@show (`{id}` is the application ID) |
+
+A company can't reopen a Closed post; only the admin can.
+
+**Admin** (`/admin`, role `admin`)
+
+| Method | URL | Controller@method |
+|---|---|---|
+| GET | `/admin` | AdminController@dashboard |
+| GET | `/admin/users` | AdminUserController@index |
+| GET, POST | `/admin/users/create` | AdminUserController@create / @store |
+| GET, POST | `/admin/users/{id}` | AdminUserController@show / @update (optional new password) |
+| POST | `/admin/users/{id}/suspend` | AdminUserController@suspend |
+| POST | `/admin/users/{id}/activate` | AdminUserController@activate |
+| POST | `/admin/users/{id}/delete` | AdminUserController@delete |
+| GET | `/admin/companies` | AdminCompanyController@index |
+| GET, POST | `/admin/companies/{id}` | AdminCompanyController@show / @update |
+| GET | `/admin/posts` | AdminPostController@index |
+| GET, POST | `/admin/posts/{id}` | AdminPostController@show / @update |
+| POST | `/admin/posts/{id}/close` | AdminPostController@close |
+| POST | `/admin/posts/{id}/reopen` | AdminPostController@reopen |
+| POST | `/admin/posts/{id}/delete` | AdminPostController@delete |
+| GET | `/admin/applications` | AdminApplicationController@index |
+| GET | `/admin/applications/{id}` | AdminApplicationController@show |
+| POST | `/admin/applications/{id}/delete` | AdminApplicationController@delete |
+
+- On admin pages, one page shows a record's details and, where editing is allowed, its edit form; there are no separate view and edit pages.
+- Manage Companies has no suspend, activate or delete routes of its own: its buttons call the `/admin/users/{id}/…` routes of the company's user account, so the lock-out and D-Q8 checks exist once.
+- There is no self-service password change or reset. The admin's user form has an optional new-password field that follows the D-Q13 policy.
+
+### Controllers
+All flat in `app/Controllers/`, one per area and resource:
+`HomeController`, `AuthController`, `LanguageController`, `PostController`, `ApplicationController`, `CvController`, `SavedPostController`, `StudentController`, `CompanyController`, `CompanyPostController`, `ApplicantController`, `AdminController`, `AdminUserController`, `AdminCompanyController`, `AdminPostController`, `AdminApplicationController`.
+
+Method names: `index`, `show`, `create`, `store`, `edit`, `update`, `delete`, plus action verbs (`close`, `reopen`, `suspend`, `activate`, `setDefault`, `save`, `unsave`, `search`, `updateStatus`, `download`).
+
+### Fetch and JSON
+- **Which actions use Fetch:** live search and filters (FR7), application status updates by the company and the admin (FR9), and Save / unsave (FR10). Every other form is a normal POST with redirect-after-post and a flash message.
+- **Response format:** every `/api` response has exactly these four keys, always present:
+  ```json
+  { "success": true, "message": "…", "data": {}, "errors": null }
+  ```
+  `message` is already translated into the current language. `data` is an object or `null`. `errors` is `null` or an object mapping each form field name to one translated message.
+- **Status codes:** `200` OK · `401` not logged in or Suspended · `403` wrong role, not the owner, or invalid CSRF token · `404` not found · `422` validation failed · `500` server error (generic message; details only in the log).
+- **CSRF:** the layout prints the token in `<meta name="csrf-token">`; Fetch sends it in the `X-CSRF-Token` header. Normal forms send a hidden `csrf_token` field. The `Csrf` class accepts either.
+- **Data, not HTML:** endpoints return data; JS builds the DOM with `textContent` (§9.3). No HTML fragments.
+
+### Search and pagination
+- `GET /posts` and `GET /api/posts/search` take the same query parameters: `q` (title), `type`, `category`, `location`, `page`. `/posts` renders the first results on the server from these parameters, then JS updates them live. Both call one Model method.
+- Every list uses `?page=N` (1-based), page size 10 (§9.11). A paginated JSON `data` is:
+  ```json
+  { "items": [ ], "pagination": { "page": 2, "per_page": 10, "total": 37, "total_pages": 4 } }
+  ```
+  A page number past the end returns an empty `items` list, not an error.
+
+### Access failures on HTML pages
+- Guest on a protected page → redirect to `/login` with a flash message.
+- Suspended user → session ended, redirect to `/login` with the D-Q5 message.
+- Wrong role or not the owner → 403 page. Unknown URL or ID → 404 page. Server error → 500 page with a friendly message, details only in the log.
+- The error pages use the shared layout and lang strings.
+- After login, each role lands on its own dashboard (FR2). The post details page shows a guest a "Log in to apply" link instead of the Apply button.
+
+### Translation keys
+- Each lang file is one **flat** PHP array with dotted keys: lowercase `snake_case` segments, at most three, e.g. `'nav.saved_jobs' => 'Saved Jobs'`. `en.php` and `ar.php` always hold exactly the same keys.
+- The first segment is the area, matching who owns the work: `common`, `nav`, `auth`, `public`, `student`, `company`, `admin`, `email`, plus the shared lists `status`, `type`, `post_status`, `city`, `validation`. Strings used everywhere ("Save", "Cancel") go in `common`.
+- Placeholders are named, in braces: `'student.applied' => 'You applied to {title}.'`. The helper replaces them, and the values are escaped like any other output.
+- Stored values are lowercase `snake_case` constants, and the label key is built from the value:
+  - application status: `submitted`, `under_review`, `interview`, `accepted`, `rejected` → `status.<value>`
+  - post type: `job`, `internship` → `type.<value>`
+  - post state: `open`, `closed` → `post_status.<value>`; an Expired post shows `post_status.closed` (D-Q27)
+  - city: `city.<key>` (D-Q23b)
