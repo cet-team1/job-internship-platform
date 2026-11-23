@@ -1,0 +1,17 @@
+# Local configuration with real credentials
+config/config.php
+
+# Uploaded and generated files: keep the folders, not their contents
+storage/cvs/*
+!storage/cvs/.gitkeep
+storage/logs/*
+!storage/logs/.gitkeep
+public/uploads/logos/*
+!public/uploads/logos/.gitkeep
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,474 @@
+# Project Rules — Job & Internship Management Platform
+
+Rules for everyone working on this project, people and AI assistants alike. Read this whole file before doing any work.
+
+- **Team:** Abdalmalek Marsoka, Jehad Al-Fantazi
+
+---
+
+## 1. Sources of truth
+
+| # | Document | Authority |
+|---|----------|-----------|
+| S1 | **Course project specification** (the instructor's requirements document, Arabic, 2 pages) | **Mandatory.** Every item must be met. It overrides everything else. |
+| S2 | **Project Proposal — Job & Internship Management Platform** (8 pages) | **Project scope.** Defines what we build. Every FR and NFR in it is a commitment. |
+| S3 | **Decisions Log** (Section 11 of this file) | Decisions the team has explicitly approved. They resolve ambiguities in S1/S2. |
+
+Rules:
+1. Build only what S1 and S2 require or what S3 records as approved. Do not invent features, fields, statuses, roles, pages or business rules.
+2. Do not expand, reduce or change scope without the team's explicit approval.
+3. If S1 and S2 disagree, or either is silent on something the code needs, **stop and ask** (Section 10 lists the known cases). Never resolve it silently.
+4. When a requirement is referenced in code or a summary, cite its ID (e.g. `FR8`, `S1-SEC-3`).
+5. Use the official terms in `GLOSSARY.md` (Post, Student, Applicant, Suspended, Closed, Expired, …) in code, comments and documentation. Page names follow the S2 site map instead (Section 8).
+
+---
+
+## 2. Mandatory course requirements (S1)
+
+Translated from the Arabic spec. IDs are ours, for traceability.
+
+### Front-end
+- **S1-FE-1** HTML5 for page structure.
+- **S1-FE-2** CSS3 for styling and layout.
+- **S1-FE-3** JavaScript for interactivity.
+- **S1-FE-4** Responsive design that works across devices.
+- **S1-FE-5** Feedback messages: success and error.
+- **S1-FE-6** Good user experience through a clear, easy-to-use interface.
+
+### Back-end
+- **S1-BE-1** PHP as the server-side language.
+- **S1-BE-2** Efficient form handling.
+- **S1-BE-3** Input validation before processing.
+- **S1-BE-4** Sessions to track users.
+- **S1-BE-5** Use cookies, but never store passwords or sensitive data in them. *(The language cookie, Section 8, satisfies this.)*
+- **S1-BE-6** Admin dashboard to manage: users, products, orders. *(Mapped to our domain in Section 3.)*
+- **S1-BE-7** User roles / permissions (spec example: Admin / User).
+- **S1-BE-8** Strong passwords enforced at registration.
+- **S1-BE-9** AJAX (Fetch API) to update parts of a page without reloading.
+- **S1-BE-10** Organized pages with clear navigation.
+- **S1-BE-11** Email notifications (spec example: booking or order confirmation).
+- **S1-BE-12** Purchase-process tracking "if applicable" (add to cart, payment, order processing, shipping, delivery). *(See D-Q2 in Section 3.)*
+- **S1-BE-13** Tooltips on hover over icons.
+
+### Database
+- **S1-DB-1** MySQL as the DBMS.
+- **S1-DB-2** Correctly normalized design.
+- **S1-DB-3** Full CRUD: Create, Read, Update, Delete.
+- **S1-DB-4** Operations are restricted by user role/permissions.
+- **S1-DB-5** Secure connection between PHP and the database.
+
+### Architecture
+- **S1-AR-1** Clear folders: `Models`, `Views`, `Controllers`.
+- **S1-AR-2** Apply the MVC concept.
+- **S1-AR-3** Separate business logic from the user interface.
+
+### Security ("applied professionally")
+- **S1-SEC-1** Validate all inputs.
+- **S1-SEC-2** SQL-injection protection with prepared statements.
+- **S1-SEC-3** Password hashing with `password_hash()`.
+- **S1-SEC-4** XSS protection.
+- **S1-SEC-5** CSRF protection.
+
+### Deliverables (per group)
+- **S1-DL-1** Complete project files.
+- **S1-DL-2** Project report as PDF, **max 30 pages**, electronic copy only.
+- **S1-DL-3** Presentation, **10 minutes**.
+
+S1 gives **no grading rubric, weights or deadlines**. Do not assume any.
+
+---
+
+## 3. How S1 maps to this project
+
+| S1 item | Our implementation (from S2) |
+|---|---|
+| Admin manages "users" | FR3 manage users; site map also lists "Manage Companies" |
+| Admin manages "products" | Job / internship posts (FR6 moderation, FR12) — adopted (D-Q1), team to confirm with the supervisor |
+| Admin manages "orders" | Applications (FR12, "Manage Applications") — adopted (D-Q1), team to confirm with the supervisor |
+| Roles "Admin / User" | Three roles: `admin`, `company`, `student` (a superset of S1) |
+| Email "booking/order confirmation" | FR11: registration, new application, status change |
+| Purchase tracking (cart → delivery) | Treated as not applicable, since payments are out of scope in S2. The application status lifecycle and timeline (FR9) are presented as the equivalent tracking (D-Q2). Team to confirm with the supervisor. The report and presentation should state this explicitly. |
+| AJAX / Fetch | FR7 live search and filters; S2 §5.3 also says status updates without reload |
+| Tooltips | S2 NFR Usability: tooltips on icons |
+| Feedback messages | FR13 |
+
+---
+
+## 4. Project scope (S2)
+
+### Purpose
+A web app that connects students and job seekers with companies offering jobs and internships. Companies publish opportunities and review applicants. Students build a profile, upload CVs and apply. An admin supervises the system. Each application moves through statuses that both sides can follow.
+
+### Roles
+| Role | Can do (per S2) |
+|---|---|
+| **Student** | Register; edit own profile; upload, list, set default and delete CVs (PDF/DOCX); search and filter posts; save and unsave posts; apply with a selected CV and optional cover letter; view own applications, status and timeline. |
+| **Company** | Register; edit own company profile; add, edit, close and delete own posts; view applicants to own posts; update application status. |
+| **Admin** | Dashboard with statistics; add, view, edit, suspend and delete users; manage companies; moderate any post; manage applications. |
+| **Guest** | Home page, browse and search posts, view post details, register, log in (from the site map). |
+
+### Functional requirements
+| ID | Requirement | Detail |
+|---|---|---|
+| FR1 | Register | Students and companies create accounts. Strong password enforced. |
+| FR2 | Login / Logout | Authenticate, manage sessions, redirect by role. |
+| FR3 | Manage users | Admin adds, views, edits, suspends, deletes users. |
+| FR4 | Manage profile | Student and company edit their own profile. |
+| FR5 | Manage CVs | Student uploads, lists, sets default, deletes CV files (PDF/DOCX). |
+| FR6 | Manage job posts | Company adds, edits, closes, deletes posts. Admin can moderate any post. |
+| FR7 | Display and search | Posts with live search and filters (type, category, location) via Fetch API. |
+| FR8 | Apply | Student applies with a CV and an optional cover letter. |
+| FR9 | Track status | Company updates status; student sees status and timeline. |
+| FR10 | Save jobs | Student saves or removes favorite posts. |
+| FR11 | Email notifications | On registration, new application, status change. |
+| FR12 | Admin dashboard | Statistics plus management tables for users, posts, applications. |
+| FR13 | Feedback messages | Success and error messages after every operation. |
+
+### Application statuses (exact set, FR9 / S2 §2.1)
+`Submitted`, `Under Review`, `Interview`, `Accepted`, `Rejected`. No other statuses. Any status may be set at any time (D-Q6, Section 8).
+
+### Post types
+`job`, `internship` (ER diagram).
+
+### Non-functional requirements
+- **Security:** `password_hash()`; prepared statements; output escaping (XSS); CSRF tokens on **all** forms; validate all inputs; secure session handling; CV uploads checked for type and size, renamed, stored **outside the public web path**.
+- **Performance:** fast pages; indexes on frequently searched columns; Fetch for partial updates; **pagination for long lists**.
+- **Usability:** clear navigation, consistent layout, tooltips on icons, responsive for phones, tablets and desktops, understandable feedback messages.
+- **Maintainability:** MVC with separate Models, Views, Controllers; commented, organized code.
+- **Compatibility:** current Chrome, Edge, Firefox.
+
+### Site map (S2 Figure 1)
+- **Public:** Home → Register; Home → Login; Home → Browse Jobs/Internships (Search & Filter) → Job Details → Apply for Job.
+- **Student:** Student Dashboard → Saved Jobs; Profile & CV Management; My Applications & Status.
+- **Company:** Company Dashboard → Company Profile; Manage Job Posts (Add/Edit/Delete); View Applicants & Update Status.
+- **Admin:** Admin Dashboard → Manage Users; Manage Companies; Manage Job Posts; Manage Applications.
+
+### Explicitly out of scope
+Online interviews or video calls, payments, mobile applications, AI-based CV analysis. Do not build these or lay groundwork for them.
+
+---
+
+## 5. Technology stack (established by S1 and S2)
+
+| Layer | Technology |
+|---|---|
+| Server language | PHP |
+| Database | MySQL (phpMyAdmin for management) |
+| Front-end | HTML5, CSS3 (Flexbox/Grid, media queries), vanilla JavaScript, Fetch API |
+| Local environment | XAMPP (Apache + PHP + MySQL) |
+| Architecture | MVC with `Models/`, `Views/`, `Controllers/` folders |
+| Editor / VCS | VS Code, Git/GitHub |
+
+Stack rules:
+- **No frameworks or libraries** (Laravel, Symfony, Bootstrap, Tailwind, jQuery, React and so on) unless the team approves one explicitly. Neither document mentions any; the course is about applying PHP, MVC, sessions and Fetch directly.
+- **No new dependency of any kind** (Composer package, npm package, CDN script) without approval. If something seems to need one, explain the trade-off and ask.
+- **Approved exception:** PHPMailer, copied into `lib/PHPMailer/` (no Composer), for email only (D-Q4).
+- **Versions (D-Q11):** target the latest official XAMPP, 8.2.12: **PHP 8.2** and **MariaDB 10.4**. XAMPP ships MariaDB, the MySQL-compatible server, which satisfies S1-DB-1. Write SQL that runs on both MySQL 8 and MariaDB 10.4; avoid engine-specific features.
+- **Database access (D-Q3):** PDO only, never MySQLi. One shared connection with `ERRMODE_EXCEPTION`, `EMULATE_PREPARES = false`, `FETCH_ASSOC`, charset `utf8mb4`.
+- **Encoding:** `utf8mb4` everywhere (database, tables, connection, HTML `<meta charset>`), because the UI is bilingual (D-Q24).
+
+---
+
+## 6. Database design (S2 §4.2–4.4)
+
+Normalized to 3NF. Role data is separated from `users`. Status changes are stored in a history table for the timeline. Use these table and column names exactly (snake_case).
+
+Items marked **(+)** are approved additions to the proposal's schema; they must also appear in the report's ER diagram.
+
+| Table | Columns |
+|---|---|
+| `users` | user_id PK, full_name, email UNIQUE, password_hash, role (`admin`/`company`/`student`), phone, **is_active (+)** (default 1), created_at |
+| `companies` | company_id PK, user_id FK→users **UNIQUE (+)**, company_name, description, website, city, logo_path |
+| `students` | student_id PK, user_id FK→users **UNIQUE (+)**, university, major, skills, bio |
+| `cvs` | cv_id PK, student_id FK→students, file_name, stored_name, uploaded_at, is_default |
+| `categories` | category_id PK, name (English), **name_ar (+)** (Arabic) |
+| `jobs` | job_id PK, company_id FK→companies, category_id FK→categories, title, description, type (`job`/`internship`), location, deadline, status (`open`/`closed`) |
+| `applications` | application_id PK, job_id FK→jobs, student_id FK→students, cv_id FK→cvs, cover_letter (plain text, optional), status, applied_at; **UNIQUE (job_id, student_id)** |
+| `application_status_history` | history_id PK, application_id FK→applications, old_status (NULL for the first row), new_status, **changed_by (+)** FK→users (nullable), changed_at |
+| `saved_jobs` | saved_id PK, student_id FK→students, job_id FK→jobs, saved_at; **UNIQUE (student_id, job_id) (+)** |
+
+`jobs.location` and `companies.city` hold a key from one fixed city list kept in config (D-Q23, D-Q23b). The key is validated against that list on the server. Display names come from the lang files (`city.<key>`).
+
+**Cities (D-Q23b):** `tripoli` Tripoli / طرابلس · `benghazi` Benghazi / بنغازي · `misrata` Misrata / مصراتة · `zawiya` Zawiya / الزاوية · `zliten` Zliten / زليتن · `khoms` Khoms / الخمس · `sirte` Sirte / سرت · `sabha` Sabha / سبها · `bayda` Bayda / البيضاء · `tobruk` Tobruk / طبرق · `derna` Derna / درنة · `gharyan` Gharyan / غريان · `remote` Remote / عن بُعد
+
+**Categories (D-Q9):** a fixed seed list; there is no category CRUD. Information Technology / تقنية المعلومات · Engineering / الهندسة · Business & Administration / الأعمال والإدارة · Accounting & Finance / المحاسبة والمالية · Marketing & Sales / التسويق والمبيعات · Design & Media / التصميم والإعلام · Education & Training / التعليم والتدريب · Healthcare / الرعاية الصحية · Customer Service / خدمة العملاء · Other / أخرى
+
+Relationships: users→companies and users→students are 1:0..1 (an admin has neither profile). companies→jobs, categories→jobs, students→cvs, students→applications, jobs→applications, cvs→applications and applications→application_status_history are 1:N. students↔jobs is M:N through `saved_jobs`, and through `applications` with the unique pair.
+
+**Deletion rules (D-Q8: never silently erase important data).** Records with history are protected. The app checks before deleting and tells the user why it can't, and what to do instead.
+
+| FK | ON DELETE | Effect |
+|---|---|---|
+| companies.user_id, students.user_id | CASCADE | The profile goes with the account, but only when nothing below blocks it. |
+| jobs.company_id | RESTRICT | A company with posts can't be deleted. Suspend it instead. |
+| jobs.category_id | RESTRICT | A category in use can't be deleted. |
+| applications.job_id | RESTRICT | A post with applications can't be deleted. Close it instead. |
+| applications.student_id | RESTRICT | A student with applications can't be deleted. Suspend instead. |
+| applications.cv_id | RESTRICT | A CV attached to an application can't be deleted (row and file are kept). Unused CVs delete normally (FR5). |
+| cvs.student_id | CASCADE | Unused CVs go with the student (files removed from disk too). |
+| saved_jobs.student_id, saved_jobs.job_id | CASCADE | Saved posts aren't important data. |
+| application_status_history.application_id | CASCADE | Only when an admin deliberately deletes an application. |
+| application_status_history.changed_by | SET NULL | History survives if the user who made the change is deleted. |
+
+Database rules:
+1. The schema above is the baseline. **Do not add, rename or remove a table or column, or change a relationship, without approval.** Raise new gaps in Section 10.
+2. Every FK is a real constraint with the `ON DELETE` rule in the table above.
+3. Data types, lengths and the indexes needed for search (title, type, category, location, status) must be proposed and approved before the first schema is written.
+4. Application status changes are written to `applications.status` **and** `application_status_history` in one transaction. The two must never drift apart.
+5. Keep the schema file, the Models and the report's ER diagram consistent. If one changes, flag the others.
+6. Seed data lives in `database/seed.sql`: the first admin account (D-Q10) and the category list above (D-Q9). The seed admin's password must be a placeholder that the README tells whoever installs the project to change. Never put a real password in the repo.
+7. Indexes: in addition to PKs, FKs and the UNIQUE keys, index `jobs(status, deadline)`, `jobs(type)`, `jobs(location)`, `jobs(category_id)`, `applications(status)`, plus whatever FR7 search needs on `jobs.title`. Propose the final list with the first schema.
+
+---
+
+## 7. Architecture and code conventions
+
+### Structure
+- MVC is mandatory (S1-AR-1..3). Controllers handle the request, authorization and validation, and call Models. Models hold all SQL and data logic. Views only render; they contain no SQL and no business logic beyond simple display loops and conditions.
+- **Approved layout (D-Q12):** one front controller, `public/index.php`, plus a small router that maps URLs to `Controller@method`. Apache `mod_rewrite` (enabled in XAMPP) sends every request to it. Pages are not separate PHP entry files.
+
+```
+project-root/
+├── public/                  # the only web-facing folder
+│   ├── index.php            # front controller
+│   ├── .htaccess            # rewrite all requests to index.php
+│   ├── assets/{css,js,img}/
+│   └── uploads/logos/       # company logos (public by design)
+├── app/
+│   ├── Controllers/         # S1-AR-1
+│   ├── Models/              # S1-AR-1
+│   ├── Views/               # S1-AR-1: layouts/, partials/, public/, auth/, student/, company/, admin/, emails/
+│   ├── Core/                # Router, Database, Session, Auth, Csrf, Validator, View, Upload, Mailer, Lang
+│   └── helpers.php          # small global helpers (escape, url, flash, trans)
+├── config/
+│   ├── config.example.php   # committed, placeholder values
+│   ├── config.php           # real values, git-ignored
+│   └── routes.php
+├── lang/{en.php, ar.php}    # all UI strings (D-Q24)
+├── database/{schema.sql, seed.sql}
+├── storage/
+│   ├── cvs/                 # CV files, never web-reachable
+│   └── logs/                # app.log, mail.log
+├── lib/PHPMailer/           # vendored (D-Q4)
+├── .htaccess                # root: send everything to public/
+├── .gitignore
+├── CLAUDE.md                # pointer to PROJECT_RULES.md for the coding assistant
+├── GLOSSARY.md              # official domain terms
+├── PROJECT_RULES.md         # this file: the source of truth for all project rules
+└── README.md                # setup steps for XAMPP and graders
+```
+- **XAMPP caveat:** when the project sits inside `htdocs`, every folder is reachable by URL unless blocked. The root `.htaccess` must route requests into `public/`, and `app/`, `config/`, `database/`, `storage/` and `lib/` must each refuse direct access (`Require all denied`). Verify this by requesting a CV URL directly; it must fail.
+- Do not add folders outside this tree without approval.
+- One shared layout (header, navigation, footer, flash-message area) is reused by all views (consistent layout NFR).
+- Shared concerns live in one place each: DB connection, auth/role checks, CSRF, validation, output escaping, flash messages, file uploads, mail sending, pagination. Never copy-paste these into individual controllers.
+
+### Naming
+- **Database:** snake_case, as in Section 6.
+- **PHP:** classes `PascalCase` (`JobController`, `Application`), methods and variables `camelCase`, constants `UPPER_SNAKE_CASE`. One class per file, file name = class name.
+- **Views:** grouped by area/role folder, lowercase file names.
+- **JS/CSS:** camelCase in JS; kebab-case CSS classes and file names.
+- Role names and status values are defined once as constants and reused everywhere (PHP, SQL, JS). Never hard-code the strings in multiple places.
+
+### Style
+- Simple and readable over clever. No overengineering: no service containers, ORMs, event buses or abstraction layers the project does not need.
+- Comment the *why* where it is not obvious (Maintainability NFR requires commented code), but don't narrate trivial lines.
+- No dead code, no commented-out blocks, no debug output (`var_dump`, `console.log`) left in finished work.
+
+---
+
+## 8. Front-end and back-end rules
+
+- **Consistency:** every feature is implemented on both sides. A button exists only if the endpoint exists; an endpoint exists only if the feature is specified. Role checks in the UI are cosmetic; the server always enforces them.
+- **Validation:** validate on the client (JS, for UX) **and** on the server (authoritative, S1-BE-3, S1-SEC-1). Server validation never relies on client validation.
+- **Feedback (FR13, S1-FE-5):** every create/update/delete/apply/upload/login action shows a clear success or error message. Use the post-redirect-get pattern for normal forms with a session flash message. Fetch endpoints return JSON with a consistent shape (success flag, message, data or errors) agreed once and reused.
+- **Fetch (S1-BE-9, FR7):** live search and filters must use Fetch; S2 also names status updates. Fetch endpoints enforce the same auth, role and CSRF checks as normal forms.
+- **Errors:** users see friendly messages; technical details go to logs only. Never show SQL errors, stack traces or file paths in the browser.
+- **Pagination:** all lists that can grow (posts, applicants, users, applications) are paginated.
+- **Responsive (S1-FE-4):** test layouts at phone, tablet and desktop widths.
+- **Tooltips (S1-BE-13):** every icon-only control has a tooltip and an accessible label.
+- **Navigation (S1-BE-10):** follow the site map in Section 4. Each role sees only its own menu. Page names in the UI and the report match the site map exactly ("Browse Jobs / Internships", "Saved Jobs", "Manage Job Posts", …); `GLOSSARY.md` terms govern code, comments and all other text.
+- **Bilingual UI (D-Q24):** English and Arabic. No UI text is hard-coded in views or JS; every string comes from `lang/en.php` / `lang/ar.php` through one helper, and JS receives the strings it needs from the server. A language switcher is on every page; the choice is kept in the session and a cookie (no sensitive data). `<html lang dir>` is set per language, and CSS uses logical properties (`margin-inline-start`, `text-align: start`, etc.) so the same stylesheet works in RTL. Test every page in both languages. User-entered content (job titles, bios) is shown as entered, not translated. A first-time visitor sees **English** (D-Q26). Category names come from `categories.name` / `name_ar`; city names come from the lang files.
+- **Application statuses (D-Q6):** a company (for its own posts) or the admin may set an application to any of the five statuses at any time, including changing an Accepted or Rejected one. Setting the same status again is ignored. Every real change writes one history row and triggers the FR11 email.
+- **Applying (D-Q17):** a student can apply only if the post's status is `open` **and** its deadline has not passed. Check this on the server at submit time, not just in the UI.
+- **Closed and expired posts (D-Q27):** a post is treated as closed when its status is `closed` **or** its deadline has passed; a passed deadline does not change `jobs.status`. Such posts are hidden from public browse and search. They stay visible, marked "Closed", to their company, the admin, and students who saved or applied to them. Opening the post details page directly shows it marked "Closed", with no Apply button.
+- **Default CV (D-Q18):** each student has at most one default CV. The first upload becomes the default automatically; choosing a new default clears the old one in the same transaction. If the default is deleted, the most recent remaining CV becomes the default.
+- **Company view of applicants (D-Q21):** a company sees the full student profile (name, email, phone, university, major, skills, bio), the CV and the cover letter, but only for students who applied to its own posts. There is no browsing of all students.
+- **Admin powers (D-Q10, D-Q20):** the admin can create users of any role, including other admins. Per entity (deletes follow Section 6; "moderate any post" in FR6 means edit, close or delete):
+  - **Users:** add, view, edit, suspend, delete.
+  - **Companies:** view, edit, suspend (through the company's user account), delete.
+  - **Posts:** view, edit, close or reopen, delete.
+  - **Applications:** view, change status, delete.
+
+  Only user accounts are suspended; only posts are closed. Admin status changes go through the same code path as company changes. The admin can't suspend or delete their own account, and the last active admin can't be suspended or deleted, so nobody is locked out.
+- **Suspended accounts (D-Q5):** `is_active = 0` blocks login with a clear message, and ends any existing session on its next request.
+- **Email (D-Q4, D-Q25, FR11):** one `Mailer` class wraps PHPMailer over SMTP; settings come from config. It sends on registration (a welcome message, no address verification), on a new application (to the company) and on each status change (to the student). A config flag turns real sending off; then, and whenever sending fails, the message is written to `storage/logs/mail.log` instead. A mail failure never breaks or rolls back the user's action. Every email contains both languages, English first and Arabic below a separator line, with a two-language subject (e.g. "Welcome to the platform | مرحبًا بك في المنصة") (D-Q26).
+
+---
+
+## 9. Security rules
+
+These are mandatory (S1 §5, S2 Security NFR). Apply them to every feature, not as a later pass.
+
+1. **SQL:** prepared statements for every query that includes any variable. No string-concatenated SQL. Dynamic ORDER BY / column names come from a whitelist.
+2. **Passwords:** `password_hash()` / `password_verify()`. Never store, log, email or put in a cookie a plain password. Strong-password policy (D-Q13), enforced server-side (and mirrored in JS) at registration, admin user creation and any password change: **at least 8 characters, with at least one uppercase letter, one lowercase letter, one digit and one special character**, and at most 72 bytes (the bcrypt limit).
+3. **XSS:** escape all output with `htmlspecialchars` (ENT_QUOTES, UTF-8) via one shared helper. In JS, insert user data with `textContent`, never `innerHTML` with untrusted data.
+4. **CSRF:** token on **every** state-changing form and Fetch request; verify server-side. State changes only via POST, never GET.
+5. **Sessions:** regenerate the session ID on login; destroy fully on logout; HttpOnly and SameSite cookie flags; check role and ownership on every protected request.
+6. **Authorization:** check not just the role but ownership. A company may touch only its own posts and applicants; a student only their own profile, CVs, applications and saved jobs. Never trust IDs from the request without checking ownership.
+7. **Uploads (D-Q14, D-Q15):** whitelist the extension **and** check the real MIME type with `finfo`; rename to a random name; reject anything else with a clear message.
+   - **CVs:** PDF or DOCX, max **5 MB**, stored in `storage/cvs/` (never web-reachable), the original name kept in `file_name` for display only.
+   - **Logos:** JPG, PNG or WEBP, max **2 MB**, must pass `getimagesize()`, stored in `public/uploads/logos/`.
+   - **CV downloads (D-Q16):** only through a controller that streams the file after checking that the requester is the CV's owner, a company with an application from that student using that CV on one of its posts, or an admin. Nobody else, including guests.
+8. **Cookies:** never contain passwords or sensitive data (S1-BE-5). The language cookie is fine.
+9. **Secrets:** DB credentials, SMTP credentials and similar live in `config/config.php`, which is git-ignored; `config/config.example.php` holds placeholders. Never print, commit or paste real secrets.
+10. **Suspended users** (`is_active = 0`) can't log in or keep using an existing session.
+11. **Pagination:** page size **10** for all paginated lists (D-Q15), defined once as a constant.
+
+---
+
+## 10. Open questions
+
+Not resolved. Do not decide these alone. Ask the team **one question at a time**, starting with whichever the current task depends on. When answered, move the decision into Section 11 and delete the question here.
+
+- **Q28 — SMTP account.** Which SMTP account sends the emails? Needed only when email is implemented; until then mail goes to the log. Recommendation (not yet approved): a new Gmail account created for the project, with an app password, not a personal account.
+- **Q29 — Supervisor confirmation.** Results of asking the supervisor about D-Q1 and D-Q2, once the team has asked.
+
+---
+
+## 11. Decisions Log (approved by the team)
+
+Record each decision once the team explicitly approves it. A recommendation the team has not approved does not go here. "Recommended" means the team accepted the recommendation recorded in the section shown.
+
+| Date | Ref | Decision |
+|---|---|---|
+| 2026-11-22 | D-Q1 | Admin "products" = job posts, "orders" = applications. Team will confirm with the supervisor. (§3) |
+| 2026-11-22 | D-Q2 | Purchase tracking is not applicable; the application status timeline is the equivalent. Team will confirm with the supervisor. (§3) |
+| 2026-11-22 | D-Q3 | PDO. (§5) |
+| 2026-11-22 | D-Q4 | Recommended: PHPMailer vendored without Composer, SMTP, with a log-to-file fallback. (§5, §8) |
+| 2026-11-22 | D-Q5 | `users.is_active` column; suspended users can't log in. (§6, §8) |
+| 2026-11-22 | D-Q6 | Any status can be set at any time by the company or admin; every change is logged. No student withdrawal (not in scope). (§8) |
+| 2026-11-22 | D-Q7 | First history row `NULL → Submitted` is written on apply; `changed_by` column added. (§6) |
+| 2026-11-22 | D-Q8 | Recommended: protect data with RESTRICT; suspend or close instead of delete. (§6) |
+| 2026-11-22 | D-Q10 | First admin is seeded; admin can create users of any role, including admins. (§6, §8) |
+| 2026-11-22 | D-Q11 | Latest official XAMPP (8.2.12): PHP 8.2, MariaDB 10.4. (§5) |
+| 2026-11-22 | D-Q12 | Recommended: front controller and the folder tree in §7. |
+| 2026-11-22 | D-Q13 | Recommended password policy. (§9) |
+| 2026-11-22 | D-Q14 | Recommended logo rules. (§9) |
+| 2026-11-22 | D-Q15 | CV max 5 MB, logo max 2 MB, page size 10. (§9) |
+| 2026-11-22 | D-Q16 | CVs downloadable only by the owner, a company the student applied to with that CV, and the admin; not public, not guests. (§9) Wording confirmed 2026-11-23. |
+| 2026-11-22 | D-Q17 | `jobs.status` is `open`/`closed`; students can't apply to closed or expired posts. (§6, §8) |
+| 2026-11-22 | D-Q18 | One default CV per student; rules in §8. |
+| 2026-11-22 | D-Q19 | UNIQUE (student_id, job_id) on `saved_jobs`. (§6) |
+| 2026-11-22 | D-Q20 | Admin has full control over companies and applications. (§8) |
+| 2026-11-22 | D-Q21 | Companies see the full profile of their own applicants. (§8) |
+| 2026-11-22 | D-Q22 | Cover letter is optional plain text. (§6) |
+| 2026-11-22 | D-Q23 | Location is a fixed list (contents in D-Q23b). (§6) |
+| 2026-11-22 | D-Q24 | Bilingual UI: English and Arabic, with RTL. (§8) |
+| 2026-11-22 | D-Q25 | Registration email is a welcome message; no address verification for now. (§8) |
+| 2026-11-22 | Rule | Admin can't suspend or delete themselves or the last active admin (lock-out safety, part of the D-Q8 recommendation). (§8) |
+| 2026-11-23 | Review | The rules were checked against S1 and S2. S1-BE-5 reworded to "use cookies"; admin powers listed per entity; UNIQUE on `companies.user_id` / `students.user_id` marked (+). The other additions (`is_active`, `changed_by`, `saved_jobs` UNIQUE, PHPMailer, fixed city list, admin-creates-admins, lock-out rule) and the bilingual UI (D-Q24) are kept. (§2, §6, §8) |
+| 2026-11-23 | D-Q9 | Fixed list of 10 seeded categories, no CRUD; Arabic names stored in `categories.name_ar` (+). (§6) |
+| 2026-11-23 | D-Q23b | 12 Libyan cities plus Remote; keys in config, display names in the lang files. (§6) |
+| 2026-11-23 | D-Q26 | English is the default language. Emails contain both languages, English first, with a two-language subject. (§8) |
+| 2026-11-23 | D-Q27 | Closed and expired posts are hidden from public browse and search, still visible to their company, the admin, and students who saved or applied to them; a passed deadline counts as closed without changing `jobs.status`. (§8) |
+| 2026-11-23 | Terms | `GLOSSARY.md` holds the official terms. Page names follow the S2 site map. (§1, §8) |
+| 2026-11-23 | Rules files | `PROJECT_RULES.md` is the single source of truth. `CLAUDE.md` only points to it and holds no rules of its own. Both are committed. (§7) |
+| 2026-11-23 | Approval | "The team approves" means both members; every change to this file goes through a pull request reviewed by the other member. (§15) |
+| 2026-11-23 | Repo | Private repository on GitHub Free under the owner's account, no licence; branch rules are kept by agreement. Project folder `C:\xampp\htdocs\job-internship-platform` on both machines. (§15) |
+| 2026-11-23 | Branches | Permanent `main` (production) and `dev` (integration, default branch); feature branches from `dev`; no direct pushes to either. (§15) |
+| 2026-11-23 | Merging | Squash merge into `dev`, merge commit into `main`; rebase merging off; merged branches deleted automatically. (§15) |
+| 2026-11-23 | Releases | `v0.1`, `v0.9`, `v1.0`, each after the §13 checklist passes on `dev`. (§15) |
+| 2026-11-23 | Attribution | No AI-tool attribution anywhere; commits use each member's GitHub no-reply email. (§15) |
+| 2026-11-23 | Tracking | One issue per work item, labels, milestones matching releases, and a project board. (§15) |
+| 2026-11-23 | Work split | Abdalmalek: foundation core and the public + Student area. Jehad: database, auth and the Company + Admin area. (§15) |
+| 2026-11-23 | Privacy | The repository holds no student IDs, full legal names, supervisor name, institution or course details; the team is listed as "Abdalmalek Marsoka, Jehad Al-Fantazi". To remove them from history, the initial commit was amended and force-pushed once, before anyone cloned the repository; a one-time exception to the no-direct-push rule. (§15) |
+
+---
+
+## 12. Working agreement
+
+1. **Before a feature:** re-read the relevant FRs and S1 items, inspect the existing code it touches, and check Sections 10–11 for related decisions.
+2. **Questions:** if an important requirement or architectural choice is unclear, ask the team **one question at a time**. Give a short recommendation when alternatives exist.
+3. **Explain** significant technical decisions briefly: what, why, and the alternatives.
+4. **Wait for the team's approval** before any significant architectural or scope decision. A recommendation is not approval; silence is not approval.
+5. **Stay in scope of the task:** no unrelated refactors, renames, reformatting or "while I'm here" changes.
+6. **Never overwrite or delete existing work** (code, data, uploads, the database, this file's approved content) without the team's permission.
+7. **Git:** follow Section 15. AI assistants do not create branches, commits, tags, issues or pull requests unless a team member explicitly asks.
+8. **Problems in the requirements:** report them; never make an arbitrary call. Add new ones to Section 10.
+9. **After every task, report:** what changed (files), which requirement IDs it addresses, what was tested and how, and anything left open.
+10. **Keep this file current:** with the team's approval, record decisions in Section 11 and remove answered questions from Section 10.
+
+---
+
+## 13. Testing and verification
+
+1. Never say something works unless you ran or tested it. If you could not test it (e.g. no XAMPP, no mail server in the environment), say so plainly and say what the team should check.
+2. For each feature, verify: the happy path; validation errors; unauthorized access (guest, wrong role, another user's resource); CSRF token missing or invalid; the feedback message shown.
+3. Run `php -l` on changed PHP files at minimum. Check the browser console for JS errors where possible.
+4. Verify database effects (rows created, updated, deleted; history rows written; constraints holding, e.g. a duplicate application is rejected).
+5. Re-check previously working features that share code with the change. Do not introduce regressions; do not ignore existing errors or warnings — report them.
+6. Check responsive layout at phone, tablet and desktop widths for UI changes.
+
+---
+
+## 14. Final deliverable checklist (S1)
+
+Before the project is considered complete, every S1 ID in Section 2 and every FR/NFR in Section 4 must map to working, tested functionality. Also keep in mind that the team must hand in:
+- complete project files (including the SQL schema/seed so the grader can run it, and setup instructions);
+- a PDF report of at most 30 pages (electronic only);
+- a 10-minute presentation.
+
+AI assistants draft the report or presentation only when asked.
+
+---
+
+## 15. Git workflow
+
+The repository is private, on GitHub Free, owned by Abdalmalek, with Jehad as a collaborator with write access. GitHub Free can't enforce branch protection on a private repository, so every rule below is a team agreement that both members keep.
+
+### Branches
+- **`main`** — production. Contains only stable, tested releases that are ready for submission.
+- **`dev`** — integration and testing. The default branch on GitHub; all ongoing work is merged here.
+- **Feature branches** are created from `dev`:
+  - requirement work: `<fr id>-<short-topic>`, e.g. `fr5-cv-upload`;
+  - infrastructure or general technical work: a short topic, e.g. `core-router`, `db-schema`.
+- **No direct pushes to `main` or `dev`.** The only exception is the initial commit on `main`, which exists before `dev`.
+
+### Pull requests and review
+- Every change reaches `dev` through a pull request from a feature branch. The **other member** reviews and tests it before it is merged; nobody merges their own pull request.
+- The PR title starts with the requirement ID when applicable (e.g. `FR5: CV upload`); the description links its issue (`Closes #12`).
+- Feature branch → `dev`: **squash merge**. `dev` → `main`: **merge commit**. Rebase merging is disabled. Merged feature branches are deleted automatically.
+- Changes to this file follow the same path, so every rule or decision change is approved by both members.
+
+### Commits
+- The message starts with the requirement ID when applicable: `FR5: add CV upload validation`.
+- Each member commits under their own name, with their GitHub no-reply email set in the repository's Git config, so personal email addresses stay private.
+- **No AI attribution:** no AI-tool attribution, co-author lines or tool names in commits, pull requests, issues, files or repository settings. Commits are authored only by the team members. The `CLAUDE.md` pointer file is the one allowed exception, by file name only.
+
+### Releases
+A release is a pull request from `dev` into `main`, opened only after the Section 13 checklist passes on `dev`. Each release is tagged on `main`:
+- **`v0.1`** — foundation done (end of Phase 1).
+- **`v0.9`** — all features done (end of Phase 2).
+- **`v1.0`** — tested and polished; the version submitted (end of Phase 3).
+
+### Phases and work split
+
+| Phase | Abdalmalek | Jehad |
+|---|---|---|
+| 1 — Foundation | Front controller, router, `.htaccess` files, Session, Csrf, Validator, View, Lang, helpers, shared layout (menu, language switcher, flash messages, RTL CSS) | `schema.sql`, `seed.sql`, Database (PDO), base Model, register/login/logout (FR1, FR2) |
+| 2 — Features | Public + Student: browse and live search (FR7), post details, student profile (FR4), CVs (FR5), apply (FR8), Saved Jobs (FR10), My Applications and timeline (FR9) | Company + Admin: company profile and logo (FR4), posts (FR6), applicants and status updates (FR9), Mailer (FR11), admin dashboard (FR12), manage users, companies, posts, applications (FR3) |
+| 3 — Testing and polish | Each member tests the other's features against Section 13; both share the Arabic/RTL, responsive, tooltip and pagination passes | |
+
+The two areas meet in the Application model: the student side creates applications, the company/admin side changes their status. Agree on its methods before Phase 2 starts.
+
+Shared files (`config/routes.php`, `lang/en.php`, `lang/ar.php`, `database/schema.sql`, the menu): each member adds only to their own section. Merge `dev` into your feature branch daily. Schema changes go only through a reviewed pull request.
+
+### Tracking
+- One GitHub issue per piece of work: each FR, infrastructure tasks, the report and the presentation. Each issue is assigned to the member who owns that area.
+- Labels: `feature`, `infra`, `docs`, `bug`. Milestones: `v0.1`, `v0.9`, `v1.0`.
+- A project board with the columns Todo → In progress → In review → Done.
+
+### Local setup
+- Both members work in `C:\xampp\htdocs\job-internship-platform`, so local URLs match.
+- Each member has their own local database, built from `database/schema.sql`. Never share one database.
+- Local editor and assistant settings folders are excluded per machine in `.git/info/exclude`, not in `.gitignore`.
