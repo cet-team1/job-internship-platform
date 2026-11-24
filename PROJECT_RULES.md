@@ -281,7 +281,10 @@ project-root/
 │   ├── config.php           # real values, git-ignored
 │   └── routes.php
 ├── lang/{en.php, ar.php}    # all UI strings (D-Q24)
-├── database/{schema.sql, seed.sql}
+├── database/
+│   ├── schema.sql
+│   ├── seed.sql
+│   └── timezone.sql         # Africa/Tripoli time zone data for the server (Timezone data)
 ├── storage/
 │   ├── cvs/                 # CV files, never web-reachable
 │   └── logs/                # app.log, mail.log
@@ -449,6 +452,7 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-24 | Phone | Jehad | `users.phone` holds 7–20 digits with an optional leading `+`, so up to 21 characters (`VARCHAR(21)`). The schema, the PHP validator and the JS validator use the same rule. Replaces "7–20 characters" in the *Field rules*. (§6) |
 | 2026-11-24 | Schema | Jehad | Database `job_internship_platform`, InnoDB, `utf8mb4_unicode_ci` on the database and each table; `INT UNSIGNED` keys; `VARCHAR(n)` per the field rules; fixed values as `VARCHAR` with binary `CHECK`; flags as `TINYINT` with `CHECK`; `DATETIME` timestamps; 12 FKs, 5 UNIQUE keys and 12 indexes as in `database/schema.sql`; MySQL 8.0.16 or later. (§6) |
 | 2026-11-24 | Bootstrap | Jehad | `app/bootstrap.php` loads `config/config.php` (an associative array), sets the PHP timezone and passes the database settings to `Database`; every entry point (`public/index.php`, #5) requires it first. `Database` is a singleton that sets the named timezone on its connection. Added to the §7 tree. (§5, §7) |
+| 2026-11-24 | Timezone data | Jehad | The named zone `Africa/Tripoli` stays; no fixed UTC offset. XAMPP's MySQL starts with empty time zone tables, so `database/timezone.sql` loads the `Africa/Tripoli` entry into the server's `mysql` time zone tables (IANA 2026f data, identical to PHP's). It replaces only that entry and can be run again. `mysql_tzinfo_to_sql` / `mariadb-tzinfo-to-sql` are not used: with current IANA files they record the zone as UTC+0. README.md has the setup steps and the check query. Added to the §7 tree. (§5, §7) |
 
 ---
 

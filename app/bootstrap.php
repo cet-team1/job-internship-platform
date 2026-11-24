@@ -31,6 +31,10 @@ if (empty($config['timezone']) || !in_array($config['timezone'], timezone_identi
 
 date_default_timezone_set($config['timezone']);
 
-Database::configure($config['db'] ?? [], $config['timezone']);
+if (!isset($config['db']) || !is_array($config['db'])) {
+    throw new RuntimeException('config/config.php: "db" must be an array with host, port, name, user and password.');
+}
+
+Database::configure($config['db'], $config['timezone']);
 
 return $config;
