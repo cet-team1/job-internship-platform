@@ -444,6 +444,7 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-24 | Shared code | Jehad | `Auth` belongs to Jehad (#9); `Upload` and `Pagination` belong to Abdalmalek (#6); all three in v0.1. (§15) |
 | 2026-11-24 | Application issue | Jehad | A new v0.1 issue, #34 (Both): agree on the Application model's methods and record them in §16. (§15) |
 | 2026-11-24 | Save Closed | Jehad | Closed and Expired posts show no Save button (Unsave stays if already saved); the save API returns `422` for them. (§8) |
+| 2026-11-24 | Merge note | Jehad | PR #35 was merged into `dev` with a merge commit by mistake instead of a squash merge. The history is left as it is, because rewriting `dev` would need a force-push; squash merging into `dev` stays the rule (*Merging*). (§15) |
 
 ---
 
