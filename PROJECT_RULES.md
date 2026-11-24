@@ -274,6 +274,7 @@ project-root/
 │   ├── Models/              # S1-AR-1
 │   ├── Views/               # S1-AR-1: layouts/, partials/, public/, auth/, student/, company/, admin/, emails/
 │   ├── Core/                # Router, Database, Session, Auth, Csrf, Validator, View, Upload, Mailer, Lang
+│   ├── bootstrap.php        # loads config, sets the timezone, configures Database (Bootstrap)
 │   └── helpers.php          # small global helpers (escape, url, flash, trans)
 ├── config/
 │   ├── config.example.php   # committed, placeholder values
@@ -447,6 +448,7 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-24 | Merge note | Jehad | PR #35 was merged into `dev` with a merge commit by mistake instead of a squash merge. The history is left as it is, because rewriting `dev` would need a force-push; squash merging into `dev` stays the rule (*Merging*). (§15) |
 | 2026-11-24 | Phone | Jehad | `users.phone` holds 7–20 digits with an optional leading `+`, so up to 21 characters (`VARCHAR(21)`). The schema, the PHP validator and the JS validator use the same rule. Replaces "7–20 characters" in the *Field rules*. (§6) |
 | 2026-11-24 | Schema | Jehad | Database `job_internship_platform`, InnoDB, `utf8mb4_unicode_ci` on the database and each table; `INT UNSIGNED` keys; `VARCHAR(n)` per the field rules; fixed values as `VARCHAR` with binary `CHECK`; flags as `TINYINT` with `CHECK`; `DATETIME` timestamps; 12 FKs, 5 UNIQUE keys and 12 indexes as in `database/schema.sql`; MySQL 8.0.16 or later. (§6) |
+| 2026-11-24 | Bootstrap | Jehad | `app/bootstrap.php` loads `config/config.php` (an associative array), sets the PHP timezone and passes the database settings to `Database`; every entry point (`public/index.php`, #5) requires it first. `Database` is a singleton that sets the named timezone on its connection. Added to the §7 tree. (§5, §7) |
 
 ---
 
