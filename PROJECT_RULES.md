@@ -208,7 +208,7 @@ Items marked **(+)** are approved additions to the proposal's schema; they must 
 |---|---|---|
 | `users` | full_name | required, 2–100 characters (for a company account: the contact person's name) |
 | | email | required, valid format, max 255, unique; stored lowercase so `A@x.com` and `a@x.com` are the same account |
-| | phone | optional; digits with an optional leading `+`, 7–20 characters |
+| | phone | optional; 7–20 digits, with an optional leading `+` |
 | | password | the D-Q13 policy (§9.2) |
 | `companies` | company_name | required, 2–150 |
 | | description | optional, max 2000 |
@@ -445,6 +445,8 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-24 | Application issue | Jehad | A new v0.1 issue, #34 (Both): agree on the Application model's methods and record them in §16. (§15) |
 | 2026-11-24 | Save Closed | Jehad | Closed and Expired posts show no Save button (Unsave stays if already saved); the save API returns `422` for them. (§8) |
 | 2026-11-24 | Merge note | Jehad | PR #35 was merged into `dev` with a merge commit by mistake instead of a squash merge. The history is left as it is, because rewriting `dev` would need a force-push; squash merging into `dev` stays the rule (*Merging*). (§15) |
+| 2026-11-24 | Phone | Jehad | `users.phone` holds 7–20 digits with an optional leading `+`, so up to 21 characters (`VARCHAR(21)`). The schema, the PHP validator and the JS validator use the same rule. Replaces "7–20 characters" in the *Field rules*. (§6) |
+| 2026-11-24 | Schema | Jehad | Database `job_internship_platform`, InnoDB, `utf8mb4_unicode_ci` on the database and each table; `INT UNSIGNED` keys; `VARCHAR(n)` per the field rules; fixed values as `VARCHAR` with binary `CHECK`; flags as `TINYINT` with `CHECK`; `DATETIME` timestamps; 12 FKs, 5 UNIQUE keys and 12 indexes as in `database/schema.sql`; MySQL 8.0.16 or later. (§6) |
 
 ---
 
