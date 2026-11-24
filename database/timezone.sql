@@ -86,14 +86,19 @@ INSERT INTO time_zone_transition (Time_zone_id, Transition_time, Transition_type
  (@time_zone_id, 1382659200, 3);   -- 2013-10-25 EET (current)
 
 -- ---------------------------------------------------------------------
--- 2. Point the name Africa/Tripoli to the new data.
+-- 2. Point the name Africa/Tripoli to the new data. An existing mapping
+--    is updated in place, so the name is never without data; a new one
+--    is inserted only when there was no earlier entry.
 -- ---------------------------------------------------------------------
-DELETE FROM time_zone_name WHERE Name = 'Africa/Tripoli';
-INSERT INTO time_zone_name (Name, Time_zone_id) VALUES ('Africa/Tripoli', @time_zone_id);
+UPDATE time_zone_name SET Time_zone_id = @time_zone_id WHERE Name = 'Africa/Tripoli';
+
+INSERT INTO time_zone_name (Name, Time_zone_id)
+SELECT 'Africa/Tripoli', @time_zone_id FROM DUAL WHERE @old_id IS NULL;
 
 -- ---------------------------------------------------------------------
 -- 3. Remove the old data, unless another zone name still uses it.
---    With no earlier entry, @old_id is NULL and nothing matches.
+--    With no earlier entry, @old_id is NULL and nothing matches. If this
+--    step fails, Africa/Tripoli already points to the new data.
 -- ---------------------------------------------------------------------
 DELETE FROM time_zone_transition      WHERE Time_zone_id = @old_id AND @old_shared = 0;
 DELETE FROM time_zone_transition_type WHERE Time_zone_id = @old_id AND @old_shared = 0;
