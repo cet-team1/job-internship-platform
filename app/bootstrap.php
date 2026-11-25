@@ -3,12 +3,23 @@
  * Application bootstrap (decision "Bootstrap").
  *
  * Every entry point (public/index.php) requires this file first. It loads
- * config/config.php, applies the timezone to PHP (Section 5) and gives the
- * database settings to Database. Returns the configuration array.
+ * config/config.php, applies the timezone to PHP (Section 5), defines BASE_URL
+ * and gives the database settings to Database. Returns the configuration array.
  */
 
-require_once __DIR__ . '/Core/Database.php';
-require_once __DIR__ . '/Core/Model.php';
+// Class files load on first use (Autoload): file name = class name.
+spl_autoload_register(static function (string $class): void {
+    foreach (['Core', 'Controllers', 'Models'] as $folder) {
+        $file = __DIR__ . "/$folder/$class.php";
+
+        if (is_file($file)) {
+            require $file;
+            return;
+        }
+    }
+});
+
+require_once __DIR__ . '/helpers.php';
 
 $configFile = dirname(__DIR__) . '/config/config.php';
 
@@ -30,6 +41,16 @@ if (empty($config['timezone']) || !in_array($config['timezone'], timezone_identi
 }
 
 date_default_timezone_set($config['timezone']);
+
+// Section 16: the base URL comes from config. Without a trailing slash, so
+// url() can always add one.
+if (empty($config['base_url']) || preg_match('#^https?://[^/]+#', $config['base_url']) !== 1) {
+    throw new RuntimeException(
+        'config/config.php: "base_url" must be the full address, e.g. http://localhost/job-internship-platform.'
+    );
+}
+
+define('BASE_URL', rtrim($config['base_url'], '/'));
 
 if (!isset($config['db']) || !is_array($config['db'])) {
     throw new RuntimeException('config/config.php: "db" must be an array with host, port, name, user and password.');

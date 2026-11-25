@@ -1,0 +1,60 @@
+<?php
+/**
+ * Arabic strings (D-Q24). Same keys as en.php; each area has its own block.
+ */
+
+return [
+    // common
+    'common.app_name' => 'منصة إدارة الوظائف والتدريب',
+
+    // validation
+    'validation.required'        => 'هذا الحقل مطلوب.',
+    'validation.invalid'         => 'هذه القيمة غير صالحة.',
+    'validation.min'             => 'الحد الأدنى لعدد الأحرف هو {min}.',
+    'validation.max'             => 'الحد الأقصى لعدد الأحرف هو {max}.',
+    'validation.email'           => 'أدخل بريدًا إلكترونيًا صالحًا.',
+    'validation.phone'           => 'أدخل من 7 إلى 20 رقمًا، ويمكن أن تبدأ بعلامة +.',
+    'validation.url'             => 'أدخل رابطًا كاملًا يبدأ بـ http:// أو https://.',
+    'validation.date'            => 'أدخل تاريخًا صالحًا.',
+    'validation.date_from_today' => 'يجب أن يكون التاريخ اليوم أو بعده.',
+    'validation.option'          => 'اختر أحد الخيارات المتاحة.',
+    'validation.same'            => 'كلمتا المرور غير متطابقتين.',
+    'validation.password'        => 'استخدم 8 أحرف على الأقل، منها حرف كبير (مثل A) وحرف صغير (مثل a) ورقم (0-9) ورمز خاص.',
+    'validation.password_max'    => 'كلمة المرور طويلة جدًا. استخدم كلمة أقصر.',
+    'validation.file_required'   => 'اختر ملفًا.',
+    'validation.file_size'       => 'يجب ألا يتجاوز حجم الملف {max} ميغابايت.',
+    'validation.file_failed'     => 'تعذّر رفع الملف. حاول مرة أخرى.',
+    'validation.file_name'       => 'اسم الملف غير صالح أو طويل جدًا.',
+    'validation.cv_type'         => 'يجب أن تكون السيرة الذاتية ملف PDF أو DOCX.',
+    'validation.logo_type'       => 'يجب أن يكون الشعار صورة JPG أو PNG أو WEBP.',
+
+    // status (applications)
+    'status.submitted'    => 'تم التقديم',
+    'status.under_review' => 'قيد المراجعة',
+    'status.interview'    => 'مقابلة',
+    'status.accepted'     => 'مقبول',
+    'status.rejected'     => 'مرفوض',
+
+    // type (posts)
+    'type.job'        => 'وظيفة',
+    'type.internship' => 'تدريب',
+
+    // post_status
+    'post_status.open'   => 'مفتوح',
+    'post_status.closed' => 'مغلق',
+
+    // city
+    'city.tripoli'  => 'طرابلس',
+    'city.benghazi' => 'بنغازي',
+    'city.misrata'  => 'مصراتة',
+    'city.zawiya'   => 'الزاوية',
+    'city.zliten'   => 'زليتن',
+    'city.khoms'    => 'الخمس',
+    'city.sirte'    => 'سرت',
+    'city.sabha'    => 'سبها',
+    'city.bayda'    => 'البيضاء',
+    'city.tobruk'   => 'طبرق',
+    'city.derna'    => 'درنة',
+    'city.gharyan'  => 'غريان',
+    'city.remote'   => 'عن بُعد',
+];

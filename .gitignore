@@ -6,6 +6,8 @@ storage/cvs/*
 !storage/cvs/.gitkeep
 storage/logs/*
 !storage/logs/.gitkeep
+storage/sessions/*
+!storage/sessions/.gitkeep
 public/uploads/logos/*
 !public/uploads/logos/.gitkeep
 
