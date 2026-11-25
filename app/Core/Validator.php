@@ -1,8 +1,8 @@
 <?php
 /**
  * Server-side input validation (S1-BE-3, S1-SEC-1): the Section 6 field rules
- * and the password policy (D-Q13). This check is the authoritative one; the
- * JavaScript check reads the same FIELD_RULES.
+ * and the password policy (D-Q13). This check is the authoritative one;
+ * validation.js reads the same rules and is never stricter (JS check).
  *
  *   $validator = Validator::check($_POST, [
  *       'full_name'        => 'users.full_name',
@@ -11,7 +11,9 @@
  *       'password_confirm' => ['type' => 'password_confirm', 'same' => 'password'],
  *   ], ['city' => cities()]);
  *
- * Only the listed fields are read, so extra input never reaches a model.
+ * Only the listed fields are read, so extra input never reaches a model. A
+ * controller writes the list once and also gives it to clientRules(), for the
+ * form (Client rules).
  */
 final class Validator
 {
@@ -70,8 +72,18 @@ final class Validator
      */
     public const DIRECTION_CONTROLS = '\x{202A}-\x{202E}\x{2066}-\x{2069}';
 
+    /** Control characters except tab and line breaks (inside a regex class). */
+    private const CONTROLS = '\x00-\x08\x0B\x0C\x0E-\x1F\x7F';
+
+    /**
+     * What \s matches with the flag u (inside a regex class). Written out
+     * because \s is not the same in JavaScript, which cleans with it too.
+     */
+    private const SPACE = '\t-\r \x{0085}\x{00A0}\x{1680}\x{180E}\x{2000}-\x{200A}'
+        . '\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}';
+
     /** Spaces and characters that show nothing (inside a regex class). */
-    private const BLANK = '\s\p{Z}\x{00AD}\x{034F}\x{061C}\x{115F}\x{1160}\x{180E}\x{200B}\x{200E}\x{200F}'
+    private const BLANK = self::SPACE . '\p{Z}\x{00AD}\x{034F}\x{061C}\x{115F}\x{1160}\x{180E}\x{200B}\x{200E}\x{200F}'
         . self::DIRECTION_CONTROLS . '\x{2060}-\x{2064}\x{206A}-\x{206F}\x{2800}\x{3164}\x{FEFF}\x{FFA0}';
 
     /**
@@ -80,6 +92,12 @@ final class Validator
      */
     private const BLANK_AT_START = self::BLANK
         . '\x{200C}\x{200D}\x{180B}-\x{180D}\x{FE00}-\x{FE0F}\x{E0000}-\x{E0FFF}';
+
+    /**
+     * What is left out of a phone number (inside a regex class). \p{Cf}:
+     * hidden direction marks in numbers copied from Arabic text.
+     */
+    private const PHONE_SEPARATORS = self::SPACE . '\p{Pd}\p{Cf}';
 
     /** Arabic and Persian keyboard digits (Phone input). */
     private const ARABIC_DIGITS = [
@@ -113,7 +131,7 @@ final class Validator
         $validator = new self();
 
         foreach ($fields as $name => $rule) {
-            $validator->checkField($name, self::resolveRule($rule), $input[$name] ?? null, $options[$name] ?? null);
+            $validator->checkField($name, self::rule($rule), $input[$name] ?? null, $options[$name] ?? null);
         }
 
         return $validator;
@@ -152,7 +170,10 @@ final class Validator
         $this->errors[$field] ??= trans($translationKey, $placeholders);
     }
 
-    private static function resolveRule(string|array $rule): array
+    /**
+     * One rule of check()'s field list, with what it takes from FIELD_RULES.
+     */
+    public static function rule(string|array $rule): array
     {
         if (is_string($rule)) {
             $rule = ['field' => $rule];
@@ -162,11 +183,106 @@ final class Validator
             return $rule;
         }
 
-        if (!isset(self::FIELD_RULES[$rule['field']])) {
-            throw new LogicException("Unknown field rule: {$rule['field']}");
+        $field = $rule['field'];
+
+        if (!isset(self::FIELD_RULES[$field])) {
+            throw new LogicException("Unknown field rule: $field");
         }
 
-        return $rule + self::FIELD_RULES[$rule['field']];
+        unset($rule['field']);
+
+        return $rule + self::FIELD_RULES[$field];
+    }
+
+    /**
+     * The rules of a form as JSON, for <form data-rules> and validation.js
+     * (Client rules).
+     *
+     * @param array<string, string|array> $fields the field list of check()
+     * @param array<string, array{kind: string, required?: bool}> $files
+     *     file field name => its kind, a key of Upload::KINDS
+     */
+    public static function clientRules(array $fields, array $files = []): string
+    {
+        $fieldRules = [];
+        $fileRules = [];
+        $messageKeys = [];
+
+        foreach ($fields as $name => $rule) {
+            $rule = self::rule($rule);
+            $fieldRules[$name] = $rule;
+            array_push($messageKeys, ...self::messageKeys($rule));
+        }
+
+        foreach ($files as $name => $file) {
+            $kind = Upload::KINDS[$file['kind']];
+            $required = !empty($file['required']);
+            $fileRules[$name] = [
+                'required'   => $required,
+                'max_mb'     => $kind['max_mb'],
+                'extensions' => array_keys($kind['types']),
+                'type_error' => $kind['type_error'],
+            ];
+            array_push($messageKeys, 'validation.file_size', $kind['type_error']);
+
+            if ($required) {
+                $messageKeys[] = 'validation.file_required';
+            }
+        }
+
+        $messages = [];
+        foreach ($messageKeys as $key) {
+            // Without values: validation.js fills in {min} and {max}.
+            $messages[$key] = trans($key);
+        }
+
+        return json_encode([
+            'today'      => date('Y-m-d'),
+            // Objects, also when they are empty.
+            'fields'     => (object) $fieldRules,
+            'files'      => (object) $fileRules,
+            'messages'   => (object) $messages,
+            'characters' => [
+                'controls'         => self::CONTROLS,
+                'direction'        => self::forJavaScript(self::DIRECTION_CONTROLS),
+                'space'            => self::forJavaScript(self::SPACE),
+                'blank'            => self::forJavaScript(self::BLANK),
+                'blank_at_start'   => self::forJavaScript(self::BLANK_AT_START),
+                'phone_separators' => self::forJavaScript(self::PHONE_SEPARATORS),
+                'arabic_digits'    => self::ARABIC_DIGITS,
+            ],
+        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+    }
+
+    /**
+     * The messages validation.js can show for a rule.
+     *
+     * @return list<string>
+     */
+    private static function messageKeys(array $rule): array
+    {
+        $keys = ['invalid'];
+
+        foreach (['required', 'same', 'min', 'max'] as $key) {
+            if (!empty($rule[$key])) {
+                $keys[] = $key;
+            }
+        }
+
+        array_push($keys, ...match ($rule['type'] ?? null) {
+            'email', 'phone', 'url' => [$rule['type']],
+            'date_from_today'       => ['date', 'date_from_today'],
+            'password'              => ['password_max', 'password'],
+            default                 => [],
+        });
+
+        return array_map(static fn (string $key): string => "validation.$key", $keys);
+    }
+
+    /** A regex class in JavaScript's spelling (flag u). */
+    private static function forJavaScript(string $class): string
+    {
+        return str_replace('\\x{', '\\u{', $class);
     }
 
     private function checkField(string $name, array $rule, mixed $raw, ?array $options): void
@@ -300,7 +416,7 @@ final class Validator
 
         // Control characters except tab and line breaks; also keeps NUL bytes
         // away from password_hash(), which throws on them.
-        if (preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $raw) === 1) {
+        if (preg_match('/[' . self::CONTROLS . ']/', $raw) === 1) {
             return false;
         }
 
@@ -314,7 +430,7 @@ final class Validator
 
         if (!$multiline) {
             $text = preg_replace('/[' . self::DIRECTION_CONTROLS . ']+/u', '', $text);
-            $text = preg_replace('/\s+/u', ' ', $text);
+            $text = preg_replace('/[' . self::SPACE . ']+/u', ' ', $text);
         }
 
         // The lookbehind tries each run of blanks only once. Without it, a long
@@ -328,8 +444,7 @@ final class Validator
         if ($type === 'email') {
             $text = mb_strtolower($text, 'UTF-8');
         } elseif ($type === 'phone') {
-            // \p{Cf}: hidden direction marks in numbers copied from Arabic text.
-            $text = preg_replace('/[\s\p{Pd}\p{Cf}]+/u', '', strtr($text, self::ARABIC_DIGITS));
+            $text = preg_replace('/[' . self::PHONE_SEPARATORS . ']+/u', '', strtr($text, self::ARABIC_DIGITS));
         }
 
         return $text === '' ? null : $text;
