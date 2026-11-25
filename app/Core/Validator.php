@@ -36,11 +36,13 @@ final class Validator
         'users.phone'     => ['type' => 'phone', 'patterns' => ['^\+?[0-9]{7,20}$']],
         // D-Q13: 8 characters, uppercase, lowercase, digit, special character
         // (any punctuation or symbol). bcrypt ignores everything after byte 72.
+        // ʕ is named because newer Unicode versions, which the browser may
+        // have, no longer call it lowercase: JavaScript must not be stricter.
         'users.password'  => [
             'required'  => true,
             'type'      => 'password',
             'max_bytes' => 72,
-            'patterns'  => ['[\s\S]{8}', '\p{Lu}', '\p{Ll}', '[0-9]', '[\p{P}\p{S}]'],
+            'patterns'  => ['[\s\S]{8}', '\p{Lu}', '[\p{Ll}ʕ]', '[0-9]', '[\p{P}\p{S}]'],
         ],
 
         'companies.company_name' => ['required' => true, 'min' => 2, 'max' => 150],
