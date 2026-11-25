@@ -474,6 +474,7 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-25 | Wrong method | Abdalmalek | A known URL with another method is a 404; `HEAD` counts as `GET`. (§16) |
 | 2026-11-25 | Suspended session | Abdalmalek | A Suspended user's open session ends on any URL, public pages included, with a redirect to `/login` (`401` under `/api`). A deleted user's session ends too; public pages then load as a guest. (§16) |
 | 2026-11-25 | Blocked files | Abdalmalek | `lang/` also refuses direct access; in `public/uploads/` only images are served and nothing runs as a script; without `mod_rewrite` the whole site fails instead of exposing files. Blocked files show Apache's own 403 page. (§7, §16) |
+| 2026-11-25 | Ownership helpers | Jehad | For ownership checks, `Auth` provides the logged-in user's identity, role and role-specific profile ID: `Auth::id()` (`users.user_id`), `Auth::role()` (a `User::ROLE_*` value), `Auth::studentId()` (`students.student_id`) and `Auth::companyId()` (`companies.company_id`). Each returns `null` for a guest, and the profile IDs are also `null` for other roles. Controllers compare them with a row's `student_id` or `company_id` and call `abort(403)` when they differ; the SQL stays in the `Student` and `Company` models. Completes the *Auth start* part left to #9. (§9.6, §15) |
 
 ---
 
