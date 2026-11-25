@@ -275,7 +275,7 @@ project-root/
 │   ├── Views/               # S1-AR-1: layouts/, partials/, public/, auth/, student/, company/, admin/, emails/
 │   ├── Core/                # Router, Database, Session, Auth, Csrf, Validator, View, Upload, Pagination, Mailer, Lang, HttpException, ErrorHandler (Errors)
 │   ├── bootstrap.php        # error handling, loads config and classes, sets the timezone, configures Database (Bootstrap, Autoload, Errors)
-│   └── helpers.php          # small global helpers (escape, url, flash, trans, csrfField, redirect, abort, cities)
+│   └── helpers.php          # small global helpers (escape, url, flash, trans, csrfField, redirect, abort, cities, asset, formatDate) (Front-end files)
 ├── config/
 │   ├── cities.php           # city keys (Cities file)
 │   ├── config.example.php   # committed, placeholder values
@@ -320,15 +320,23 @@ project-root/
 ## 8. Front-end and back-end rules
 
 - **Consistency:** every feature is implemented on both sides. A button exists only if the endpoint exists; an endpoint exists only if the feature is specified. Role checks in the UI are cosmetic; the server always enforces them.
-- **Validation:** validate on the client (JS, for UX) **and** on the server (authoritative, S1-BE-3, S1-SEC-1). Server validation never relies on client validation. The JS check reads the rules from `Validator::FIELD_RULES`, and those for files from `Upload::KINDS` (JS validation).
-- **Feedback (FR13, S1-FE-5):** every create/update/delete/apply/upload/login action shows a clear success or error message. Use the post-redirect-get pattern for normal forms with a session flash message. Fetch endpoints return JSON with a consistent shape (success flag, message, data or errors) agreed once and reused (Section 16).
-- **Fetch (S1-BE-9, FR7):** live search and filters must use Fetch; S2 also names status updates. Fetch endpoints enforce the same auth, role and CSRF checks as normal forms.
+- **Validation:** validate on the client (JS, for UX) **and** on the server (authoritative, S1-BE-3, S1-SEC-1). Server validation never relies on client validation. The JS check reads the rules from `Validator::FIELD_RULES`, and those for files from `Upload::KINDS` (JS validation). A controller defines its field list once and uses it for both `Validator::check()` and `Validator::clientRules()`; the form carries the result as JSON (Client rules). The JS check runs on submit and when a field is left, re-checks a wrong field while the user types, and may be looser than the server but never stricter (JS check). Form fields are printed by `partials/field.php`; fields that are not required are marked "(optional)" (Optional fields).
+- **Feedback (FR13, S1-FE-5):** every create/update/delete/apply/upload/login action shows a clear success or error message. Use the post-redirect-get pattern for normal forms with a session flash message. Fetch endpoints return JSON with a consistent shape (success flag, message, data or errors) agreed once and reused (Section 16). Messages stay until closed or the next page, in one area that sticks to the top of the screen; Fetch messages use the same area (Flash). A refused form marks its wrong fields and shows one message at the top, the same from JS and from the server (JS check). Delete, suspend and close ask first, in our own dialog (Confirmation).
+- **Fetch (S1-BE-9, FR7):** live search and filters must use Fetch; S2 also names status updates. Fetch endpoints enforce the same auth, role and CSRF checks as normal forms. Every Fetch call goes through `api.js` (Fetch failures).
 - **Errors:** users see friendly messages; technical details go to logs only. Never show SQL errors, stack traces or file paths in the browser. A PHP warning or deprecation is logged and the page continues; an uncaught exception or fatal error shows the 500 page. Details go to `storage/logs/app.log`, and there is no debug switch (Errors).
 - **Pagination:** all lists that can grow (posts, applicants, users, applications) are paginated.
-- **Responsive (S1-FE-4):** test layouts at phone, tablet and desktop widths.
-- **Tooltips (S1-BE-13):** every icon-only control has a tooltip and an accessible label.
+- **Responsive (S1-FE-4):** test layouts at phone, tablet and desktop widths. On phones a table row is shown as a card, so every cell carries its label in `data-label` (Phone tables).
+- **Tooltips (S1-BE-13):** every icon-only control has a tooltip and an accessible label. Icons are our own inline SVG, printed by `partials/icon.php`.
 - **Navigation (S1-BE-10):** follow the site map in Section 4. Each role sees only its own menu. Page names in the UI and the report match the site map exactly ("Browse Jobs / Internships", "Saved Jobs", "Manage Job Posts", …); `GLOSSARY.md` terms govern code, comments and all other text.
+- **Menus (Menus, Unbuilt pages):** an item is shown only once its controller method exists. A logged-in user also sees their `full_name` and Logout; the brand links to Home.
+  - Guest: Home, Browse Jobs / Internships, Login, Register.
+  - Student: Home, Browse Jobs / Internships, Student Dashboard, Saved Jobs, Profile & CV Management, My Applications & Status.
+  - Company: Company Dashboard, Company Profile, Manage Job Posts, View Applicants & Update Status.
+  - Admin: Admin Dashboard, Manage Users, Manage Companies, Manage Job Posts, Manage Applications.
 - **Bilingual UI (D-Q24):** English and Arabic. No UI text is hard-coded in views or JS; every string comes from `lang/en.php` / `lang/ar.php` through one helper, and JS receives the strings it needs from the server. A language switcher is on every page; the choice is kept in the session and a cookie (no sensitive data). `<html lang dir>` is set per language, and CSS uses logical properties (`margin-inline-start`, `text-align: start`, etc.) so the same stylesheet works in RTL. Test every page in both languages. User-entered content (job titles, bios) is shown as entered, not translated. A first-time visitor sees **English** (D-Q26). Category names come from `categories.name` / `name_ar`; city names come from the lang files.
+- **Text direction (Text direction):** user-entered text is printed with `dir="auto"`; emails, phones, websites and passwords with `dir="ltr"`.
+- **Dates (Dates):** `25/11/2026`, with `14:30` added where the time matters, and digits 0–9 in both languages, through `formatDate()`.
+- **Badges (Badges):** Submitted and Closed grey, Under Review blue, Interview amber, Accepted and Open green, Rejected and Suspended red; always with the word.
 - **Application statuses (D-Q6):** a company (for its own posts) or the admin may set an application to any of the five statuses at any time, including changing an Accepted or Rejected one. Setting the same status again is ignored. Every real change writes one history row and triggers the FR11 email.
 - **Applying (D-Q17):** a student can apply only if the post's status is `open` **and** its deadline has not passed. Check this on the server at submit time, not just in the UI.
 - **Closed and expired posts (D-Q27):** a post is treated as closed when its status is `closed` **or** its deadline has passed **or** its company's account is suspended (Suspended company); none of these changes `jobs.status`. Such posts are hidden from public browse and search, and can't be applied to. They stay visible, marked "Closed", to their company, the admin, and students who saved or applied to them. Opening the post details page directly shows it marked "Closed", with no Apply button and no Save button; if the student already saved it, an Unsave button stays (Save Closed). The save API rejects such posts with `422`. This one "is closed" check lives in the `Post` model and is reused everywhere.
@@ -474,6 +482,24 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-25 | Wrong method | Abdalmalek | A known URL with another method is a 404; `HEAD` counts as `GET`. (§16) |
 | 2026-11-25 | Suspended session | Abdalmalek | A Suspended user's open session ends on any URL, public pages included, with a redirect to `/login` (`401` under `/api`). A deleted user's session ends too; public pages then load as a guest. (§16) |
 | 2026-11-25 | Blocked files | Abdalmalek | `lang/` also refuses direct access; in `public/uploads/` only images are served and nothing runs as a script; without `mod_rewrite` the whole site fails instead of exposing files. Blocked files show Apache's own 403 page. (§7, §16) |
+| 2026-11-25 | Shared pieces | Abdalmalek | Issue #7 also holds the pieces both areas share, so nobody builds a second version: the form field and pagination partials, base CSS, icons and tooltips, `api.js` and the confirmation dialog. (§7, §8) |
+| 2026-11-25 | Confirmation | Abdalmalek | Delete, suspend and close ask first, in our own `<dialog>`, because `confirm()` speaks the browser's language. Activate, reopen and logout don't ask; without JS the form is sent directly. Not in S1/S2; added for S1-FE-6. (§8) |
+| 2026-11-25 | Menus | Abdalmalek | One two-row header for everyone, menu items per role as in §8. Below about 1100 px the menu collapses behind a button; without JS it stays open. Company and admin can open `/` and `/posts`, but their menu doesn't list them. (§8) |
+| 2026-11-25 | Unbuilt pages | Abdalmalek | The full menu is written in #7, and an item, the brand link and "Back to Home" are shown as links only once the controller method of their page exists. The check is removed when all pages exist. (§8) |
+| 2026-11-25 | Page names | Abdalmalek | The official Arabic page names are the `nav.*` strings in `lang/ar.php`. Page names follow the site map, so "Saved Jobs" and "Manage Job Posts" keep وظائف. (§8) |
+| 2026-11-25 | Look | Abdalmalek | Blue on white and light grey, light mode only, system fonts, colours as CSS variables, text contrast WCAG AA. (§8) |
+| 2026-11-25 | Brand | Abdalmalek | The full app name everywhere, with our own briefcase icon, which is also the favicon. The footer shows the app name and the year only. (§8) |
+| 2026-11-25 | Flash | Abdalmalek | Messages stay until closed or the next page, in an area that sticks to the top, with a close button; types success and error only. (§8) |
+| 2026-11-25 | Language switch | Abdalmalek | One button that names the other language. It returns to the same page and query, only inside the app; from a URL without a `GET` page to the dashboard or Home. Typed values are lost, there is no success message, and an unknown language is ignored. (§16) |
+| 2026-11-25 | JS check | Abdalmalek | On submit and when a field is left; a wrong field is re-checked while typing. A refused submit focuses the first wrong field and shows one message at the top, the same as the server's. The JS may be looser than the server, never stricter; for files it checks extension and size only; "today" comes from the server. (§8) |
+| 2026-11-25 | Client rules | Abdalmalek | `Validator::clientRules()` turns the controller's field list into JSON on the form, so each rule stays written once. Forms without rules aren't checked. (§8) |
+| 2026-11-25 | Fetch failures | Abdalmalek | `api.js` shows the server's message for every status and never redirects; one general message without a connection or JSON; the control is disabled while the request runs. (§16) |
+| 2026-11-25 | Phone tables | Abdalmalek | On phones each table row is shown as a card with its labels. (§8) |
+| 2026-11-25 | Badges | Abdalmalek | Badge colours as in §8; the word is always shown. (§8) |
+| 2026-11-25 | Dates | Abdalmalek | `25/11/2026`, time as `14:30`, digits 0–9 in both languages, through `formatDate()`. Date inputs follow the visitor's browser. (§8) |
+| 2026-11-25 | Text direction | Abdalmalek | `dir="auto"` on user-entered text, `dir="ltr"` on emails, phones, websites and passwords. (§8) |
+| 2026-11-25 | Optional fields | Abdalmalek | Fields that are not required are marked "(optional)" / "(اختياري)", read from their rule. The password policy is always shown below the password field. (§8) |
+| 2026-11-25 | Front-end files | Abdalmalek | Helpers `asset()` (with the file's modified time, so a changed file is never served from cache) and `formatDate()`. `assets/css/style.css`, `assets/js/{app,api,validation}.js`, `Views/partials/{header,footer,flash,field,pagination,icon}.php`. A page names its scripts and JS strings in `scripts` and `jsStrings`. (§7, §16) |
 
 ---
 
@@ -586,7 +612,7 @@ Agreements both members code against (issue #1; the Application model's methods 
 - **Forms:** a form submits to its own URL (`GET` shows it, `POST` saves it). A validation failure shows the same form again with the errors and the entered values; success redirects with a flash message.
 - **IDs:** numeric database IDs (`/posts/{id}`): a positive whole number without leading zeros; anything else is a 404.
 - **Trailing slash:** `/posts/` is the same as `/posts`.
-- **Language:** not in the URL. The switcher on every page sends `POST /language` with a CSRF token, which sets the session and the cookie and redirects back to the same page.
+- **Language:** not in the URL. The switcher on every page sends `POST /language` with a CSRF token, which sets the session and the cookie and redirects back to the same page, query included. From a URL that has no `GET` page it goes to the dashboard, or to Home for a guest. Values typed into an unsent form are lost (Language switch).
 - **Fetch:** Fetch endpoints live under `/api/…`, always return JSON, and never redirect. Pages outside `/api` always return HTML.
 - **Shared URLs:** two URLs are used by more than one role: `GET /cvs/{id}` (route access `logged_in`, D-Q16 check in the controller) and `POST /api/applications/{id}/status` (route access `company, admin`; the controller checks that a company owns the post; one code path, D-Q6).
 
@@ -685,6 +711,8 @@ Method names: `index`, `show`, `create`, `store`, `edit`, `update`, `delete`, pl
 - **Status codes:** `200` OK · `401` not logged in or Suspended · `403` wrong role, not the owner, or invalid CSRF token · `404` not found · `422` validation failed · `500` server error (generic message; details only in the log).
 - **CSRF:** the layout prints the token in `<meta name="csrf-token">`; Fetch sends it in the `X-CSRF-Token` header. Normal forms send a hidden `csrf_token` field. The `Csrf` class accepts either.
 - **Data, not HTML:** endpoints return data; JS builds the DOM with `textContent` (§9.3). No HTML fragments.
+- **Failures (Fetch failures):** `api.js` adds the CSRF header, shows the server's `message` for every status, `401` included, and never redirects. Without a connection, or when the answer is not JSON, it shows one general message. The control that started the request is disabled while it runs.
+- **Page scripts (Front-end files):** a view's data names the scripts the page needs in `scripts` and the translation keys its JS needs in `jsStrings`; the layout loads them.
 
 ### Search and pagination
 - `GET /posts` and `GET /api/posts/search` take the same query parameters: `q` (title), `type`, `category`, `location`, `page`. `/posts` renders the first results on the server from these parameters, then JS updates them live. Both call one Model method.
