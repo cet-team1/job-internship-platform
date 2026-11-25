@@ -2,9 +2,10 @@
 /**
  * Application bootstrap (decision "Bootstrap").
  *
- * Every entry point (public/index.php) requires this file first. It loads
- * config/config.php, applies the timezone to PHP (Section 5), defines BASE_URL
- * and gives the database settings to Database. Returns the configuration array.
+ * Every entry point (public/index.php) requires this file first. It sets up
+ * error handling, loads config/config.php, applies the timezone to PHP
+ * (Section 5), defines BASE_URL and gives the database settings to Database.
+ * Returns the configuration array.
  */
 
 // Class files load on first use (Autoload): file name = class name.
@@ -20,6 +21,12 @@ spl_autoload_register(static function (string $class): void {
 });
 
 require_once __DIR__ . '/helpers.php';
+
+// Before anything that can fail. On the command line PHP's own messages are
+// more useful than an error page.
+if (PHP_SAPI !== 'cli') {
+    ErrorHandler::register();
+}
 
 $configFile = dirname(__DIR__) . '/config/config.php';
 

@@ -5,7 +5,22 @@
 
 return [
     // common
-    'common.app_name' => 'Job & Internship Management Platform',
+    'common.app_name'             => 'Job & Internship Management Platform',
+    'common.back_home'            => 'Back to Home',
+    'common.error_403.title'      => 'Access denied',
+    'common.error_403.message'    => 'You do not have permission to open this page.',
+    'common.error_404.title'      => 'Page not found',
+    'common.error_404.message'    => 'The page you asked for does not exist or has been removed.',
+    'common.error_413.title'      => 'Too much data',
+    'common.error_413.message'    => 'The data you sent is too large.',
+    'common.error_500.title'      => 'Something went wrong',
+    'common.error_500.message'    => 'An error occurred on our side. Please try again later.',
+    'common.form_expired.title'   => 'Form expired',
+    'common.form_expired.message' => 'This form has expired. Open the page again and retry.',
+
+    // auth
+    'auth.login_required' => 'Please log in to continue.',
+    'auth.suspended'      => 'Your account is suspended, so you cannot log in.',
 
     // validation
     'validation.required'        => 'This field is required.',

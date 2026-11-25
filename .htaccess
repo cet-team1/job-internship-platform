@@ -1,0 +1,9 @@
+# The project folder sits inside htdocs, so every file in it has a URL. This
+# sends every request into public/, the only web-facing folder (Section 7).
+#
+# No <IfModule>: if mod_rewrite is off, Apache answers 500 to everything
+# instead of exposing .git and the other files.
+Options -Indexes -MultiViews
+
+RewriteEngine On
+RewriteRule ^(.*)$ public/$1 [L]
