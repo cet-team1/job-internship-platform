@@ -58,6 +58,15 @@ function redirect(string $path): never
 }
 
 /**
+ * Stops with an error page, or with JSON under /api: 403 (not the owner) or
+ * 404 (unknown ID). The other statuses are the router's.
+ */
+function abort(int $status, ?string $textKey = null): never
+{
+    throw new HttpException($status, $textKey);
+}
+
+/**
  * The fixed city keys (D-Q23b); the names are in the lang files.
  *
  * @return list<string>

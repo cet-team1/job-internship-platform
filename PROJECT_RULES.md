@@ -273,9 +273,9 @@ project-root/
 │   ├── Controllers/         # S1-AR-1
 │   ├── Models/              # S1-AR-1
 │   ├── Views/               # S1-AR-1: layouts/, partials/, public/, auth/, student/, company/, admin/, emails/
-│   ├── Core/                # Router, Database, Session, Auth, Csrf, Validator, View, Upload, Pagination, Mailer, Lang
-│   ├── bootstrap.php        # loads config and classes, sets the timezone, configures Database (Bootstrap, Autoload)
-│   └── helpers.php          # small global helpers (escape, url, flash, trans, csrfField, redirect, cities)
+│   ├── Core/                # Router, Database, Session, Auth, Csrf, Validator, View, Upload, Pagination, Mailer, Lang, HttpException, ErrorHandler (Errors)
+│   ├── bootstrap.php        # error handling, loads config and classes, sets the timezone, configures Database (Bootstrap, Autoload, Errors)
+│   └── helpers.php          # small global helpers (escape, url, flash, trans, csrfField, redirect, abort, cities)
 ├── config/
 │   ├── cities.php           # city keys (Cities file)
 │   ├── config.example.php   # committed, placeholder values
@@ -298,7 +298,7 @@ project-root/
 ├── PROJECT_RULES.md         # this file: the source of truth for all project rules
 └── README.md                # setup steps for XAMPP and graders
 ```
-- **XAMPP caveat:** when the project sits inside `htdocs`, every folder is reachable by URL unless blocked. The root `.htaccess` must route requests into `public/`, and `app/`, `config/`, `database/`, `storage/` and `lib/` must each refuse direct access (`Require all denied`). Verify this by requesting a CV URL directly; it must fail.
+- **XAMPP caveat:** when the project sits inside `htdocs`, every folder is reachable by URL unless blocked. The root `.htaccess` must route requests into `public/`, and `app/`, `config/`, `database/`, `lang/`, `storage/` and `lib/` must each refuse direct access (`Require all denied`). In `public/uploads/` only images are served and nothing runs as a script (Blocked files). Verify this by requesting a CV URL directly; it must fail.
 - Do not add folders outside this tree without approval.
 - One shared layout (header, navigation, footer, flash-message area) is reused by all views (consistent layout NFR).
 - Shared concerns live in one place each: DB connection, auth/role checks, CSRF, validation, output escaping, flash messages, file uploads, mail sending, pagination. Never copy-paste these into individual controllers.
@@ -323,7 +323,7 @@ project-root/
 - **Validation:** validate on the client (JS, for UX) **and** on the server (authoritative, S1-BE-3, S1-SEC-1). Server validation never relies on client validation. The JS check reads the rules from `Validator::FIELD_RULES`, and those for files from `Upload::KINDS` (JS validation).
 - **Feedback (FR13, S1-FE-5):** every create/update/delete/apply/upload/login action shows a clear success or error message. Use the post-redirect-get pattern for normal forms with a session flash message. Fetch endpoints return JSON with a consistent shape (success flag, message, data or errors) agreed once and reused (Section 16).
 - **Fetch (S1-BE-9, FR7):** live search and filters must use Fetch; S2 also names status updates. Fetch endpoints enforce the same auth, role and CSRF checks as normal forms.
-- **Errors:** users see friendly messages; technical details go to logs only. Never show SQL errors, stack traces or file paths in the browser.
+- **Errors:** users see friendly messages; technical details go to logs only. Never show SQL errors, stack traces or file paths in the browser. A PHP warning or deprecation is logged and the page continues; an uncaught exception or fatal error shows the 500 page. Details go to `storage/logs/app.log`, and there is no debug switch (Errors).
 - **Pagination:** all lists that can grow (posts, applicants, users, applications) are paginated.
 - **Responsive (S1-FE-4):** test layouts at phone, tablet and desktop widths.
 - **Tooltips (S1-BE-13):** every icon-only control has a tooltip and an accessible label.
@@ -447,7 +447,7 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-24 | Suspended company | Jehad | A Suspended company's posts behave as Closed until its account is activated; no database change. (§8) |
 | 2026-11-24 | File cleanup | Jehad | Old logos and deleted CVs are removed from disk after the database change succeeds. (§6) |
 | 2026-11-24 | Pages | Jehad | Home (Abdalmalek, #33), Student dashboard (Abdalmalek, #16), Company dashboard (Jehad, #19), 403/404/500 pages (Abdalmalek, #5); content as in §16. (§15, §16) |
-| 2026-11-24 | Shared code | Jehad | `Auth` belongs to Jehad (#9); `Upload` and `Pagination` belong to Abdalmalek (#6); all three in v0.1. (§15) |
+| 2026-11-24 | Shared code | Jehad | `Auth` belongs to Jehad (#9); `Upload` and `Pagination` belong to Abdalmalek (#6); all three in v0.1. (§15) *(Auth part superseded by Auth start, 2026-11-25)* |
 | 2026-11-24 | Application issue | Jehad | A new v0.1 issue, #34 (Both): agree on the Application model's methods and record them in §16. (§15) |
 | 2026-11-24 | Save Closed | Jehad | Closed and Expired posts show no Save button (Unsave stays if already saved); the save API returns `422` for them. (§8) |
 | 2026-11-24 | Merge note | Jehad | PR #35 was merged into `dev` with a merge commit by mistake instead of a squash merge. The history is left as it is, because rewriting `dev` would need a force-push; squash merging into `dev` stays the rule (*Merging*). (§15) |
@@ -466,6 +466,14 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-25 | Invisible text | Abdalmalek | A value made only of invisible characters counts as empty; invisible characters at the start and end are removed. Characters that force the text direction are removed from single-line fields and refused in uploaded file names, as are control characters. Passwords are never changed. (§6) |
 | 2026-11-25 | Website | Abdalmalek | `companies.website` stays plain ASCII: an address with Arabic letters is refused; its encoded form (`https://xn--…`, `%D9%88…`) is accepted. (§6) |
 | 2026-11-25 | Constants | Abdalmalek | Constants live in the model they belong to: `User` (roles), `Post` (types, open/closed), `Application` (statuses). `User` starts in #5 with the roles, which the routes need, and continues in #9. (§7) |
+| 2026-11-25 | Auth start | Abdalmalek | `Auth` starts in #5 with what the router needs: the current user, read from the database on every request, the route access check, and ending the session of a Suspended or deleted user. #9 adds login, logout, the ownership helpers and the password check. (§15) |
+| 2026-11-25 | Routes file | Abdalmalek | `config/routes.php` holds the full §16 table from the start, so all access rules are in one place. A route whose controller isn't built yet is a 404 and writes a log line. (§16) |
+| 2026-11-25 | Errors | Abdalmalek | `abort(status)` throws `HttpException`; `ErrorHandler` catches it and shows the error page, or JSON under `/api`. Both classes are added to `app/Core`. Warnings and deprecations are logged and the page continues; exceptions and fatal errors show the 500 page; no debug switch. (§7, §8, §16) |
+| 2026-11-25 | Guest routes | Abdalmalek | A logged-in user who opens a `guest` route is redirected to their own dashboard, without a message. (§16) |
+| 2026-11-25 | Form checks | Abdalmalek | The router checks every `POST` in the order access, size, CSRF. On HTML pages an invalid token shows a 403 page that says the form has expired, and a request above `post_max_size` a 413 page; under `/api` they are `403` and `422`. (§16) |
+| 2026-11-25 | Wrong method | Abdalmalek | A known URL with another method is a 404; `HEAD` counts as `GET`. (§16) |
+| 2026-11-25 | Suspended session | Abdalmalek | A Suspended user's open session ends on any URL, public pages included, with a redirect to `/login` (`401` under `/api`). A deleted user's session ends too; public pages then load as a guest. (§16) |
+| 2026-11-25 | Blocked files | Abdalmalek | `lang/` also refuses direct access; in `public/uploads/` only images are served and nothing runs as a script; without `mod_rewrite` the whole site fails instead of exposing files. Blocked files show Apache's own 403 page. (§7, §16) |
 
 ---
 
@@ -541,7 +549,7 @@ A release is a pull request from `dev` into `main`, opened only after the Sectio
 
 | Phase | Abdalmalek | Jehad |
 |---|---|---|
-| 1 — Foundation | Front controller, router, `.htaccess` files, 403/404/500 pages, Session, Csrf, Validator, View, Lang, Upload, Pagination, helpers, shared layout (menu, language switcher, flash messages, RTL CSS) | `schema.sql`, `seed.sql`, Database (PDO), base Model, Auth (current user, role and ownership checks, ending a Suspended user's session), register/login/logout (FR1, FR2) |
+| 1 — Foundation | Front controller, router, `.htaccess` files, error pages, the start of Auth (current user, route access check, ending a Suspended user's session), Session, Csrf, Validator, View, Lang, Upload, Pagination, helpers, shared layout (menu, language switcher, flash messages, RTL CSS) | `schema.sql`, `seed.sql`, Database (PDO), base Model, the rest of Auth (login, logout, ownership checks), register/login/logout (FR1, FR2) |
 | 1 — Foundation (both) | Contracts (#1) and the Application model's method list, recorded in §16 | |
 | 2 — Features | Public + Student: Home page, browse and live search (FR7), post details, student profile (FR4), CVs (FR5), apply (FR8), Saved Jobs (FR10), Student dashboard, My Applications and timeline (FR9) | Company + Admin: company profile and logo (FR4), posts (FR6), Company dashboard, applicants and status updates (FR9), Mailer (FR11), admin dashboard (FR12), manage users, companies, posts, applications (FR3) |
 | 3 — Testing and polish | Each member tests the other's features against Section 13; both share the Arabic/RTL, responsive, tooltip and pagination passes | |
@@ -573,9 +581,11 @@ Agreements both members code against (issue #1; the Application model's methods 
 - **Base path:** the app runs under `http://localhost/job-internship-platform/`. The base URL comes from config and is never hard-coded; links are built through one helper.
 - **Areas:** public pages have no prefix. Each role's pages live under `/student`, `/company` or `/admin`, and the prefix root is that role's dashboard.
 - **Access (Role checks):** every route in `config/routes.php` declares who may call it: `all`, `guest`, `logged_in`, `student`, `company`, `admin`, or a list of roles. The router enforces this in one place, through `Auth`, for every route, including the ones outside the role prefixes (`/posts/{id}/apply`, `/api/student/…`, the shared URLs). Controllers still check ownership (§9.6) and the finer rules (D-Q16 on `/cvs/{id}`, owning company on the status API).
+- **Route table file (Routes file):** `config/routes.php` holds the whole table below. A route whose controller isn't built yet is a 404 and writes a line to `app.log`.
 - **Methods:** only `GET` and `POST`. Every change is a `POST` to a URL ending in a verb (`…/delete`, `…/close`). No `PUT`/`DELETE`, no `_method` field.
 - **Forms:** a form submits to its own URL (`GET` shows it, `POST` saves it). A validation failure shows the same form again with the errors and the entered values; success redirects with a flash message.
-- **IDs:** numeric database IDs (`/posts/{id}`).
+- **IDs:** numeric database IDs (`/posts/{id}`): a positive whole number without leading zeros; anything else is a 404.
+- **Trailing slash:** `/posts/` is the same as `/posts`.
 - **Language:** not in the URL. The switcher on every page sends `POST /language` with a CSRF token, which sets the session and the cookie and redirects back to the same page.
 - **Fetch:** Fetch endpoints live under `/api/…`, always return JSON, and never redirect. Pages outside `/api` always return HTML.
 - **Shared URLs:** two URLs are used by more than one role: `GET /cvs/{id}` (route access `logged_in`, D-Q16 check in the controller) and `POST /api/applications/{id}/status` (route access `company, admin`; the controller checks that a company owns the post; one code path, D-Q6).
@@ -693,9 +703,15 @@ Counts and links only; no charts and no new features.
 
 ### Access failures on HTML pages
 - Guest on a protected page → redirect to `/login` with a flash message.
-- Suspended user → session ended, redirect to `/login` with the D-Q5 message.
+- Suspended user → session ended, redirect to `/login` with the D-Q5 message, from every page including public ones; `401` under `/api`. After that the visitor is a guest. A deleted user's session ends the same way, but public pages simply load as a guest (Suspended session).
+- Logged-in user on a `guest` route (`/login`, `/register…`) → redirect to their own dashboard, no message (Guest routes).
+- The router checks access, then the size of the request, then the CSRF token, on every `POST`. Larger than `post_max_size` → 413 page (`422` under `/api`). Missing or invalid token → 403 page that says the form has expired (Form checks).
+- Known URL with another method → 404; `HEAD` counts as `GET` (Wrong method).
+- A URL outside `base_url` → 500 page, and `app.log` names the setting.
+- A file blocked by `Require all denied` shows Apache's own 403 page, because ours would need a hard-coded base path (Blocked files).
+- **In controllers (Errors):** `abort(403)` for a resource that isn't the user's, `abort(404)` for an unknown ID. It stops the request and shows the error page, or JSON under `/api`.
 - Wrong role or not the owner → 403 page. Unknown URL or ID → 404 page. Server error → 500 page with a friendly message, details only in the log.
-- The error pages use the shared layout and lang strings.
+- The error pages use the shared layout and lang strings. If the layout itself fails or `config.php` is missing, a plain page shows the 500 message in both languages.
 - After login, each role lands on its own dashboard (FR2). The post details page shows a guest a "Log in to apply" link instead of the Apply button.
 
 ### Translation keys

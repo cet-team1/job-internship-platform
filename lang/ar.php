@@ -5,7 +5,22 @@
 
 return [
     // common
-    'common.app_name' => 'منصة إدارة الوظائف والتدريب',
+    'common.app_name'             => 'منصة إدارة الوظائف والتدريب',
+    'common.back_home'            => 'العودة إلى الرئيسية',
+    'common.error_403.title'      => 'الوصول مرفوض',
+    'common.error_403.message'    => 'ليست لديك صلاحية لفتح هذه الصفحة.',
+    'common.error_404.title'      => 'الصفحة غير موجودة',
+    'common.error_404.message'    => 'الصفحة التي طلبتها غير موجودة أو تمت إزالتها.',
+    'common.error_413.title'      => 'البيانات كبيرة جدًا',
+    'common.error_413.message'    => 'حجم البيانات التي أرسلتها أكبر من المسموح.',
+    'common.error_500.title'      => 'حدث خطأ ما',
+    'common.error_500.message'    => 'حدث خطأ من جهتنا. حاول مرة أخرى لاحقًا.',
+    'common.form_expired.title'   => 'انتهت صلاحية النموذج',
+    'common.form_expired.message' => 'انتهت صلاحية هذا النموذج. افتح الصفحة من جديد وأعد المحاولة.',
+
+    // auth
+    'auth.login_required' => 'سجّل الدخول للمتابعة.',
+    'auth.suspended'      => 'حسابك موقوف، لذلك لا يمكنك تسجيل الدخول.',
 
     // validation
     'validation.required'        => 'هذا الحقل مطلوب.',
