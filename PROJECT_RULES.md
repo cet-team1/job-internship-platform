@@ -202,17 +202,17 @@ Items marked **(+)** are approved additions to the proposal's schema; they must 
 
 **Categories (D-Q9):** a fixed seed list; there is no category CRUD. Information Technology / تقنية المعلومات · Engineering / الهندسة · Business & Administration / الأعمال والإدارة · Accounting & Finance / المحاسبة والمالية · Marketing & Sales / التسويق والمبيعات · Design & Media / التصميم والإعلام · Education & Training / التعليم والتدريب · Healthcare / الرعاية الصحية · Customer Service / خدمة العملاء · Other / أخرى
 
-**Field rules (Field rules).** Enforced the same way in the schema (lengths), server validation (authoritative) and JS validation (§8).
+**Field rules (Field rules).** Enforced the same way in the schema (lengths), server validation (authoritative) and JS validation (§8). A value made only of invisible characters counts as empty (Invisible text).
 
 | Table | Field | Rule |
 |---|---|---|
 | `users` | full_name | required, 2–100 characters (for a company account: the contact person's name) |
 | | email | required, valid format, max 255, unique; stored lowercase so `A@x.com` and `a@x.com` are the same account |
-| | phone | optional; 7–20 digits, with an optional leading `+`. Arabic digits, spaces and hyphens are cleaned first (Phone input) |
+| | phone | optional; 7–20 digits, with an optional leading `+`. Arabic digits, spaces, hyphens and hidden direction marks are cleaned first (Phone input) |
 | | password | the D-Q13 policy (§9.2) |
 | `companies` | company_name | required, 2–150 |
 | | description | optional, max 2000 |
-| | website | optional, valid `http`/`https` URL, max 255 |
+| | website | optional, valid `http`/`https` URL in ASCII, max 255 (Website) |
 | | city | required, a key from the city list |
 | | logo | optional (§9.7) |
 | `students` | university | optional, max 150 |
@@ -288,6 +288,7 @@ project-root/
 │   └── timezone.sql         # Africa/Tripoli time zone data for the server (Timezone data)
 ├── storage/
 │   ├── cvs/                 # CV files, never web-reachable
+│   ├── sessions/            # session files, never web-reachable (Session lifetime)
 │   └── logs/                # app.log, mail.log
 ├── lib/PHPMailer/           # vendored (D-Q4)
 ├── .htaccess                # root: send everything to public/
@@ -319,7 +320,7 @@ project-root/
 ## 8. Front-end and back-end rules
 
 - **Consistency:** every feature is implemented on both sides. A button exists only if the endpoint exists; an endpoint exists only if the feature is specified. Role checks in the UI are cosmetic; the server always enforces them.
-- **Validation:** validate on the client (JS, for UX) **and** on the server (authoritative, S1-BE-3, S1-SEC-1). Server validation never relies on client validation. The JS check reads the rules from `Validator::FIELD_RULES` (JS validation).
+- **Validation:** validate on the client (JS, for UX) **and** on the server (authoritative, S1-BE-3, S1-SEC-1). Server validation never relies on client validation. The JS check reads the rules from `Validator::FIELD_RULES`, and those for files from `Upload::KINDS` (JS validation).
 - **Feedback (FR13, S1-FE-5):** every create/update/delete/apply/upload/login action shows a clear success or error message. Use the post-redirect-get pattern for normal forms with a session flash message. Fetch endpoints return JSON with a consistent shape (success flag, message, data or errors) agreed once and reused (Section 16).
 - **Fetch (S1-BE-9, FR7):** live search and filters must use Fetch; S2 also names status updates. Fetch endpoints enforce the same auth, role and CSRF checks as normal forms.
 - **Errors:** users see friendly messages; technical details go to logs only. Never show SQL errors, stack traces or file paths in the browser.
@@ -357,7 +358,7 @@ These are mandatory (S1 §5, S2 Security NFR). Apply them to every feature, not 
 2. **Passwords:** `password_hash()` / `password_verify()`. Never store, log, email or put in a cookie a plain password. Strong-password policy (D-Q13), enforced server-side (and mirrored in JS) at registration, admin user creation and any password change: **at least 8 characters, with at least one uppercase letter, one lowercase letter, one digit and one special character**, and at most 72 bytes (the bcrypt limit). A special character is any punctuation or symbol; spaces and letters don't count (Special character).
 3. **XSS:** escape all output with `htmlspecialchars` (ENT_QUOTES, UTF-8) via one shared helper. In JS, insert user data with `textContent`, never `innerHTML` with untrusted data.
 4. **CSRF:** token on **every** state-changing form and Fetch request; verify server-side. State changes only via POST, never GET.
-5. **Sessions:** regenerate the session ID on login; destroy fully on logout; HttpOnly and SameSite cookie flags; check role and ownership on every protected request. A session ends after about 2 hours without a request (Session lifetime).
+5. **Sessions:** regenerate the session ID on login; destroy fully on logout; HttpOnly and SameSite cookie flags; check role and ownership on every protected request. A session ends after 2 hours without a request (Session lifetime).
 6. **Authorization:** check not just the role but ownership. A company may touch only its own posts and applicants; a student only their own profile, CVs, applications and saved jobs. Never trust IDs from the request without checking ownership.
 7. **Uploads (D-Q14, D-Q15):** whitelist the extension **and** check the real MIME type with `finfo`; rename to a random name; reject anything else with a clear message.
    - **CVs:** PDF or DOCX, max **5 MB**, stored in `storage/cvs/` (never web-reachable), the original name kept in `file_name` for display only.
@@ -458,10 +459,12 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-25 | Autoload | Abdalmalek | `app/bootstrap.php` loads class files on first use with PHP's built-in `spl_autoload_register`, from `app/Core`, `app/Controllers` and `app/Models`; there is no list of `require` lines. Extends *Bootstrap*. (§7) |
 | 2026-11-25 | Cities file | Abdalmalek | The city keys (D-Q23b) are in the committed file `config/cities.php`. Added to the §7 tree. (§6, §7) |
 | 2026-11-25 | Special character | Abdalmalek | In the D-Q13 password policy a special character is any punctuation or symbol; spaces and letters (accented or Arabic) don't count, but are allowed. (§9) |
-| 2026-11-25 | JS validation | Abdalmalek | The JavaScript validation is written in #7 and reads the rules from `Validator::FIELD_RULES`, so each rule is written once. (§8) |
-| 2026-11-25 | Phone input | Abdalmalek | Before the *Phone* rule is checked, Arabic digits become 0–9 and spaces and hyphens are removed, so the stored value always has the approved format. Passwords are never converted. (§6) |
+| 2026-11-25 | JS validation | Abdalmalek | The JavaScript validation is written in #7 and reads the rules from `Validator::FIELD_RULES`, and those for files from `Upload::KINDS`, so each rule is written once. (§8) |
+| 2026-11-25 | Phone input | Abdalmalek | Before the *Phone* rule is checked, Arabic digits become 0–9 and spaces, hyphens and hidden direction marks are removed, so the stored value always has the approved format. Passwords are never converted. (§6) |
 | 2026-11-25 | Arabic terms | Abdalmalek | `GLOSSARY.md` also holds the official Arabic word for each term; the lang files use these words. (§1) |
-| 2026-11-25 | Session lifetime | Abdalmalek | A session ends after about 2 hours without a request (PHP removes old sessions only now and then, so the time is approximate). (§9) |
+| 2026-11-25 | Session lifetime | Abdalmalek | A session ends after 2 hours without a request: `Session` keeps the time of the last request and checks it, because PHP removes old sessions only now and then. Session files are in their own folder, `storage/sessions/`, so other PHP apps on the same server can't delete them early. Added to the §7 tree. (§7, §9) |
+| 2026-11-25 | Invisible text | Abdalmalek | A value made only of invisible characters counts as empty; invisible characters at the start and end are removed. Characters that force the text direction are removed from single-line fields and refused in uploaded file names, as are control characters. Passwords are never changed. (§6) |
+| 2026-11-25 | Website | Abdalmalek | `companies.website` stays plain ASCII: an address with Arabic letters is refused; its encoded form (`https://xn--…`, `%D9%88…`) is accepted. (§6) |
 | 2026-11-25 | Constants | Abdalmalek | Constants live in the model they belong to: `User` (roles), `Post` (types, open/closed), `Application` (statuses). `User` starts in #5 with the roles, which the routes need, and continues in #9. (§7) |
 
 ---

@@ -18,7 +18,11 @@ function url(string $path = '/', array $query = []): string
 {
     $url = BASE_URL . '/' . ltrim($path, '/');
 
-    return $query === [] ? $url : $url . '?' . http_build_query($query);
+    if ($query === []) {
+        return $url;
+    }
+
+    return $url . (str_contains($path, '?') ? '&' : '?') . http_build_query($query);
 }
 
 /**

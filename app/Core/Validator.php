@@ -18,7 +18,11 @@ final class Validator
     /**
      * The Section 6 table, in one place. Keys of a rule:
      *   required   the value may not be empty
-     *   min, max   length in characters
+     *   min, max   length in characters (code points: [...value].length in
+     *              JavaScript, where value.length counts an emoji as two)
+     *   max_bytes  length in UTF-8 bytes
+     *   patterns   regular expressions that must all match, written to work
+     *              in PHP (flags uD) and in JavaScript (flag u)
      *   multiline  keeps line breaks; other fields become a single line
      *   type       email, phone, url, date_from_today, password,
      *              password_confirm, or option (one of the allowed values
@@ -27,8 +31,15 @@ final class Validator
     public const FIELD_RULES = [
         'users.full_name' => ['required' => true, 'min' => 2, 'max' => 100],
         'users.email'     => ['required' => true, 'max' => 255, 'type' => 'email'],
-        'users.phone'     => ['type' => 'phone'],
-        'users.password'  => ['required' => true, 'type' => 'password'],
+        'users.phone'     => ['type' => 'phone', 'patterns' => ['^\+?[0-9]{7,20}$']],
+        // D-Q13: 8 characters, uppercase, lowercase, digit, special character
+        // (any punctuation or symbol). bcrypt ignores everything after byte 72.
+        'users.password'  => [
+            'required'  => true,
+            'type'      => 'password',
+            'max_bytes' => 72,
+            'patterns'  => ['[\s\S]{8}', '\p{Lu}', '\p{Ll}', '[0-9]', '[\p{P}\p{S}]'],
+        ],
 
         'companies.company_name' => ['required' => true, 'min' => 2, 'max' => 150],
         'companies.description'  => ['max' => 2000, 'multiline' => true],
@@ -53,10 +64,22 @@ final class Validator
     /** Types whose value is used exactly as typed: no trimming. */
     private const SECRET_TYPES = ['password', 'password_confirm'];
 
-    private const PASSWORD_MIN_CHARACTERS = 8;
+    /**
+     * Characters that force the text direction and can disguise a name
+     * (inside a regex class).
+     */
+    public const DIRECTION_CONTROLS = '\x{202A}-\x{202E}\x{2066}-\x{2069}';
 
-    /** bcrypt ignores everything after byte 72 (Section 9.2). */
-    private const PASSWORD_MAX_BYTES = 72;
+    /** Spaces and characters that show nothing (inside a regex class). */
+    private const BLANK = '\s\p{Z}\x{00AD}\x{034F}\x{061C}\x{115F}\x{1160}\x{180E}\x{200B}\x{200E}\x{200F}'
+        . self::DIRECTION_CONTROLS . '\x{2060}-\x{2064}\x{206A}-\x{206F}\x{2800}\x{3164}\x{FEFF}\x{FFA0}';
+
+    /**
+     * Also joiners and variation selectors: they show nothing at the start of
+     * a text, but at the end they shape the letter or emoji before them.
+     */
+    private const BLANK_AT_START = self::BLANK
+        . '\x{200C}\x{200D}\x{180B}-\x{180D}\x{FE00}-\x{FE0F}\x{E0000}-\x{E0FFF}';
 
     /** Arabic and Persian keyboard digits (Phone input). */
     private const ARABIC_DIGITS = [
@@ -181,20 +204,22 @@ final class Validator
         } elseif (isset($rule['max']) && $length > $rule['max']) {
             $this->addError($name, 'validation.max', ['max' => $rule['max']]);
         } else {
-            $this->checkType($name, $type, $value, $options);
+            $this->checkType($name, $rule, $value, $options);
         }
     }
 
-    private function checkType(string $name, ?string $type, string $value, ?array $options): void
+    private function checkType(string $name, array $rule, string $value, ?array $options): void
     {
+        $type = $rule['type'] ?? null;
+
         $errorKey = match ($type) {
             null, 'password_confirm' => null,
             'email'           => self::errorUnless(filter_var($value, FILTER_VALIDATE_EMAIL) !== false, 'email'),
-            'phone'           => self::errorUnless(preg_match('/^\+?[0-9]{7,20}$/D', $value) === 1, 'phone'),
+            'phone'           => self::errorUnless(self::matchesAll($rule['patterns'], $value), 'phone'),
             'url'             => self::errorUnless(self::isWebAddress($value), 'url'),
             'date_from_today' => self::dateError($value),
             'option'          => self::errorUnless(self::isOption($name, $value, $options), 'option'),
-            'password'        => self::passwordError($value),
+            'password'        => self::passwordError($rule, $value),
             default           => throw new LogicException("Unknown field type: $type"),
         };
 
@@ -206,6 +231,18 @@ final class Validator
     private static function errorUnless(bool $valid, string $errorKey): ?string
     {
         return $valid ? null : $errorKey;
+    }
+
+    /** @param list<string> $patterns */
+    private static function matchesAll(array $patterns, string $value): bool
+    {
+        foreach ($patterns as $pattern) {
+            if (preg_match("~$pattern~uD", $value) !== 1) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /** The scheme check keeps javascript: and data: links out. */
@@ -238,20 +275,13 @@ final class Validator
         return $value < date('Y-m-d') ? 'date_from_today' : null;
     }
 
-    /** D-Q13; a special character is any punctuation or symbol. */
-    private static function passwordError(string $password): ?string
+    private static function passwordError(array $rule, string $password): ?string
     {
-        if (strlen($password) > self::PASSWORD_MAX_BYTES) {
+        if (strlen($password) > $rule['max_bytes']) {
             return 'password_max';
         }
 
-        $isStrong = mb_strlen($password, 'UTF-8') >= self::PASSWORD_MIN_CHARACTERS
-            && preg_match('/\p{Lu}/u', $password) === 1
-            && preg_match('/\p{Ll}/u', $password) === 1
-            && preg_match('/[0-9]/', $password) === 1
-            && preg_match('/[\p{P}\p{S}]/u', $password) === 1;
-
-        return self::errorUnless($isStrong, 'password');
+        return self::errorUnless(self::matchesAll($rule['patterns'], $password), 'password');
     }
 
     /**
@@ -279,19 +309,27 @@ final class Validator
         }
 
         // Browsers send a line break as CRLF. Counted as one character, like
-        // in JavaScript, so both sides agree on the length.
+        // in JavaScript, where a textarea's value has only LF.
         $text = str_replace(["\r\n", "\r"], "\n", $raw);
 
         if (!$multiline) {
+            $text = preg_replace('/[' . self::DIRECTION_CONTROLS . ']+/u', '', $text);
             $text = preg_replace('/\s+/u', ' ', $text);
         }
 
-        $text = preg_replace('/^[\s\p{Z}\x{FEFF}]+|[\s\p{Z}\x{FEFF}]+$/uD', '', $text);
+        // The lookbehind tries each run of blanks only once. Without it, a long
+        // run inside a text takes quadratic time when PCRE's JIT is off.
+        $text = preg_replace(
+            '/^[' . self::BLANK_AT_START . ']+|(?<![' . self::BLANK . '])[' . self::BLANK . ']+$/uD',
+            '',
+            $text
+        );
 
         if ($type === 'email') {
             $text = mb_strtolower($text, 'UTF-8');
         } elseif ($type === 'phone') {
-            $text = preg_replace('/[\s\p{Pd}]+/u', '', strtr($text, self::ARABIC_DIGITS));
+            // \p{Cf}: hidden direction marks in numbers copied from Arabic text.
+            $text = preg_replace('/[\s\p{Pd}\p{Cf}]+/u', '', strtr($text, self::ARABIC_DIGITS));
         }
 
         return $text === '' ? null : $text;

@@ -19,7 +19,7 @@ return [
     'validation.date_from_today' => 'يجب أن يكون التاريخ اليوم أو بعده.',
     'validation.option'          => 'اختر أحد الخيارات المتاحة.',
     'validation.same'            => 'كلمتا المرور غير متطابقتين.',
-    'validation.password'        => 'استخدم 8 أحرف على الأقل، منها حرف إنجليزي كبير وحرف إنجليزي صغير ورقم (0-9) ورمز خاص.',
+    'validation.password'        => 'استخدم 8 أحرف على الأقل، منها حرف كبير (مثل A) وحرف صغير (مثل a) ورقم (0-9) ورمز خاص.',
     'validation.password_max'    => 'كلمة المرور طويلة جدًا. استخدم كلمة أقصر.',
     'validation.file_required'   => 'اختر ملفًا.',
     'validation.file_size'       => 'يجب ألا يتجاوز حجم الملف {max} ميغابايت.',

@@ -8,8 +8,11 @@ final class Upload
     public const CV = 'cv';
     public const LOGO = 'logo';
 
-    /** Under 'types': extension => the MIME type finfo must report. */
-    private const KINDS = [
+    /**
+     * The rules per kind of file, also read by the JavaScript check. Under
+     * 'types': extension => the MIME type finfo must report.
+     */
+    public const KINDS = [
         self::CV => [
             'directory'  => 'storage/cvs',
             'max_mb'     => 5,
@@ -68,7 +71,7 @@ final class Upload
             return trans('validation.file_size', ['max' => $rules['max_mb']]);
         }
 
-        if (!mb_check_encoding($file['name'], 'UTF-8') || mb_strlen($file['name'], 'UTF-8') > self::MAX_NAME_LENGTH) {
+        if (!self::isValidName($file['name'])) {
             return trans('validation.file_name');
         }
 
@@ -111,13 +114,19 @@ final class Upload
      */
     public static function delete(string $kind, ?string $storedName): void
     {
-        if ($storedName === null) {
+        if ($storedName === null || $storedName === '') {
+            return;
+        }
+
+        if (!self::isStoredName($storedName)) {
+            error_log("Not a stored file name, nothing deleted: $storedName");
             return;
         }
 
         $path = self::path($kind, $storedName);
 
-        if (is_file($path) && !unlink($path)) {
+        // @ because PHP's own warning would show the full path on the page.
+        if (is_file($path) && !@unlink($path)) {
             error_log("Stored file could not be deleted: $storedName");
         }
     }
@@ -125,8 +134,7 @@ final class Upload
     /** Full path of a stored file, e.g. for a CV download (D-Q16). */
     public static function path(string $kind, string $storedName): string
     {
-        // Only names that store() creates, so no path can leave the folder.
-        if (preg_match('/^[0-9a-f]{32}\.[a-z]+$/D', $storedName) !== 1) {
+        if (!self::isStoredName($storedName)) {
             throw new InvalidArgumentException('Invalid stored file name.');
         }
 
@@ -144,6 +152,20 @@ final class Upload
 
         // 0 means no limit.
         return $limit > 0 && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > $limit;
+    }
+
+    /** Only names that store() creates, so no path can leave the folder. */
+    private static function isStoredName(string $name): bool
+    {
+        return preg_match('/^[0-9a-f]{32}\.[a-z]+$/D', $name) === 1;
+    }
+
+    /** No control characters, and nothing that disguises the extension. */
+    private static function isValidName(string $name): bool
+    {
+        return mb_check_encoding($name, 'UTF-8')
+            && mb_strlen($name, 'UTF-8') <= self::MAX_NAME_LENGTH
+            && preg_match('/[\x00-\x1F\x7F' . Validator::DIRECTION_CONTROLS . ']/u', $name) === 0;
     }
 
     private static function extension(string $fileName): string

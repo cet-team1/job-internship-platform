@@ -15,6 +15,8 @@ final class Session
     /** 2 hours without a request (Session lifetime). */
     private const IDLE_SECONDS = 7200;
 
+    private const LAST_ACTIVITY_KEY = 'last_activity';
+
     private const FLASH_KEY = 'flash';
 
     /** Static only: there is never a Session object. */
@@ -34,6 +36,9 @@ final class Session
         // they are set here and don't depend on the server's configuration.
         $started = session_start([
             'name'             => self::COOKIE_NAME,
+            // Own folder: in a shared one, other PHP apps would delete our
+            // sessions after their own, shorter lifetime.
+            'save_path'        => dirname(__DIR__, 2) . '/storage/sessions',
             'gc_maxlifetime'   => self::IDLE_SECONDS,
             'use_strict_mode'  => 1,
             'use_only_cookies' => 1,
@@ -47,6 +52,18 @@ final class Session
         if (!$started) {
             throw new RuntimeException('The session could not be started.');
         }
+
+        // gc_maxlifetime alone is not a limit: PHP removes old sessions only
+        // now and then, and until then they would still be accepted.
+        $lastActivity = self::get(self::LAST_ACTIVITY_KEY);
+
+        if ($lastActivity !== null && time() - $lastActivity > self::IDLE_SECONDS) {
+            self::destroy();
+            self::start();
+            return;
+        }
+
+        self::set(self::LAST_ACTIVITY_KEY, time());
     }
 
     public static function get(string $key, mixed $default = null): mixed
