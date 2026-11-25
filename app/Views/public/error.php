@@ -8,4 +8,6 @@
 ?>
 <h1><?= escape($title) ?></h1>
 <p><?= escape($message) ?></p>
-<p><a href="<?= escape(url('/')) ?>"><?= escape(trans('common.back_home')) ?></a></p>
+<?php if (Router::isBuilt('/')): ?>
+<p><a class="button button-primary" href="<?= escape(url('/')) ?>"><?= escape(trans('common.back_home')) ?></a></p>
+<?php endif; ?>
