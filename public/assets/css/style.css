@@ -59,6 +59,12 @@ body {
     color: var(--color-text);
     font-family: system-ui, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
     line-height: 1.5;
+    overflow-wrap: break-word;
+}
+
+/* User-entered text (Text direction) may hold very long words; "anywhere" also
+   lets its column get narrow. */
+body [dir] {
     overflow-wrap: anywhere;
 }
 
@@ -262,17 +268,28 @@ main:focus {
     }
 }
 
+/* Leaves more room for the name. */
+@media (width < 480px) {
+    .header-tools .header-button .icon {
+        display: none;
+    }
+}
+
 @media (width >= 640px) {
     .brand {
         flex: 0 1 auto;
     }
 
     .header-tools {
-        flex: 1 1 0;
+        flex: 1 1 auto;
     }
 
     .user-name {
         flex: 0 1 auto;
+    }
+
+    .user-name span {
+        max-inline-size: 16rem;
     }
 }
 
@@ -286,10 +303,6 @@ main:focus {
     .site-menu a {
         border-inline-start: 0;
         border-block-end: 3px solid transparent;
-    }
-
-    .user-name span {
-        max-inline-size: 20rem;
     }
 }
 
@@ -363,6 +376,7 @@ html:not(.js) .flash-close {
     border: 1px solid transparent;
     border-radius: var(--radius);
     font: inherit;
+    vertical-align: middle;
     cursor: pointer;
 }
 
@@ -556,7 +570,8 @@ textarea.field-control {
 
 /* ---- Tables ----------------------------------------------------------------
    On phones each row is a card, and each cell shows its data-label (Phone
-   tables). */
+   tables). dir="auto" goes on an element inside the cell, not on the cell: it
+   would also turn the label and move the text away from its heading. */
 .table {
     inline-size: 100%;
     margin-block-end: 1rem;
@@ -567,7 +582,7 @@ textarea.field-control {
 .table td {
     padding: 0.625rem 0.75rem;
     text-align: start;
-    vertical-align: top;
+    vertical-align: middle;
 }
 
 @media (width < 768px) {
@@ -634,6 +649,7 @@ textarea.field-control {
     color: var(--color-grey-text);
     font-size: 0.875rem;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .badge-under-review {
