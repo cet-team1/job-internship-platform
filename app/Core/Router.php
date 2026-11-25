@@ -8,6 +8,9 @@ final class Router
     /** An ID: a positive whole number, at most INT UNSIGNED's 10 digits. */
     private const ID_PATTERN = '([1-9][0-9]{0,9})';
 
+    /** @var list<array{string, string, string, string|list<string>}> known once dispatch() runs */
+    private static array $routes = [];
+
     /** Static only: there is never a Router object. */
     private function __construct()
     {
@@ -20,6 +23,7 @@ final class Router
      */
     public static function dispatch(array $routes): void
     {
+        self::$routes = $routes;
         $path = self::path();
 
         if ($path === null) {
@@ -63,10 +67,62 @@ final class Router
     }
 
     /**
-     * The current path inside the app, without a trailing slash. Null when
-     * the app is not configured or the URL is outside base_url.
+     * Whether a page exists already: a route matches and its controller method
+     * is written (Unbuilt pages). Other pages are not shown as links.
      */
-    private static function path(): ?string
+    public static function isBuilt(string $path, string $method = 'GET'): bool
+    {
+        foreach (self::$routes as [$routeMethod, $pattern, $handler]) {
+            if ($routeMethod === $method && self::match($pattern, $path) !== null) {
+                return self::handlerExists($handler);
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The current path inside the app, decoded and without a trailing slash.
+     * Null when the app is not configured or the URL is outside base_url.
+     */
+    public static function path(): ?string
+    {
+        $path = self::rawPath();
+
+        if ($path === null) {
+            return null;
+        }
+
+        $path = rtrim(rawurldecode($path), '/');
+
+        return $path === '' ? '/' : $path;
+    }
+
+    /**
+     * Where the language switch returns to: the raw path and query of a GET
+     * request, the path of a form that was sent to its own URL, and an empty
+     * string for a URL that shows no page (Language switch).
+     */
+    public static function returnPath(): string
+    {
+        $path = self::rawPath();
+
+        if ($path === null) {
+            return '';
+        }
+
+        $path = $path === '' ? '/' : $path;
+        $query = explode('?', $_SERVER['REQUEST_URI'], 2)[1] ?? null;
+
+        return match ($_SERVER['REQUEST_METHOD']) {
+            'GET', 'HEAD' => $query === null ? $path : "$path?$query",
+            'POST'        => self::isBuilt(self::path()) ? $path : '',
+            default       => '',
+        };
+    }
+
+    /** The current path inside the app as the browser sent it, or null. */
+    private static function rawPath(): ?string
     {
         if (!defined('BASE_URL')) {
             return null;
@@ -80,9 +136,7 @@ final class Router
             return null;
         }
 
-        $path = rtrim(rawurldecode(substr($path, strlen($base))), '/');
-
-        return $path === '' ? '/' : $path;
+        return substr($path, strlen($base));
     }
 
     /**
@@ -147,15 +201,19 @@ final class Router
     /** @param list<int> $ids */
     private static function call(string $handler, array $ids): void
     {
-        [$controller, $method] = explode('@', $handler);
-
         // The route table is complete from the start, so a page that is not
         // built yet is a 404 and not a server error (Routes file).
-        if (!method_exists($controller, $method)) {
+        if (!self::handlerExists($handler)) {
             error_log("Route without a controller method: $handler");
             abort(404);
         }
 
+        [$controller, $method] = explode('@', $handler);
         (new $controller())->$method(...$ids);
+    }
+
+    private static function handlerExists(string $handler): bool
+    {
+        return method_exists(...explode('@', $handler));
     }
 }
