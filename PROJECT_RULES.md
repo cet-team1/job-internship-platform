@@ -171,7 +171,7 @@ Stack rules:
 - **No frameworks or libraries** (Laravel, Symfony, Bootstrap, Tailwind, jQuery, React and so on) unless one is explicitly approved. Neither document mentions any; the course is about applying PHP, MVC, sessions and Fetch directly.
 - **No new dependency of any kind** (Composer package, npm package, CDN script) without approval. If something seems to need one, explain the trade-off and ask.
 - **Approved exception:** PHPMailer, copied into `lib/PHPMailer/` (no Composer), for email only (D-Q4).
-- **Versions (D-Q11):** target the latest official XAMPP, 8.2.12: **PHP 8.2** and **MariaDB 10.4**. XAMPP ships MariaDB, the MySQL-compatible server, which satisfies S1-DB-1. Write SQL that runs on both MySQL 8 and MariaDB 10.4; avoid engine-specific features.
+- **Versions (Versions):** develop and test on the official XAMPP 8.5.13: **PHP 8.5** and **MariaDB 10.11**. The project must also run on XAMPP 8.2.12 (**PHP 8.2**, **MariaDB 10.4**), which a grader may have: use no PHP syntax or function newer than 8.2, and nothing deprecated in 8.5. XAMPP ships MariaDB, the MySQL-compatible server, which satisfies S1-DB-1. Write SQL that runs on MySQL 8.0.16 or later and MariaDB 10.4 or later; avoid engine-specific features.
 - **Database access (D-Q3):** PDO only, never MySQLi. One shared connection with `ERRMODE_EXCEPTION`, `EMULATE_PREPARES = false`, `FETCH_ASSOC`, charset `utf8mb4`.
 - **Encoding:** `utf8mb4` everywhere (database, tables, connection, HTML `<meta charset>`), because the UI is bilingual (D-Q24).
 - **Timezone (Deadline):** `Africa/Tripoli`, set once in config and applied to both PHP (`date_default_timezone_set`) and the database connection, so "today" means the same thing in both.
@@ -393,7 +393,7 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-22 | D-Q7 | Both | First history row `NULL → Submitted` is written on apply; `changed_by` column added. (§6) |
 | 2026-11-22 | D-Q8 | Both | Recommended: protect data with RESTRICT; suspend or close instead of delete. (§6) |
 | 2026-11-22 | D-Q10 | Both | First admin is seeded; admin can create users of any role, including admins. (§6, §8) |
-| 2026-11-22 | D-Q11 | Both | Latest official XAMPP (8.2.12): PHP 8.2, MariaDB 10.4. (§5) |
+| 2026-11-22 | D-Q11 | Both | Latest official XAMPP (8.2.12): PHP 8.2, MariaDB 10.4. (§5) *(superseded by Versions, 2026-11-25)* |
 | 2026-11-22 | D-Q12 | Both | Recommended: front controller and the folder tree in §7. |
 | 2026-11-22 | D-Q13 | Both | Recommended password policy. (§9) |
 | 2026-11-22 | D-Q14 | Both | Recommended logo rules. (§9) |
@@ -453,6 +453,7 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-24 | Schema | Jehad | Database `job_internship_platform`, InnoDB, `utf8mb4_unicode_ci` on the database and each table; `INT UNSIGNED` keys; `VARCHAR(n)` per the field rules; fixed values as `VARCHAR` with binary `CHECK`; flags as `TINYINT` with `CHECK`; `DATETIME` timestamps; 12 FKs, 5 UNIQUE keys and 12 indexes as in `database/schema.sql`; MySQL 8.0.16 or later. (§6) |
 | 2026-11-24 | Bootstrap | Jehad | `app/bootstrap.php` loads `config/config.php` (an associative array), sets the PHP timezone and passes the database settings to `Database`; every entry point (`public/index.php`, #5) requires it first. `Database` is a singleton that sets the named timezone on its connection. Added to the §7 tree. (§5, §7) |
 | 2026-11-24 | Timezone data | Jehad | The named zone `Africa/Tripoli` stays; no fixed UTC offset. XAMPP's MySQL starts with empty time zone tables, so `database/timezone.sql` loads the `Africa/Tripoli` entry into the server's `mysql` time zone tables (IANA 2026f data, identical to PHP's). It replaces only that entry and can be run again. `mysql_tzinfo_to_sql` / `mariadb-tzinfo-to-sql` are not used: with current IANA files they record the zone as UTC+0. README.md has the setup steps and the check query. Added to the §7 tree. (§5, §7) |
+| 2026-11-25 | Versions | Abdalmalek | Develop and test on the official XAMPP 8.5.13 (PHP 8.5, MariaDB 10.11), which both members use. The project must also run on XAMPP 8.2.12 (PHP 8.2, MariaDB 10.4), checked by a clean install before submission (#27), and the SQL on MySQL 8.0.16 or later. Replaces D-Q11. (§5) |
 
 ---
 
