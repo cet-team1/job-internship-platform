@@ -26,6 +26,28 @@ function url(string $path = '/', array $query = []): string
 }
 
 /**
+ * Full URL of a file in public/assets. Its modified time is part of the URL,
+ * so a changed file is never served from the browser's cache.
+ *
+ * @param string $file e.g. 'css/style.css'
+ */
+function asset(string $file): string
+{
+    $path = dirname(__DIR__) . "/public/assets/$file";
+
+    return url("assets/$file", is_file($path) ? ['v' => filemtime($path)] : []);
+}
+
+/**
+ * A DATE or DATETIME from the database as 25/11/2026, or 25/11/2026 14:30,
+ * in both languages (Dates).
+ */
+function formatDate(string $value, bool $withTime = false): string
+{
+    return (new DateTimeImmutable($value))->format($withTime ? 'd/m/Y H:i' : 'd/m/Y');
+}
+
+/**
  * A translated string as plain text; print it with escape().
  *
  * @param array<string, scalar> $values replaces {name} placeholders
