@@ -21,6 +21,13 @@ return [
     // auth
     'auth.login_required' => 'Please log in to continue.',
     'auth.suspended'      => 'Your account is suspended, so you cannot log in.',
+    'auth.email'          => 'Email',
+    'auth.password'       => 'Password',
+    'auth.login_title'    => 'Log in',
+    'auth.login_submit'   => 'Log in',
+    'auth.login_failed'   => 'The email or password is incorrect.',
+    'auth.logged_in'      => 'You are now logged in.',
+    'auth.logged_out'     => 'You have logged out.',
 
     // validation
     'validation.required'        => 'This field is required.',

@@ -24,4 +24,22 @@ class User extends Model
 
         return $statement->fetch() ?: null;
     }
+
+    /**
+     * The account for a login attempt (FR2), the only query that reads
+     * password_hash. Emails are stored lowercase (Field rules).
+     *
+     * @return array{user_id: int, password_hash: string, is_active: int}|null
+     */
+    public function findForLogin(string $email): ?array
+    {
+        $statement = $this->db->prepare(
+            'SELECT user_id, password_hash, is_active
+             FROM users
+             WHERE email = ?'
+        );
+        $statement->execute([$email]);
+
+        return $statement->fetch() ?: null;
+    }
 }

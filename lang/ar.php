@@ -21,6 +21,13 @@ return [
     // auth
     'auth.login_required' => 'سجّل الدخول للمتابعة.',
     'auth.suspended'      => 'حسابك موقوف، لذلك لا يمكنك تسجيل الدخول.',
+    'auth.email'          => 'البريد الإلكتروني',
+    'auth.password'       => 'كلمة المرور',
+    'auth.login_title'    => 'تسجيل الدخول',
+    'auth.login_submit'   => 'تسجيل الدخول',
+    'auth.login_failed'   => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+    'auth.logged_in'      => 'تم تسجيل دخولك.',
+    'auth.logged_out'     => 'تم تسجيل خروجك.',
 
     // validation
     'validation.required'        => 'هذا الحقل مطلوب.',

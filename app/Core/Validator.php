@@ -25,8 +25,9 @@ final class Validator
      *              in PHP (flags uD) and in JavaScript (flag u)
      *   multiline  keeps line breaks; other fields become a single line
      *   type       email, phone, url, date_from_today, password,
-     *              password_confirm, or option (one of the allowed values
-     *              given to check())
+     *              password_confirm, current_password (the login password:
+     *              kept as typed, no D-Q13 check), or option (one of the
+     *              allowed values given to check())
      */
     public const FIELD_RULES = [
         'users.full_name' => ['required' => true, 'min' => 2, 'max' => 100],
@@ -62,7 +63,7 @@ final class Validator
     ];
 
     /** Types whose value is used exactly as typed: no trimming. */
-    private const SECRET_TYPES = ['password', 'password_confirm'];
+    private const SECRET_TYPES = ['password', 'password_confirm', 'current_password'];
 
     /**
      * Characters that force the text direction and can disguise a name
@@ -213,7 +214,7 @@ final class Validator
         $type = $rule['type'] ?? null;
 
         $errorKey = match ($type) {
-            null, 'password_confirm' => null,
+            null, 'password_confirm', 'current_password' => null,
             'email'           => self::errorUnless(filter_var($value, FILTER_VALIDATE_EMAIL) !== false, 'email'),
             'phone'           => self::errorUnless(self::matchesAll($rule['patterns'], $value), 'phone'),
             'url'             => self::errorUnless(self::isWebAddress($value), 'url'),
