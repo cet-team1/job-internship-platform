@@ -13,6 +13,10 @@ return [
     // every MySQL connection, so "today" means the same in both.
     'timezone' => 'Africa/Tripoli',
 
+    // Section 16 (Base path): the address the app runs under. Every link
+    // is built from it through url().
+    'base_url' => 'http://localhost/job-internship-platform',
+
     // MySQL / MariaDB connection (D-Q3, S1-DB-5). The charset is always
     // utf8mb4 and is set in app/Core/Database.php, not here.
     'db' => [
