@@ -18,6 +18,9 @@
     --color-page: #f3f4f6;
     --color-line: #d1d5db;
     --color-control-line: #6b7280;
+    --color-hover: rgb(0 0 0 / 8%);
+    --color-shadow: rgb(0 0 0 / 30%);
+    --color-backdrop: rgb(0 0 0 / 50%);
 
     --color-grey-soft: #e5e7eb;
     --color-grey-text: #374151;
@@ -66,6 +69,11 @@ body {
    lets its column get narrow. */
 body [dir] {
     overflow-wrap: anywhere;
+}
+
+/* dir="auto" makes an empty field left to right; it starts like the page. */
+[dir="auto"]:placeholder-shown {
+    direction: inherit;
 }
 
 h1,
@@ -428,7 +436,7 @@ html:not(.js) .flash-close {
 }
 
 .icon-button:hover {
-    background: rgb(0 0 0 / 8%);
+    background: var(--color-hover);
 }
 
 :disabled {
@@ -700,7 +708,7 @@ textarea.field-control {
     min-inline-size: 2.5rem;
     min-block-size: 2.5rem;
     padding-inline: 0.5rem;
-    border: 1px solid var(--color-line);
+    border: 1px solid var(--color-control-line);
     border-radius: var(--radius);
     background: var(--color-surface);
     text-decoration: none;
@@ -724,11 +732,11 @@ textarea.field-control {
     border: 0;
     border-radius: var(--radius);
     color: var(--color-text);
-    box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 30%);
+    box-shadow: 0 0.5rem 2rem var(--color-shadow);
 }
 
 .dialog::backdrop {
-    background: rgb(0 0 0 / 50%);
+    background: var(--color-backdrop);
 }
 
 .dialog-buttons {

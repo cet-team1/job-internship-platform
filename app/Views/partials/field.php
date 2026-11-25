@@ -10,20 +10,23 @@
  *   flash(Session::FLASH_ERROR, trans('common.fix_errors'));
  *   View::render('student/profile', [
  *       'scripts' => ['validation'],
+ *       'fields'  => $fields,
  *       'rules'   => Validator::clientRules($fields),
  *       'values'  => $validator->values(),
  *       'errors'  => $validator->errors(),
  *   ]);
  *
- * The form tag (with enctype="multipart/form-data" if it sends a file):
+ * The form tag (with enctype="multipart/form-data" if it sends a file) and a
+ * field, whose rule comes from the same list:
  *
  *   <form method="post" novalidate data-rules="<?= escape($rules) ?>">
+ *   <?= View::partial('partials/field', ['name' => 'bio', 'rule' => $fields['bio'], ...]) ?>
  *
  * @var string                    $name
  * @var string                    $label
  * @var string|array              $rule    what the field list says: a FIELD_RULES
  *                                         key or a rule array; for a file the
- *                                         array given to clientRules() or a kind
+ *                                         array given to clientRules()
  * @var string|int|null           $value   never printed for passwords and files
  * @var string|null               $error   translated message
  * @var array<string|int, string> $options value => label, for type option
@@ -32,13 +35,10 @@
  * @var string|null               $id      if the name is on the page twice
  */
 
-if (is_string($rule) && isset(Upload::KINDS[$rule])) {
-    $rule = ['kind' => $rule];
-}
-
-$isFile = isset($rule['kind']);
+$isFile = is_array($rule) && isset($rule['kind']);
 $rule = $isFile ? ['type' => 'file'] + $rule : Validator::rule($rule);
 $type = $rule['type'] ?? null;
+$isSecret = in_array($type, Validator::SECRET_TYPES, true);
 
 // No maxlength: it would cut a pasted text without a word.
 [$element, $inputType, $direction] = match (true) {
@@ -49,13 +49,12 @@ $type = $rule['type'] ?? null;
     $type === 'email'             => ['input', 'email', 'ltr'],
     $type === 'phone'             => ['input', 'tel', 'ltr'],
     $type === 'url'               => ['input', 'url', 'ltr'],
-    $type === 'password',
-    $type === 'password_confirm'  => ['input', 'password', 'ltr'],
+    $isSecret                     => ['input', 'password', 'ltr'],
     default                       => ['input', 'text', 'auto'],
 };
 
 $id ??= "field-$name";
-$value = in_array($inputType, ['password', 'file'], true) ? null : ($value ?? null);
+$value = $isSecret || $isFile ? null : ($value ?? null);
 $error ??= null;
 $isRequired = !empty($rule['required']);
 
@@ -72,6 +71,8 @@ $attributes = [
     'value'            => $element === 'input' ? $value : null,
     'accept'           => $isFile ? '.' . implode(',.', array_keys(Upload::KINDS[$rule['kind']]['types'])) : null,
     'dir'              => $direction,
+    // Lets style.css see that a field is empty.
+    'placeholder'      => $direction === 'auto' ? ' ' : null,
     'rows'             => $element === 'textarea' ? 5 : null,
     'autocomplete'     => $autocomplete ?? null,
     'aria-describedby' => ($hints === [] ? '' : "$id-hint ") . "$id-error",

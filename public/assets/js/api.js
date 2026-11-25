@@ -10,18 +10,19 @@
  *
  *   if (result.success) { ... result.data ... }
  *
- * options: method, data (an object or FormData; a GET sends it as the query),
- * and control, the element to disable while the request runs.
+ * options: method, data (an object; a GET sends it as the query) and control,
+ * the element to disable while the request runs.
  *
- * The promise always resolves to the four keys of the response format. The
- * message is shown here, so callers don't show it again.
+ * The promise always resolves, to the response format or, if there is no valid
+ * answer, to a failure in the same format. The message is shown here, so
+ * callers don't show it again; an answer that needs none has an empty one.
  */
 (() => {
     function toFields(data) {
-        const entries = data instanceof FormData ? [...data] : Object.entries(data);
-
         // Without null and undefined, which would be sent as these words.
-        return new URLSearchParams(entries.filter(([, value]) => value !== null && value !== undefined));
+        return new URLSearchParams(
+            Object.entries(data).filter(([, value]) => value !== null && value !== undefined)
+        );
     }
 
     async function send(path, method, fields) {
@@ -46,7 +47,7 @@
             // No connection, or an answer that is not JSON: see below.
         }
 
-        return { success: false, message: App.t('common.request_failed'), data: null, errors: null };
+        return { success: false, message: App.trans('common.request_failed'), data: null, errors: null };
     }
 
     App.api = async (path, { method = 'GET', data = {}, control = null } = {}) => {
@@ -68,7 +69,7 @@
             }
         }
 
-        if (result.message !== '' && (!result.success || method !== 'GET')) {
+        if (result.message !== '') {
             App.showMessage(result.success ? 'success' : 'error', result.message);
         }
 

@@ -65,8 +65,11 @@ final class Validator
         'applications.cover_letter' => ['max' => 3000, 'multiline' => true],
     ];
 
-    /** Types whose value is used exactly as typed: no trimming. */
-    private const SECRET_TYPES = ['password', 'password_confirm'];
+    /**
+     * Types whose value is used exactly as typed (no trimming) and never
+     * printed. Also read by field.php and, through clientRules(), by JavaScript.
+     */
+    public const SECRET_TYPES = ['password', 'password_confirm'];
 
     /**
      * Characters that force the text direction and can disguise a name
@@ -239,12 +242,13 @@ final class Validator
         }
 
         return json_encode([
-            'today'      => date('Y-m-d'),
+            'today'        => date('Y-m-d'),
+            'secret_types' => self::SECRET_TYPES,
             // Objects, also when they are empty.
-            'fields'     => (object) $fieldRules,
-            'files'      => (object) $fileRules,
-            'messages'   => (object) $messages,
-            'characters' => [
+            'fields'       => (object) $fieldRules,
+            'files'        => (object) $fileRules,
+            'messages'     => (object) $messages,
+            'characters'   => [
                 'controls'         => self::CONTROLS,
                 'direction'        => self::forJavaScript(self::DIRECTION_CONTROLS),
                 'space'            => self::forJavaScript(self::SPACE),

@@ -99,9 +99,9 @@ final class Router
     }
 
     /**
-     * Where the language switch returns to: the raw path and query of a GET
-     * request, the path of a form that was sent to its own URL, and an empty
-     * string for a URL that shows no page (Language switch).
+     * Where the language switch returns to: the raw path and query of the
+     * current URL, or an empty string if it only takes a POST and so has no
+     * page to return to (Language switch).
      */
     public static function returnPath(): string
     {
@@ -111,14 +111,19 @@ final class Router
             return '';
         }
 
-        $path = $path === '' ? '/' : $path;
+        $hasPage = match ($_SERVER['REQUEST_METHOD']) {
+            'GET', 'HEAD' => true,
+            'POST'        => self::isBuilt(self::path()),
+            default       => false,
+        };
+
+        if (!$hasPage) {
+            return '';
+        }
+
         $query = explode('?', $_SERVER['REQUEST_URI'], 2)[1] ?? null;
 
-        return match ($_SERVER['REQUEST_METHOD']) {
-            'GET', 'HEAD' => $query === null ? $path : "$path?$query",
-            'POST'        => self::isBuilt(self::path()) ? $path : '',
-            default       => '',
-        };
+        return ($path === '' ? '/' : $path) . ($query === null ? '' : "?$query");
     }
 
     /** The current path inside the app as the browser sent it, or null. */

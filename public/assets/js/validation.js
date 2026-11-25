@@ -11,9 +11,6 @@
 (() => {
     const BYTES_PER_MB = 1024 * 1024;
 
-    /** Types whose value is used exactly as typed, as in Validator. */
-    const SECRET_TYPES = ['password', 'password_confirm'];
-
     // PHP's own filters are stricter. An email needs a dot in its domain or a
     // domain in brackets, a web address only printable ASCII.
     const EMAIL = /^[^]+@(?:\[[^]+\]|[^@]+\.[^@]+)$/;
@@ -22,7 +19,7 @@
     const utf8 = new TextEncoder();
 
     /** Validator::clean(): the text, null for empty, false for invalid. */
-    function createCleaner(characters) {
+    function createCleaner(characters, secretTypes) {
         const inClass = (name) => `[${characters[name]}]`;
         const controls = new RegExp(inClass('controls'), 'u');
         const direction = new RegExp(`${inClass('direction')}+`, 'gu');
@@ -46,7 +43,7 @@
                 return false;
             }
 
-            if (SECRET_TYPES.includes(rule.type)) {
+            if (secretTypes.includes(rule.type)) {
                 return text === '' ? null : text;
             }
 
@@ -111,8 +108,8 @@
     }
 
     /** Validator::checkField() for one form; returns a message key or null. */
-    function createChecker(form, { fields, files, characters, today }) {
-        const clean = createCleaner(characters);
+    function createChecker(form, { fields, files, characters, secret_types: secretTypes, today }) {
+        const clean = createCleaner(characters, secretTypes);
 
         // Like PHP: the last value of a name, and only what would be sent.
         const read = (name) => new FormData(form).getAll(name).at(-1);
@@ -249,7 +246,7 @@
         // An error that appears while a button is pressed would move the
         // button away from under the pointer, and the click would be lost.
         let isPressed = false;
-        let left = [];
+        let waiting = [];
 
         document.addEventListener('pointerdown', () => {
             isPressed = true;
@@ -261,7 +258,7 @@
                 // After the click.
                 setTimeout(() => {
                     isPressed = false;
-                    left.splice(0).forEach(onLeave);
+                    waiting.splice(0).forEach(onLeave);
                 });
             }, true);
         }
@@ -273,7 +270,7 @@
             }
 
             if (isPressed) {
-                left.push(target);
+                waiting.push(target);
             } else {
                 onLeave(target);
             }
@@ -297,14 +294,14 @@
         });
 
         form.addEventListener('submit', (event) => {
-            left = [];
+            waiting = [];
 
             const wrong = [...controls.keys()].filter((name) => !checkField(name));
 
             if (wrong.length > 0) {
                 // Also keeps the confirmation dialog of app.js closed.
                 event.preventDefault();
-                App.showMessage('error', App.t('common.fix_errors'));
+                App.showMessage('error', App.trans('common.fix_errors'));
                 controls.get(wrong[0]).focus();
             }
         });

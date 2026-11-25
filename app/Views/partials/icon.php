@@ -18,14 +18,6 @@ $paths = [
     'next'      => 'M9 5l7 7-7 7',
     'success'   => 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM8 12l3 3 5-6',
     'error'     => 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 7v6M12 16.5v.5',
-    'search'    => 'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.5 15.5L21 21',
-    'save'      => 'M7 3h10a1 1 0 0 1 1 1v17l-6-4-6 4V4a1 1 0 0 1 1-1z',
-    'saved'     => 'M7 3h10a1 1 0 0 1 1 1v17l-6-4-6 4V4a1 1 0 0 1 1-1zM9 9l2 2 4-4',
-    'add'       => 'M12 5v14M5 12h14',
-    'edit'      => 'M4 20l1-5L16 4l4 4L9 19l-5 1zM13 7l4 4',
-    'delete'    => 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
-    'view'      => 'M2 12c2.5-4.5 6-7 10-7s7.5 2.5 10 7c-2.5 4.5-6 7-10 7s-7.5-2.5-10-7zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
-    'download'  => 'M12 3v12M7 10l5 5 5-5M4 20h16',
 ];
 
 // Icons that point along the line of text are mirrored in Arabic.

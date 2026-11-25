@@ -22,7 +22,7 @@ const App = (() => {
      * A translated string. The layout prints the keys the page names in its
      * jsStrings; an unknown key is returned as it is.
      */
-    function t(key, values = {}) {
+    function trans(key, values = {}) {
         return Object.hasOwn(data.strings, key) ? fill(data.strings[key], values) : key;
     }
 
@@ -45,9 +45,11 @@ const App = (() => {
         const message = document.getElementById(`flash-${type}`).content.firstElementChild.cloneNode(true);
         message.querySelector('.flash-text').textContent = text;
         area.append(message);
+        // Many messages scroll inside the area; the new one is the last.
+        area.scrollTop = area.scrollHeight;
     }
 
-    return { basePath, fill, t, showMessage };
+    return { basePath, fill, trans, showMessage };
 })();
 
 // Closing a message. The listener is on the document because messages come
@@ -127,12 +129,12 @@ document.querySelector('.language-form').addEventListener('submit', (event) => {
         question = document.createElement('p');
         question.id = 'dialog-question';
 
-        const cancel = makeButton(App.t('common.cancel'), 'button-secondary', () => dialog.close());
+        const cancel = makeButton(App.trans('common.cancel'), 'button-secondary', () => dialog.close());
         cancel.autofocus = true;
 
         const buttons = document.createElement('div');
         buttons.className = 'dialog-buttons';
-        buttons.append(cancel, makeButton(App.t('common.confirm'), 'button-danger', send));
+        buttons.append(cancel, makeButton(App.trans('common.confirm'), 'button-danger', send));
 
         dialog.append(question, buttons);
         document.body.append(dialog);

@@ -39,7 +39,7 @@ return [
     'nav.logout'               => 'تسجيل الخروج',
     'nav.student_dashboard'    => 'لوحة الطالب',
     'nav.saved_jobs'           => 'الوظائف المحفوظة',
-    'nav.student_profile'      => 'إدارة الملف الشخصي والسير الذاتية',
+    'nav.student_profile'      => 'الملف الشخصي وإدارة السير الذاتية',
     'nav.student_applications' => 'طلباتي وحالتها',
     'nav.company_dashboard'    => 'لوحة الشركة',
     'nav.company_profile'      => 'ملف الشركة',
