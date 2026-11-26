@@ -63,9 +63,14 @@ final class PostController
         $isClosed = (bool) $post['post_closed'];
 
         // A guest is sent to the login page to apply, once it exists
-        // (Unbuilt pages). The student's Apply (#14) and Save (#15) buttons
-        // come with their routes.
+        // (Unbuilt pages). The student's Save button (#15) comes with its route.
         $loginUrl = Auth::user() === null && !$isClosed && Router::isBuilt('/login') ? url('/login') : null;
+
+        // A student who applied sees that, also on a Closed post; otherwise
+        // an Open post has Apply (FR8, D-Q17).
+        $studentId = Auth::studentId();
+        $hasApplied = $studentId !== null && (new Application())->hasApplied($id, $studentId);
+        $applyUrl = $studentId !== null && !$hasApplied && !$isClosed ? url("/posts/$id/apply") : null;
 
         View::render('public/post', [
             'title'    => $post['title'],
@@ -78,8 +83,10 @@ final class PostController
                 'location'     => trans("city.{$post['location']}"),
                 'deadline'     => formatDate($post['deadline']),
             ],
-            'isClosed' => $isClosed,
-            'loginUrl' => $loginUrl,
+            'isClosed'   => $isClosed,
+            'loginUrl'   => $loginUrl,
+            'applyUrl'   => $applyUrl,
+            'hasApplied' => $hasApplied,
         ]);
     }
 

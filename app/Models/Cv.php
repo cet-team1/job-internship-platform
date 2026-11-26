@@ -40,6 +40,25 @@ class Cv extends Model
     }
 
     /**
+     * All of the student's CVs for the apply form's choice, newest first
+     * (FR8). The Default CV is the one pre-selected (D-Q18).
+     *
+     * @return list<array{cv_id: int, file_name: string, is_default: int}>
+     */
+    public function allForStudent(int $studentId): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT cv_id, file_name, is_default
+             FROM cvs
+             WHERE student_id = ?
+             ORDER BY uploaded_at DESC, cv_id DESC'
+        );
+        $statement->execute([$studentId]);
+
+        return $statement->fetchAll();
+    }
+
+    /**
      * One CV, for the ownership checks (Section 9.6, D-Q16) and the download.
      *
      * @return array{cv_id: int, student_id: int, file_name: string, stored_name: string, is_default: int}|null

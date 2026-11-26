@@ -125,6 +125,15 @@ return [
     'student.cvs.default_set'     => 'تم تغيير سيرتك الذاتية الافتراضية.',
     'student.cvs.deleted'         => 'تم حذف السيرة الذاتية.',
     'student.cvs.in_use'          => 'هذه السيرة الذاتية مرفقة بطلب تقديم، لذلك لا يمكن حذفها.',
+    'student.apply.title'        => 'التقديم على الوظيفة',
+    'student.apply.button'       => 'تقديم',
+    'student.apply.cv'           => 'السيرة الذاتية',
+    'student.apply.cv_default'   => '{name} (الافتراضية)',
+    'student.apply.cover_letter' => 'خطاب التقديم',
+    'student.apply.submit'       => 'إرسال طلب التقديم',
+    'student.apply.submitted'    => 'تم إرسال طلب التقديم.',
+    'student.apply.already'      => 'لقد قدّمت على هذا الإعلان.',
+    'student.apply.no_cv'        => 'ارفع سيرة ذاتية قبل التقديم.',
 
     // company
     'company.posts.add'               => 'إضافة إعلان',
