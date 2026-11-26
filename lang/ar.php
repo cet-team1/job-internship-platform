@@ -100,6 +100,14 @@ return [
     'auth.email_taken'            => 'يوجد حساب مسجّل بهذا البريد الإلكتروني.',
     'auth.registered'             => 'تم إنشاء حسابك. مرحبًا بك!',
 
+    // student
+    'student.profile.university' => 'الجامعة',
+    'student.profile.major'      => 'التخصص',
+    'student.profile.skills'     => 'المهارات',
+    'student.profile.bio'        => 'نبذة عنك',
+    'student.profile.save'       => 'حفظ الملف الشخصي',
+    'student.profile.updated'    => 'تم تحديث ملفك الشخصي.',
+
     // company
     'company.posts.add'               => 'إضافة إعلان',
     'company.posts.edit_title'        => 'تعديل الإعلان',

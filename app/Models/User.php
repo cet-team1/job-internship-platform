@@ -111,6 +111,16 @@ class User extends Model
     }
 
     /**
+     * The name and phone a user edits on their own profile (FR4). The values
+     * are already validated by the controller.
+     */
+    public function updateContact(int $userId, string $fullName, ?string $phone): void
+    {
+        $statement = $this->db->prepare('UPDATE users SET full_name = ?, phone = ? WHERE user_id = ?');
+        $statement->execute([$fullName, $phone, $userId]);
+    }
+
+    /**
      * Without password_hash, which only the login needs.
      *
      * @return array<string, mixed>|null

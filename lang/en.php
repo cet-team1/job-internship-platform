@@ -100,6 +100,14 @@ return [
     'auth.email_taken'            => 'An account with this email already exists.',
     'auth.registered'             => 'Your account has been created. Welcome!',
 
+    // student
+    'student.profile.university' => 'University',
+    'student.profile.major'      => 'Major',
+    'student.profile.skills'     => 'Skills',
+    'student.profile.bio'        => 'About you',
+    'student.profile.save'       => 'Save profile',
+    'student.profile.updated'    => 'Your profile has been updated.',
+
     // company
     'company.posts.add'               => 'Add a post',
     'company.posts.edit_title'        => 'Edit post',
