@@ -50,6 +50,28 @@ return [
     'nav.manage_companies'     => 'إدارة الشركات',
     'nav.manage_applications'  => 'إدارة طلبات التقديم',
 
+    // public
+    'public.browse.filters'        => 'البحث في الإعلانات وتصفيتها',
+    'public.browse.search'         => 'البحث بالعنوان',
+    'public.browse.type'           => 'النوع',
+    'public.browse.all_types'      => 'كل الأنواع',
+    'public.browse.category'       => 'الفئة',
+    'public.browse.all_categories' => 'كل الفئات',
+    'public.browse.location'       => 'الموقع',
+    'public.browse.all_locations'  => 'كل المواقع',
+    'public.browse.submit'         => 'بحث',
+    'public.browse.count'          => 'عدد الإعلانات: {count}',
+    'public.browse.none'           => 'لا توجد إعلانات تطابق بحثك.',
+    'public.browse.deadline'       => 'آخر موعد للتقديم: {date}',
+    'public.post.deadline'         => 'آخر موعد للتقديم',
+    'public.post.description'      => 'الوصف',
+    'public.post.closed_note'      => 'هذا الإعلان مغلق ولم يعد يقبل طلبات التقديم.',
+    'public.post.login_to_apply'   => 'سجّل الدخول للتقديم',
+    'public.home.title'            => 'ابحث عن وظيفتك أو تدريبك القادم',
+    'public.home.intro'            => 'تنشر الشركات هنا الوظائف والتدريب، ويتقدّم الطلاب بسيرتهم الذاتية ويتابعون حالة كل طلب تقديم.',
+    'public.home.latest'           => 'أحدث الإعلانات',
+    'public.home.none'             => 'لا توجد إعلانات مفتوحة حاليًا.',
+
     // auth
     'auth.login_required' => 'سجّل الدخول للمتابعة.',
     'auth.suspended'      => 'حسابك موقوف، لذلك لا يمكنك تسجيل الدخول.',

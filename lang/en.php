@@ -50,6 +50,28 @@ return [
     'nav.manage_companies'     => 'Manage Companies',
     'nav.manage_applications'  => 'Manage Applications',
 
+    // public
+    'public.browse.filters'        => 'Search and filter posts',
+    'public.browse.search'         => 'Search by title',
+    'public.browse.type'           => 'Type',
+    'public.browse.all_types'      => 'All types',
+    'public.browse.category'       => 'Category',
+    'public.browse.all_categories' => 'All categories',
+    'public.browse.location'       => 'Location',
+    'public.browse.all_locations'  => 'All locations',
+    'public.browse.submit'         => 'Search',
+    'public.browse.count'          => 'Posts found: {count}',
+    'public.browse.none'           => 'No posts match your search.',
+    'public.browse.deadline'       => 'Deadline: {date}',
+    'public.post.deadline'         => 'Deadline',
+    'public.post.description'      => 'Description',
+    'public.post.closed_note'      => 'This post is closed and no longer accepts applications.',
+    'public.post.login_to_apply'   => 'Log in to apply',
+    'public.home.title'            => 'Find your next job or internship',
+    'public.home.intro'            => 'Companies publish jobs and internships here. Students apply with their CV and follow the status of every application.',
+    'public.home.latest'           => 'Newest posts',
+    'public.home.none'             => 'There are no open posts at the moment.',
+
     // auth
     'auth.login_required' => 'Please log in to continue.',
     'auth.suspended'      => 'Your account is suspended, so you cannot log in.',
