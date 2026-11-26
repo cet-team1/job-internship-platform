@@ -63,6 +63,10 @@ return [
     'public.browse.count'          => 'عدد الإعلانات: {count}',
     'public.browse.none'           => 'لا توجد إعلانات تطابق بحثك.',
     'public.browse.deadline'       => 'آخر موعد للتقديم: {date}',
+    'public.post.deadline'         => 'آخر موعد للتقديم',
+    'public.post.description'      => 'الوصف',
+    'public.post.closed_note'      => 'هذا الإعلان مغلق ولم يعد يقبل طلبات التقديم.',
+    'public.post.login_to_apply'   => 'سجّل الدخول للتقديم',
 
     // auth
     'auth.login_required' => 'سجّل الدخول للمتابعة.',
