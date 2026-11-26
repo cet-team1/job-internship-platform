@@ -21,6 +21,78 @@ class User extends Model
     public const PASSWORD_ALGO = PASSWORD_BCRYPT;
     public const PASSWORD_OPTIONS = ['cost' => 12];
 
+    /** MySQL and MariaDB error code of a duplicate UNIQUE key. */
+    private const DUPLICATE_KEY = 1062;
+
+    /**
+     * Creates an account and its profile in one transaction (FR1,
+     * Registration, Admin users): a student gets an empty students row, a
+     * company a companies row, an admin no profile. The values are already
+     * validated by the controller.
+     *
+     * @param string                                   $email   already lowercase (Validator)
+     * @param array{company_name?: string, city?: string} $profile a company's registration fields
+     * @return int|null the new user_id, or null if the email is already in
+     *                  use, even when two requests race
+     */
+    public function create(
+        string $role,
+        string $fullName,
+        string $email,
+        ?string $phone,
+        string $password,
+        array $profile = []
+    ): ?int {
+        // Hashed before the transaction: bcrypt is slow on purpose, and the
+        // transaction should hold its locks as briefly as possible.
+        $passwordHash = password_hash($password, self::PASSWORD_ALGO, self::PASSWORD_OPTIONS);
+
+        $this->db->beginTransaction();
+
+        try {
+            $statement = $this->db->prepare(
+                'INSERT INTO users (full_name, email, password_hash, role, phone)
+                 VALUES (?, ?, ?, ?, ?)'
+            );
+            $statement->execute([$fullName, $email, $passwordHash, $role, $phone]);
+            $userId = (int) $this->db->lastInsertId();
+
+            match ($role) {
+                self::ROLE_STUDENT => (new Student())->create($userId),
+                self::ROLE_COMPANY => (new Company())->create($userId, $profile['company_name'], $profile['city']),
+                self::ROLE_ADMIN   => null,
+            };
+
+            $this->db->commit();
+        } catch (Throwable $error) {
+            $this->db->rollBack();
+
+            // A new account's only UNIQUE value that can already exist is
+            // its email.
+            if ($error instanceof PDOException && ($error->errorInfo[1] ?? null) === self::DUPLICATE_KEY) {
+                return null;
+            }
+
+            throw $error;
+        }
+
+        return $userId;
+    }
+
+    /**
+     * Whether an account uses this email, so the form can say so next to the
+     * other field errors (FR1). create() still catches a duplicate.
+     *
+     * @param string $email already lowercase (Validator)
+     */
+    public function emailExists(string $email): bool
+    {
+        $statement = $this->db->prepare('SELECT 1 FROM users WHERE email = ?');
+        $statement->execute([$email]);
+
+        return $statement->fetchColumn() !== false;
+    }
+
     /**
      * Without password_hash, which only the login needs.
      *
