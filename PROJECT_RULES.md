@@ -501,6 +501,7 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-25 | Optional fields | Abdalmalek | Fields that are not required are marked "(optional)" / "(اختياري)", read from their rule, except the password confirmation. The password policy is always shown below the password field. (§8) |
 | 2026-11-25 | Front-end files | Abdalmalek | Helpers `asset()` (with the file's modified time, so a changed file is never served from cache) and `formatDate()`. `assets/css/style.css`, `assets/js/{app,api,validation}.js`, `Views/partials/{header,footer,flash,field,pagination,icon}.php`. A page names its scripts and JS strings in `scripts` and `jsStrings`. (§7, §16) |
 | 2026-11-26 | Application model | Abdalmalek | The `Application` model's methods, return values and transaction rules as listed in §16 (#34). Controllers run the checks and send the emails; the model owns both application tables. Rows show a Closed post through a SQL fragment from `Post`. Each paged list is one model method that returns the items and a `Pagination`, in every model. The Timeline is shown to the student only. (§6, §8, §16) |
+| 2026-11-26 | Post search | Abdalmalek | `Post::search(array $filters, mixed $page)` serves both `/posts` and `/api/posts/search`: filters `q`, `type`, `category_id`, `location` (checked by the controller, `null` = no filter), posts that are not Closed, newest first by `job_id`, items + `Pagination`. `Post::closedSql()` is the D-Q27 check. Category names come in both languages, and the view picks one. (§16) |
 
 ---
 
@@ -716,7 +717,9 @@ Method names: `index`, `show`, `create`, `store`, `edit`, `update`, `delete`, pl
 - **Page scripts (Front-end files):** a view's data names the scripts the page needs in `scripts` and the translation keys its JS needs in `jsStrings`; the layout loads them.
 
 ### Search and pagination
-- `GET /posts` and `GET /api/posts/search` take the same query parameters: `q` (title), `type`, `category`, `location`, `page`. `/posts` renders the first results on the server from these parameters, then JS updates them live. Both call one Model method.
+- `GET /posts` and `GET /api/posts/search` take the same query parameters: `q` (title), `type`, `category`, `location`, `page`. `/posts` renders the first results on the server from these parameters, then JS updates them live. Both call one Model method (Post search):
+  - `Post::search(array $filters, mixed $page): array` with the keys `q`, `type`, `category_id`, `location` (`null` = no filter); items `job_id, title, type, location, deadline, company_name, category_name, category_name_ar`, newest first (`job_id DESC`, since `jobs` has no creation time).
+  - `Post::closedSql(string $job = 'j', string $companyUser = 'cu'): string` is the D-Q27 condition (status `closed`, deadline passed, or company Suspended), used as `NOT …` in browse and as `post_closed` elsewhere.
 - Every list uses `?page=N` (1-based), page size 10 (§9.11). A paginated JSON `data` is:
   ```json
   { "items": [ ], "pagination": { "page": 2, "per_page": 10, "total": 37, "total_pages": 4 } }

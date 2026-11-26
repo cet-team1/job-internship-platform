@@ -50,6 +50,20 @@ return [
     'nav.manage_companies'     => 'إدارة الشركات',
     'nav.manage_applications'  => 'إدارة طلبات التقديم',
 
+    // public
+    'public.browse.filters'        => 'البحث في الإعلانات وتصفيتها',
+    'public.browse.search'         => 'البحث بالعنوان',
+    'public.browse.type'           => 'النوع',
+    'public.browse.all_types'      => 'كل الأنواع',
+    'public.browse.category'       => 'الفئة',
+    'public.browse.all_categories' => 'كل الفئات',
+    'public.browse.location'       => 'الموقع',
+    'public.browse.all_locations'  => 'كل المواقع',
+    'public.browse.submit'         => 'بحث',
+    'public.browse.count'          => 'عدد الإعلانات: {count}',
+    'public.browse.none'           => 'لا توجد إعلانات تطابق بحثك.',
+    'public.browse.deadline'       => 'آخر موعد للتقديم: {date}',
+
     // auth
     'auth.login_required' => 'سجّل الدخول للمتابعة.',
     'auth.suspended'      => 'حسابك موقوف، لذلك لا يمكنك تسجيل الدخول.',
