@@ -20,10 +20,12 @@ final class Auth
     private const SESSION_KEY = 'user_id';
 
     /**
-     * A bcrypt hash of a random value nobody knows, at the cost of real
-     * hashes. An unknown email is checked against it, so a login takes as
-     * long as with a real account and the timing doesn't reveal which
-     * emails are registered.
+     * A bcrypt hash of a random value nobody knows, made with
+     * User::PASSWORD_ALGO and User::PASSWORD_OPTIONS like every real hash. An
+     * unknown email is checked against it, so a login takes as long as with
+     * a real account and the timing doesn't reveal which emails are
+     * registered. A hash carries its own cost, so it is written out here; if
+     * PASSWORD_OPTIONS changes, make a new one with those options.
      */
     private const DUMMY_HASH = '$2y$12$qzBmQO1T1VMEHc8/.3mF6.AUXAmS5yK9UehcyEZIoFLyhgtd5O2C6';
 
