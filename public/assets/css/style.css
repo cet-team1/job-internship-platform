@@ -439,6 +439,19 @@ html:not(.js) .flash-close {
     background: var(--color-hover);
 }
 
+/* Buttons side by side, e.g. a form's submit and Cancel, or a table row's
+   actions; the forms of single buttons sit in the row like the links. */
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.button-row form {
+    margin: 0;
+}
+
 :disabled {
     cursor: not-allowed;
     opacity: 0.6;
