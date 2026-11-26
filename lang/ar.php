@@ -134,6 +134,15 @@ return [
     'student.apply.submitted'    => 'تم إرسال طلب التقديم.',
     'student.apply.already'      => 'لقد قدّمت على هذا الإعلان.',
     'student.apply.no_cv'        => 'ارفع سيرة ذاتية قبل التقديم.',
+    'student.saved.save'       => 'حفظ',
+    'student.saved.unsave'     => 'إلغاء الحفظ',
+    'student.saved.saved'      => 'تم حفظ الإعلان في الوظائف المحفوظة.',
+    'student.saved.removed'    => 'تمت إزالة الإعلان من الوظائف المحفوظة.',
+    'student.saved.closed'     => 'هذا الإعلان مغلق ولا يمكن حفظه.',
+    'student.saved.count'      => 'عدد الإعلانات المحفوظة: {count}',
+    'student.saved.none'       => 'لم تحفظ أي إعلان بعد.',
+    'student.saved.page_empty' => 'لا توجد إعلانات محفوظة في هذه الصفحة.',
+    'student.saved.saved_on'   => 'حُفظ في {date}',
 
     // company
     'company.posts.add'               => 'إضافة إعلان',

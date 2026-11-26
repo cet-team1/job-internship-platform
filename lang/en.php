@@ -134,6 +134,15 @@ return [
     'student.apply.submitted'    => 'Your application has been submitted.',
     'student.apply.already'      => 'You have applied to this post.',
     'student.apply.no_cv'        => 'Upload a CV before you apply.',
+    'student.saved.save'       => 'Save',
+    'student.saved.unsave'     => 'Unsave',
+    'student.saved.saved'      => 'The post has been saved to Saved Jobs.',
+    'student.saved.removed'    => 'The post has been removed from Saved Jobs.',
+    'student.saved.closed'     => 'This post is closed and can\'t be saved.',
+    'student.saved.count'      => 'Saved posts: {count}',
+    'student.saved.none'       => 'You have not saved any posts yet.',
+    'student.saved.page_empty' => 'There are no saved posts on this page.',
+    'student.saved.saved_on'   => 'Saved on {date}',
 
     // company
     'company.posts.add'               => 'Add a post',

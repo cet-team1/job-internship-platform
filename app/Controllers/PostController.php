@@ -63,7 +63,7 @@ final class PostController
         $isClosed = (bool) $post['post_closed'];
 
         // A guest is sent to the login page to apply, once it exists
-        // (Unbuilt pages). The student's Save button (#15) comes with its route.
+        // (Unbuilt pages).
         $loginUrl = Auth::user() === null && !$isClosed && Router::isBuilt('/login') ? url('/login') : null;
 
         // A student who applied sees that, also on a Closed post; otherwise
@@ -72,9 +72,21 @@ final class PostController
         $hasApplied = $studentId !== null && (new Application())->hasApplied($id, $studentId);
         $applyUrl = $studentId !== null && !$hasApplied && !$isClosed ? url("/posts/$id/apply") : null;
 
+        // Save or Unsave (FR10). A Closed post shows Unsave only if the
+        // student saved it, and no Save (Save Closed).
+        $isSaved = $studentId !== null && (new SavedPost())->isSaved($studentId, $id);
+        $save = $studentId !== null && (!$isClosed || $isSaved) ? [
+            'saved'       => $isSaved,
+            'closed'      => $isClosed,
+            'save_path'   => "/api/student/posts/$id/save",
+            'unsave_path' => "/api/student/posts/$id/unsave",
+        ] : null;
+
         View::render('public/post', [
-            'title'    => $post['title'],
-            'post'     => [
+            'title'      => $post['title'],
+            'scripts'    => $save === null ? [] : ['api', 'save'],
+            'jsStrings'  => $save === null ? [] : ['student.saved.save', 'student.saved.unsave'],
+            'post'       => [
                 'title'        => $post['title'],
                 'company_name' => $post['company_name'],
                 'description'  => $post['description'],
@@ -87,6 +99,7 @@ final class PostController
             'loginUrl'   => $loginUrl,
             'applyUrl'   => $applyUrl,
             'hasApplied' => $hasApplied,
+            'save'       => $save,
         ]);
     }
 
