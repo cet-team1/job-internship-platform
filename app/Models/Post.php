@@ -100,6 +100,29 @@ class Post extends Model
         return ['items' => $statement->fetchAll(), 'pagination' => $pagination];
     }
 
+    /**
+     * One post for its details page (FR7), Closed or not: post_closed tells
+     * the page to mark it (D-Q27).
+     *
+     * @return array<string, mixed>|null null for an unknown ID
+     */
+    public function findById(int $jobId): ?array
+    {
+        $statement = $this->db->prepare(
+            'SELECT j.job_id, j.title, j.description, j.type, j.location, j.deadline, c.company_name,
+                    cat.name AS category_name, cat.name_ar AS category_name_ar,
+                    ' . self::closedSql('j', 'cu') . ' AS post_closed
+             FROM jobs j
+             JOIN companies c ON c.company_id = j.company_id
+             JOIN users cu ON cu.user_id = c.user_id
+             JOIN categories cat ON cat.category_id = j.category_id
+             WHERE j.job_id = ?'
+        );
+        $statement->execute([$jobId]);
+
+        return $statement->fetch() ?: null;
+    }
+
     /** The text of a LIKE pattern that matches $text literally. */
     private static function escapeLike(string $text): string
     {

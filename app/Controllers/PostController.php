@@ -52,6 +52,37 @@ final class PostController
         ]);
     }
 
+    /**
+     * Post details (FR7). A Closed post is shown too, marked Closed and
+     * without Apply, to anyone who opens its URL; browse and search hide it
+     * (D-Q27, Post details).
+     */
+    public function show(int $id): void
+    {
+        $post = (new Post())->findById($id) ?? abort(404);
+        $isClosed = (bool) $post['post_closed'];
+
+        // A guest is sent to the login page to apply, once it exists
+        // (Unbuilt pages). The student's Apply (#14) and Save (#15) buttons
+        // come with their routes.
+        $loginUrl = Auth::user() === null && !$isClosed && Router::isBuilt('/login') ? url('/login') : null;
+
+        View::render('public/post', [
+            'title'    => $post['title'],
+            'post'     => [
+                'title'        => $post['title'],
+                'company_name' => $post['company_name'],
+                'description'  => $post['description'],
+                'type'         => trans("type.{$post['type']}"),
+                'category'     => Category::displayName($post['category_name'], $post['category_name_ar']),
+                'location'     => trans("city.{$post['location']}"),
+                'deadline'     => formatDate($post['deadline']),
+            ],
+            'isClosed' => $isClosed,
+            'loginUrl' => $loginUrl,
+        ]);
+    }
+
     /** The live search: the same results as index(), as data (Section 16). */
     public function search(): void
     {

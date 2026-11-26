@@ -63,6 +63,10 @@ return [
     'public.browse.count'          => 'Posts found: {count}',
     'public.browse.none'           => 'No posts match your search.',
     'public.browse.deadline'       => 'Deadline: {date}',
+    'public.post.deadline'         => 'Deadline',
+    'public.post.description'      => 'Description',
+    'public.post.closed_note'      => 'This post is closed and no longer accepts applications.',
+    'public.post.login_to_apply'   => 'Log in to apply',
 
     // auth
     'auth.login_required' => 'Please log in to continue.',
