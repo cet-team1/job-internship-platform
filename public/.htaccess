@@ -1,0 +1,15 @@
+Options -Indexes -MultiViews
+DirectorySlash Off
+
+# PHP prints its own warning for a POST above post_max_size before any of our
+# code runs, so turning errors off in PHP would be too late (Section 8).
+<IfModule php_module>
+    php_flag display_errors off
+    php_flag display_startup_errors off
+</IfModule>
+
+# Real files (assets, logos) are served as they are; everything else goes to
+# the front controller (D-Q12).
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]

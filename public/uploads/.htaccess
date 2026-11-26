@@ -1,0 +1,13 @@
+# Uploaded files are only ever shown, never run. Upload already renames and
+# checks them; this holds even if something else lands in here.
+Options -ExecCGI -Includes
+
+<IfModule php_module>
+    php_flag engine off
+</IfModule>
+
+Require all denied
+
+<FilesMatch "\.(jpg|jpeg|png|webp)$">
+    Require all granted
+</FilesMatch>
