@@ -117,7 +117,7 @@ return [
     'company.posts.edit'              => 'Edit',
     'company.posts.close'             => 'Close',
     'company.posts.delete'            => 'Delete',
-    'company.posts.confirm_close'     => 'Close this post? Students will no longer be able to apply. Only the administrator can reopen it.',
+    'company.posts.confirm_close'     => 'Close this post? Students will no longer be able to apply. Only the admin can reopen it.',
     'company.posts.confirm_delete'    => 'Delete this post? This cannot be undone.',
     'company.posts.created'           => 'The post has been published.',
     'company.posts.updated'           => 'The post has been updated.',
