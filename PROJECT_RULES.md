@@ -514,6 +514,7 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-26 | Mail settings | Jehad | A missing `mail` section, a missing `enabled` or `enabled => false` mean log-only, with no mail settings required, so existing installs keep working. With `enabled => true`, every SMTP setting is checked at startup and an error names the setting. Only `tls` or `ssl` encryption; a 10-second timeout. The SMTP password never appears in an error or a log. Q28 stays open. (§8, §9.9) |
 | 2026-11-26 | PHPMailer version | Jehad | PHPMailer v7.2.0: `PHPMailer.php`, `SMTP.php`, `Exception.php`, `LICENSE` and `VERSION`, copied unchanged from the tag and checked against it. (§5) |
 | 2026-11-27 | Saved Jobs | Abdalmalek | FR10 (#15). Save and Unsave are text buttons on post details and Unsave on each card of the Saved Jobs page; Browse and Home cards have none. They are printed hidden and `save.js` shows them, so there is no button without JavaScript. On post details the button turns into the other one; Unsave of a Closed post, or a `422` on Save, removes it (*Save Closed*). Unsave asks no confirmation. Saving twice and unsaving an unsaved post both succeed; an unknown post is `404`. The Saved Jobs page shows the student's saved posts, Closed ones too, newest saved first, as Browse cards with the Open or Closed badge and "Saved on" the date, under a count line. Unsave removes the card and lowers the count; the empty texts are "You have not saved any posts yet." (with Browse Jobs / Internships) and, for a page with no cards left while others remain, "There are no saved posts on this page." `SavedPost` model as listed in §16. (§8, §16) |
+| 2026-11-27 | My Applications | Abdalmalek | FR9 (#16). My Applications & Status is a table (Post, Company, Type, Applied on, Status; cards on phones), newest first, 10 per page; the title opens the student's application page, and a Closed post has a grey Closed badge next to its title, apart from the status badge (D-Q27). The application page shows the post title and company, the status badge (and Closed), the type, the date and time applied, the CV as a download link (D-Q16), a View post link, the cover letter or "No cover letter.", and the Timeline: one step per history row, oldest first, as the new status's badge with the date and time, without who made the change. No withdraw (D-Q6) and no back link. The Student dashboard shows six count tiles (the five statuses, with their badge colour as a top border, and Saved Jobs; not links), the 5 latest applications in the same table with View all, and Quick links to the student's pages. Empty texts: "You have not applied to any posts yet." (with Browse Jobs / Internships on My Applications) and "There are no applications on this page." `countByStatus()` is written in full, for #19 and #21 too; `SavedPost::countForStudent()` as in §16. (§8, §16) |
 
 ---
 
@@ -762,9 +763,8 @@ Manage Job Posts for the company (#18) and for the admin (#23) both use these `P
 | `save(int $studentId, int $jobId): void` | | Saving again changes nothing, also when two requests race (UNIQUE `student_id, job_id`, D-Q19); the first `saved_at` stays. |
 | `unsave(int $studentId, int $jobId): void` | | Works on any post, Closed or not; nothing happens if it wasn't saved. |
 | `isSaved(int $studentId, int $jobId): bool` | | Post details: Save or Unsave. |
+| `countForStudent(int $studentId): int` | | The Student dashboard's Saved Jobs count (#16), Closed posts included. |
 | `paginateForStudent(int $studentId, mixed $page): array` | `items` + `pagination` | The Saved Jobs page: Closed posts too. Items: `job_id, title, type, location, deadline, company_name, category_name, category_name_ar, post_closed, saved_at`, newest saved first (`saved_at DESC, saved_id DESC`). |
-
-The Saved Jobs count of the Student dashboard (#16) is added there.
 
 ### Mailer (#20)
 The emails of FR11 (Emails, Email format, Mail settings). Each method builds one email in both languages and sends it, or writes it to `storage/logs/mail.log` while sending is off or fails. The methods are static, never throw and return nothing, so a mail failure never affects the action (§8). The caller has already checked the data and calls the method after its model has returned, outside any transaction (*Email* in the Application model).
@@ -778,7 +778,7 @@ The emails of FR11 (Emails, Email format, Mail settings). Each method builds one
 ### Home and dashboards (Pages)
 Counts and links only; no charts and no new features.
 - **Home (`/`):** a short intro, the 6 newest Open posts (`Post::latest()`), and links to Browse Jobs / Internships, Register and Login; a logged-in visitor sees only Browse Jobs / Internships (Home page).
-- **Student dashboard (`/student`):** the number of applications per status, the number of Saved Jobs, the 5 latest applications, and links to the student's site-map pages.
+- **Student dashboard (`/student`):** the number of applications per status, the number of Saved Jobs, the 5 latest applications, and links to the student's site-map pages (layout: *My Applications*).
 - **Company dashboard (`/company`):** the number of Open and Closed posts, applications per status, the 5 latest applicants, and links to the company's site-map pages.
 - **Admin dashboard (`/admin`):** as in issue #21 (FR12).
 

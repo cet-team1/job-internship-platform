@@ -894,3 +894,101 @@ textarea.field-control {
     color: var(--color-muted);
     font-size: 0.875rem;
 }
+
+/* ---- Student dashboard and applications ------------------------------------ */
+/* Count tiles (Pages): a number and its label; a status tile carries its badge
+   colour as a top border (Badges). Not links. */
+.stat-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+    gap: 0.75rem;
+    margin-block: 0 1.5rem;
+    padding-inline: 0;
+    list-style: none;
+}
+
+.stat-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-line);
+    border-block-start: 4px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+}
+
+.stat-tile-under-review {
+    border-block-start-color: var(--color-blue-text);
+}
+
+.stat-tile-interview {
+    border-block-start-color: var(--color-amber-text);
+}
+
+.stat-tile-accepted {
+    border-block-start-color: var(--color-green-text);
+}
+
+.stat-tile-rejected {
+    border-block-start-color: var(--color-red-text);
+}
+
+.stat-tile-submitted {
+    border-block-start-color: var(--color-grey-text);
+}
+
+.stat-number {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.stat-label {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* An application's status and, apart from it, the Closed post. */
+.badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* The Timeline (FR9): oldest first, along a line at the start side. */
+.timeline {
+    margin-block: 0 1.5rem;
+    padding-inline-start: 0;
+    list-style: none;
+}
+
+.timeline li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    position: relative;
+    padding-block: 0.5rem;
+    padding-inline-start: 1.5rem;
+    border-inline-start: 2px solid var(--color-line);
+}
+
+.timeline li::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: -0.4375rem;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border: 2px solid var(--color-primary);
+    border-radius: 50%;
+    background: var(--color-surface);
+    transform: translateY(-50%);
+}
+
+.timeline time {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
