@@ -65,4 +65,8 @@ if (!isset($config['db']) || !is_array($config['db'])) {
 
 Database::configure($config['db'], $config['timezone']);
 
+// FR11: without a "mail" section, or with enabled => false, emails go to
+// storage/logs/mail.log (Mail settings).
+Mailer::configure($config['mail'] ?? []);
+
 return $config;

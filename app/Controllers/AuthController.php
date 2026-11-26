@@ -128,6 +128,9 @@ class AuthController
             $userId = $users->create($role, $values['full_name'], $values['email'], $values['phone'], $values['password'], $profile);
 
             if ($userId !== null) {
+                // After the transaction: a mail failure never undoes the
+                // account (FR11, Section 8).
+                Mailer::welcome($values['email'], $values['full_name']);
                 Auth::login($userId);
                 flash(Session::FLASH_SUCCESS, trans('auth.registered'));
                 redirect(Auth::dashboardPath());

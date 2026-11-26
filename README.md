@@ -45,4 +45,8 @@ Notes:
 - If the check in step 3 already shows the expected values, for example on a server that has full time zone tables, steps 1 and 2 aren't needed.
 - Don't load the time zones with `mysql_tzinfo_to_sql` or `mariadb-tzinfo-to-sql`. With the current IANA time zone files they record `Africa/Tripoli` as UTC+0.
 
+### Email
+
+The `mail` section of `config/config.php` controls the email notifications; `config/config.example.php` shows every setting. While `enabled` is `false`, or the section is missing, nothing is sent: each email is added to `storage/logs/mail.log` instead, which is where to read them during development. That file is not reachable by URL. With `enabled` set to `true`, every setting in the section is required, and the application stops with an error naming any setting that is missing or invalid.
+
 Project rules and conventions: [PROJECT_RULES.md](PROJECT_RULES.md). Terms: [GLOSSARY.md](GLOSSARY.md).
