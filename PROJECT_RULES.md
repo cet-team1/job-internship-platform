@@ -500,6 +500,7 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-25 | Text direction | Abdalmalek | `dir="auto"` on user-entered text, `dir="ltr"` on emails, phones, websites and passwords. (§8) |
 | 2026-11-25 | Optional fields | Abdalmalek | Fields that are not required are marked "(optional)" / "(اختياري)", read from their rule, except the password confirmation. The password policy is always shown below the password field. (§8) |
 | 2026-11-25 | Front-end files | Abdalmalek | Helpers `asset()` (with the file's modified time, so a changed file is never served from cache) and `formatDate()`. `assets/css/style.css`, `assets/js/{app,api,validation}.js`, `Views/partials/{header,footer,flash,field,pagination,icon}.php`. A page names its scripts and JS strings in `scripts` and `jsStrings`. (§7, §16) |
+| 2026-11-26 | Application model | Abdalmalek | The `Application` model's methods, return values and transaction rules as listed in §16 (#34). Controllers run the checks and send the emails; the model owns both application tables. Rows show a Closed post through a SQL fragment from `Post`. Each paged list is one model method that returns the items and a `Pagination`, in every model. The Timeline is shown to the student only. (§6, §8, §16) |
 
 ---
 
@@ -721,6 +722,7 @@ Method names: `index`, `show`, `create`, `store`, `edit`, `update`, `delete`, pl
   { "items": [ ], "pagination": { "page": 2, "per_page": 10, "total": 37, "total_pages": 4 } }
   ```
   A page number past the end returns an empty `items` list, not an error.
+- **Paged model methods (Application model):** a model returns each paged list from one method that takes the raw `page` value and runs both the count and the page query: `['items' => [...], 'pagination' => Pagination]`. The JSON `pagination` above is `Pagination::toArray()`.
 
 ### Home and dashboards (Pages)
 Counts and links only; no charts and no new features.
@@ -751,3 +753,34 @@ Counts and links only; no charts and no new features.
   - post type: `job`, `internship` → `type.<value>`
   - post state: `open`, `closed` → `post_status.<value>`; an Expired post shows `post_status.closed` (D-Q27)
   - city: `city.<key>` (D-Q23b)
+
+### Application model (#34)
+The student side (#14, #16) creates applications and the company and admin side (#19, #23) changes their status. Both code against `app/Models/Application.php` as listed here.
+
+- **Tables:** `Application` owns both `applications` and `application_status_history`. No other model writes either table, so the two never drift apart (§6 rule 4).
+- **Constants:** `STATUS_SUBMITTED`, `STATUS_UNDER_REVIEW`, `STATUS_INTERVIEW`, `STATUS_ACCEPTED`, `STATUS_REJECTED`, and the list `STATUSES` (Constants).
+- **Checks:** the controller checks access, ownership and the business rules before it calls the model: the post can be applied to (the `Post` "is closed" check, D-Q17, D-Q27), the CV belongs to the student (§9.6), and every input is valid, including a status from `STATUSES`. The model trusts its arguments and keeps the data consistent: the unique pair, the history rows and the transactions.
+- **Email:** the model never sends mail. The controller sends it after the model returns, so a mail failure can't roll anything back (FR11, §8). After `create()` it reads the email data with `findById()`.
+- **Ownership:** `findById()` returns the owners' IDs. The controller compares them with the current user and calls `abort(404)` for an unknown ID, or `abort(403)` for someone else's application (§16 *Errors*).
+- **Closed posts:** rows that show a post carry `post_closed`, selected through a SQL fragment that the `Post` model provides (for example `Post::closedSql('j', 'cu')`, with the aliases of `jobs` and the company's `users` row), so the D-Q27 check stays in one place. #10 adds it to `Post`.
+- **Order:** every list is newest first: `applied_at DESC, application_id DESC`.
+- **Writing it:** the first PR that needs the model (#14 or #19) creates the file with the constants and its own methods; the other adds its methods. The signatures below are kept exactly, and no method is written before the feature that uses it.
+
+| Method | Returns | Rules |
+|---|---|---|
+| `create(int $jobId, int $studentId, int $cvId, ?string $coverLetter): ?int` | the new `application_id`, or `null` if the student already applied to the post | One transaction: the application with status `submitted`, and the first history row `NULL → submitted`, `changed_by` = the student's user ID (D-Q7). An empty cover letter is stored as `NULL`. A duplicate pair (UNIQUE job_id, student_id) is rolled back and returns `null`, even when two requests race. |
+| `changeStatus(int $applicationId, string $newStatus, int $changedBy): ?string` | the old status, or `null` when nothing changed | One transaction: reads the current status with `SELECT … FOR UPDATE`; the same status again changes nothing (no history row, no email, D-Q6); otherwise updates `applications.status` and writes one history row with `changed_by` = the user making the change. One code path for the company and the admin, whatever state the post is in. |
+| `findById(int $applicationId): ?array` | one row, or `null` | application: `application_id, status, applied_at, cover_letter, cv_id`, the CV's `file_name`; post: `job_id, title, type, deadline, post_closed`; company: `company_id, company_name`, its user's `email`; student: `student_id, full_name, email, phone, university, major, skills, bio` (D-Q21). |
+| `timeline(int $applicationId): array` | the history rows: `old_status, new_status, changed_at`, oldest first | Shown on the student's application page only (FR9, #16), without who made each change; `changed_by` is kept for the record. |
+| `paginateForStudent(int $studentId, mixed $page): array` | `items` + `pagination` | My Applications (#16). Items: `application_id, status, applied_at, job_id, title, type, company_name, post_closed`. |
+| `latestForStudent(int $studentId, int $limit): array` | items as above | Student dashboard, 5 latest. |
+| `paginateForCompany(int $companyId, ?int $jobId, mixed $page): array` | `items` + `pagination` | View Applicants (#19), optionally one post. Filters by both `company_id` and `job_id`. The controller first answers `404` for an unknown post and `403` for another company's post; an invalid `post` value means no filter. Items: `application_id, status, applied_at, job_id, title`, the student's `full_name, email`. |
+| `latestForCompany(int $companyId, int $limit): array` | items as above | Company dashboard, 5 latest applicants. |
+| `paginateAll(mixed $page): array` | `items` + `pagination` | Manage Applications (#23). Items: `application_id, status, applied_at, job_id, title, company_name`, the student's `full_name`. |
+| `countByStatus(?int $studentId = null, ?int $companyId = null): array` | `['submitted' => n, 'under_review' => n, …]` | Always all five keys, `0` when none. One student, one company's posts, or everything (the admin dashboard, #21). |
+| `hasApplied(int $jobId, int $studentId): bool` | | Post details (#11): shown instead of the Apply button. |
+| `companyReceivedCv(int $companyId, int $cvId): bool` | | CV download (D-Q16): an application with this CV on one of the company's posts. |
+| `isCvUsed(int $cvId): bool` | | CV delete is refused (D-Q8, #13). |
+| `existsForPost(int $jobId): bool` | | Post delete is refused; close it instead (D-Q8, #18, #23). |
+| `existsForStudent(int $studentId): bool` | | Student delete is refused; suspend instead (D-Q8, #22). |
+| `delete(int $applicationId): bool` | `true` if a row was deleted | Admin only (#23); its history rows go with it (CASCADE). |
