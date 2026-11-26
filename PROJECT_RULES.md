@@ -341,7 +341,7 @@ project-root/
 - **Applying (D-Q17):** a student can apply only if the post's status is `open` **and** its deadline has not passed. Check this on the server at submit time, not just in the UI.
 - **Closed and expired posts (D-Q27):** a post is treated as closed when its status is `closed` **or** its deadline has passed **or** its company's account is suspended (Suspended company); none of these changes `jobs.status`. Such posts are hidden from public browse and search, and can't be applied to. They stay visible, marked "Closed", to their company, the admin, and students who saved or applied to them. Opening the post details page directly shows it to anyone, marked "Closed", with no Apply button and no Save button (Post details); if the student already saved it, an Unsave button stays (Save Closed). The save API rejects such posts with `422`. This one "is closed" check lives in the `Post` model and is reused everywhere.
 - **Suspended company (Suspended company):** while a company's user account is suspended, all its posts behave as Closed (above). Activating the account brings them back as they were.
-- **Deadline edits (Deadline edits):** the deadline must be today or later when a post is created or edited. A company may extend the deadline of its own Expired post whose status is `open`; that is not reopening. A post with status `closed` can be reopened only by the admin (Reopen).
+- **Deadline edits (Deadline edits):** the deadline must be today or later when a post is created or edited. A company may extend the deadline of its own Expired post whose status is `open`; that is not reopening. A post with status `closed` can be reopened only by the admin (Reopen). A company may also edit its own Closed post; editing never changes the status (Edit Closed).
 - **Registration forms (Registration):** minimal. Student: full name, email, phone (optional), password, confirm password; university, major, skills and bio are filled in later on the profile. Company: contact person's full name (`users.full_name`), company name, city, email, phone (optional), password, confirm password; description, website and logo come later on the profile. The user and profile rows are created in one transaction. After registering, the user is logged in and lands on their dashboard with a success message, as after a login (Register login).
 - **Admin-created users (Admin users, Admin welcome):** the admin's create form shows the same fields as that role's registration form (none extra for an admin) and reuses the registration code, creating the user and profile in one transaction. A user's role can't be changed after creation; to change it, the admin creates a new account. Admin-created users get the same welcome email as self-registration; it never contains the password (§9.2), and tells them to get it from the administrator.
 - **Default CV (D-Q18):** each student has at most one default CV. The first upload becomes the default automatically; choosing a new default clears the old one in the same transaction. If the default is deleted, the most recent remaining CV becomes the default.
@@ -507,6 +507,8 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-26 | Home page | Abdalmalek | Home (#33) shows the 6 newest Open posts, the same posts and order as Browse (not Closed, `job_id DESC`) for every visitor, through `Post::latest()` as in §16, as the same cards as Browse without a badge: Home reuses `PostController::present()` and the `post-card` partial, whose optional `headingLevel` (default 2) is 3 under the "Newest posts" heading. The intro is one white panel with a heading, one sentence and a row of buttons: Browse Jobs / Internships for everyone, Register and Login for guests only, each once its page exists. Under "Newest posts" an empty list shows "There are no open posts at the moment." The page title is "Home". **Open** is added to `GLOSSARY.md`. (§8, §16) |
 | 2026-11-26 | Password hashing | Jehad | Every password hash uses `User::PASSWORD_ALGO` (bcrypt) and `User::PASSWORD_OPTIONS` (cost 12), not PHP's defaults, which differ between PHP 8.2 and 8.4+; `Auth::DUMMY_HASH` and the seed admin use the same. (§9.2) |
 | 2026-11-26 | Register login | Jehad | A new student or company is logged in right after registering and lands on their dashboard with a success message, through the same `Auth::login()` as a login (FR1, FR2), which becomes public for this. (§8) |
+| 2026-11-26 | Edit Closed | Jehad | A company may edit any of its own posts, Closed and Expired ones included. Editing never changes `jobs.status`, so it never reopens a post; the deadline must still be today or later (*Deadline edits*). (§8) |
+| 2026-11-26 | Post methods | Jehad | The `Post` methods for creating, editing, closing, deleting and listing a company's posts are as listed in §16. Company (#18) and admin (#23) post management both use them; #23 adds only `reopen()` and its own listing method, and never repeats the close or delete logic. #18 creates `app/Models/Application.php` with the `STATUS_*` constants, `STATUSES` and `existsForPost()`; the §16 wording becomes "(#14, #18 or #19)". (§16) |
 
 ---
 
@@ -734,6 +736,18 @@ Method names: `index`, `show`, `create`, `store`, `edit`, `update`, `delete`, pl
   A page number past the end returns an empty `items` list, not an error.
 - **Paged model methods (Application model):** a model returns each paged list from one method that takes the raw `page` value and runs both the count and the page query: `['items' => [...], 'pagination' => Pagination]`. The JSON `pagination` above is `Pagination::toArray()`.
 
+### Post methods (Post methods)
+Manage Job Posts for the company (#18) and for the admin (#23) both use these `Post` methods, so creating, editing, closing and deleting a post each exist once. #23 adds only `reopen()` and its own listing method, and never repeats the close or delete logic. The controller checks access, ownership (§9.6) and every input first; the model trusts its arguments.
+
+| Method | Returns | Rules |
+|---|---|---|
+| `paginateForCompany(int $companyId, mixed $page): array` | `items` + `pagination` | Manage Job Posts (#18): all of one company's posts, Closed ones too, newest first (`job_id DESC`). Items: `job_id, title, type, location, deadline, status, post_closed`. |
+| `findForEdit(int $jobId): ?array` | one row, or `null` | `job_id, company_id, category_id, title, description, type, location, deadline, status, post_closed`. The controller compares `company_id` with the current company and answers `404` for an unknown ID, `403` for another company's post. `findById()` stays as it is. |
+| `create(int $companyId, array $values): int` | the new `job_id` | `status` is always `open`. `company_id` never comes from the request. |
+| `update(int $jobId, array $values): void` | | Changes only `title, description, type, category_id, location, deadline`; never `status` or `company_id`, so editing never reopens a post (Edit Closed, Reopen). |
+| `close(int $jobId): bool` | `true` if the post changed | Changes only an `open` post; `false` if it was already closed. |
+| `delete(int $jobId): bool` | `true` if the post was deleted | The controller first calls `Application::existsForPost()` (D-Q8). `false` when an application blocks it (error 1451, for one that arrived since the check) or the post no longer exists. Saved Jobs go with the post (CASCADE). |
+
 ### Home and dashboards (Pages)
 Counts and links only; no charts and no new features.
 - **Home (`/`):** a short intro, the 6 newest Open posts (`Post::latest()`), and links to Browse Jobs / Internships, Register and Login; a logged-in visitor sees only Browse Jobs / Internships (Home page).
@@ -774,7 +788,7 @@ The student side (#14, #16) creates applications and the company and admin side 
 - **Ownership:** `findById()` returns the owners' IDs. The controller compares them with the current user and calls `abort(404)` for an unknown ID, or `abort(403)` for someone else's application (§16 *Errors*).
 - **Closed posts:** rows that show a post carry `post_closed`, selected through a SQL fragment that the `Post` model provides (for example `Post::closedSql('j', 'cu')`, with the aliases of `jobs` and the company's `users` row), so the D-Q27 check stays in one place. #10 adds it to `Post`.
 - **Order:** every list of applications is newest first: `applied_at DESC, application_id DESC`. The Timeline is the exception, oldest first.
-- **Writing it:** the first PR that needs the model (#14 or #19) creates the file with the constants and its own methods; the other adds its methods. The signatures below are kept exactly, and no method is written before the feature that uses it.
+- **Writing it:** the first PR that needs the model (#14, #18 or #19) creates the file with the constants and its own methods; the others add theirs. The signatures below are kept exactly, and no method is written before the feature that uses it.
 
 | Method | Returns | Rules |
 |---|---|---|
