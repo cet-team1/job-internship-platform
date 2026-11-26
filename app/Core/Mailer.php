@@ -99,11 +99,11 @@ final class Mailer
      */
     public static function welcome(string $email, string $fullName, bool $createdByAdmin = false): void
     {
-        self::send($email, 'welcome', ['email.welcome.subject', []], [
+        self::send(static fn (): array => [$email, 'welcome', ['email.welcome.subject', []], [
             'fullName'       => $fullName,
             'createdByAdmin' => $createdByAdmin,
             'link'           => url('/login'),
-        ]);
+        ]]);
     }
 
     /**
@@ -113,12 +113,17 @@ final class Mailer
      */
     public static function newApplication(array $application): void
     {
-        self::send($application['company_email'], 'new-application', ['email.new_application.subject', ['title' => $application['title']]], [
-            'companyName' => $application['company_name'],
-            'studentName' => $application['full_name'],
-            'title'       => $application['title'],
-            'appliedAt'   => formatDate($application['applied_at'], true),
-            'link'        => url("/company/applicants/{$application['application_id']}"),
+        self::send(static fn (): array => [
+            $application['company_email'],
+            'new-application',
+            ['email.new_application.subject', ['title' => $application['title']]],
+            [
+                'companyName' => $application['company_name'],
+                'studentName' => $application['full_name'],
+                'title'       => $application['title'],
+                'appliedAt'   => formatDate($application['applied_at'], true),
+                'link'        => url("/company/applicants/{$application['application_id']}"),
+            ],
         ]);
     }
 
@@ -131,24 +136,38 @@ final class Mailer
      */
     public static function statusChanged(array $application, string $newStatus): void
     {
-        self::send($application['email'], 'status-changed', ['email.status_changed.subject', []], [
-            'studentName' => $application['full_name'],
-            'title'       => $application['title'],
-            'companyName' => $application['company_name'],
-            'newStatus'   => $newStatus,
-            'link'        => url("/student/applications/{$application['application_id']}"),
+        self::send(static fn (): array => [
+            $application['email'],
+            'status-changed',
+            ['email.status_changed.subject', []],
+            [
+                'studentName' => $application['full_name'],
+                'title'       => $application['title'],
+                'companyName' => $application['company_name'],
+                'newStatus'   => $newStatus,
+                'link'        => url("/student/applications/{$application['application_id']}"),
+            ],
         ]);
     }
 
     /**
-     * Builds the email and sends it, or logs it. Never throws.
+     * Builds the email and sends it, or logs it. Never throws: the message is
+     * built inside the guard too, so an incomplete row from a caller is
+     * logged to app.log instead of failing the action that sent it.
      *
-     * @param array{string, array<string, scalar>} $subject translation key and its values
-     * @param array<string, mixed>                  $data    for the template
+     * @param callable(): array{mixed, string, array{string, array<string, scalar>}, array<string, mixed>} $message
+     *     returns the recipient, the template, the subject (translation key and
+     *     its values) and the template data
      */
-    private static function send(string $to, string $template, array $subject, array $data): void
+    private static function send(callable $message): void
     {
         try {
+            [$to, $template, $subject, $data] = $message();
+
+            if (!is_string($to) || $to === '') {
+                throw new UnexpectedValueException('The email has no recipient address.');
+            }
+
             [$subjectText, $html, $text] = self::compose($template, $subject, $data);
         } catch (Throwable $error) {
             error_log('Mailer: the email could not be built: ' . self::redact((string) $error));
@@ -232,6 +251,8 @@ final class Mailer
         $mail->CharSet = PHPMailer::CHARSET_UTF8;
         $mail->Encoding = PHPMailer::ENCODING_BASE64;
         $mail->isHTML(true);
+        // No X-Mailer header: it would name the library and its version.
+        $mail->XMailer = null;
         $mail->setFrom($smtp['from_email'], $smtp['from_name']);
 
         return $mail;
