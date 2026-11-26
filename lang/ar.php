@@ -67,6 +67,10 @@ return [
     'public.post.description'      => 'الوصف',
     'public.post.closed_note'      => 'هذا الإعلان مغلق ولم يعد يقبل طلبات التقديم.',
     'public.post.login_to_apply'   => 'سجّل الدخول للتقديم',
+    'public.home.title'            => 'ابحث عن وظيفتك أو تدريبك القادم',
+    'public.home.intro'            => 'تنشر الشركات هنا الوظائف والتدريب، ويتقدّم الطلاب بسيرتهم الذاتية ويتابعون حالة كل طلب تقديم.',
+    'public.home.latest'           => 'أحدث الإعلانات',
+    'public.home.none'             => 'لا توجد إعلانات مفتوحة حاليًا.',
 
     // auth
     'auth.login_required' => 'سجّل الدخول للمتابعة.',

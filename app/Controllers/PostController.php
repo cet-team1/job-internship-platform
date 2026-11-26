@@ -137,13 +137,13 @@ final class PostController
 
     /**
      * The posts as the page shows them: translated and formatted once here,
-     * for the PHP view and for posts.js alike. Plain text; the view escapes it
-     * and posts.js inserts it with textContent.
+     * for the PHP views (Browse, Home) and for posts.js alike. Plain text; the
+     * view escapes it and posts.js inserts it with textContent.
      *
-     * @param list<array<string, mixed>> $posts rows of Post::search()
+     * @param list<array<string, mixed>> $posts rows of Post::search() or Post::latest()
      * @return list<array<string, string|null>>
      */
-    private static function present(array $posts): array
+    public static function present(array $posts): array
     {
         // The details page (#11) is a link only once it exists (Unbuilt pages).
         $hasDetails = Router::isBuilt('/posts/1');

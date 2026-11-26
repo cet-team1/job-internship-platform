@@ -41,6 +41,11 @@ _Arabic_: وظيفة
 A post type: a training position.
 _Arabic_: تدريب
 
+**Open**:
+A post that accepts applications: it is not Closed or Expired, and its company is not Suspended.
+_Arabic_: مفتوح
+_Avoid_: active, live
+
 **Closed**:
 A post that its company or the admin has closed. It accepts no applications.
 _Arabic_: مغلق
