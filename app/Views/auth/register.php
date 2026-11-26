@@ -3,7 +3,7 @@
  * Register (FR1): the choice between a student and a company account.
  */
 ?>
-<h1><?= escape(trans('auth.register_title')) ?></h1>
+<h1><?= escape(trans('nav.register')) ?></h1>
 <p><?= escape(trans('auth.register_intro')) ?></p>
 
 <div class="cards">

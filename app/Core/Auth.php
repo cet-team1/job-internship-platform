@@ -190,6 +190,10 @@ final class Auth
      * it, or right after registration (FR1). A new session ID first, so an ID
      * known before login is useless afterwards (Section 9.5); it also renews
      * the CSRF token.
+     *
+     * Never pass an ID taken from the request ($_GET, $_POST, a cookie or the
+     * URL): that would log anyone in as any user. Only an ID the server has
+     * just verified or created is safe.
      */
     public static function login(int $userId): void
     {

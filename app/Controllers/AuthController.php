@@ -40,7 +40,7 @@ class AuthController
     /** The choice between a student and a company account. */
     public function register(): void
     {
-        View::render('auth/register', ['title' => trans('auth.register_title')]);
+        View::render('auth/register', ['title' => trans('nav.register')]);
     }
 
     public function registerStudentForm(): void

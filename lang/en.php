@@ -85,7 +85,6 @@ return [
     'auth.no_account'     => 'Don\'t have an account?',
     'auth.have_account'   => 'Already have an account?',
 
-    'auth.register_title'         => 'Create an account',
     'auth.register_intro'         => 'Choose the type of account you want to create.',
     'auth.register_student_title' => 'Register as a student',
     'auth.register_student_text'  => 'Build your profile, upload your CV and apply for jobs and internships.',

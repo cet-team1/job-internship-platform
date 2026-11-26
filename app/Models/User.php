@@ -30,10 +30,13 @@ class User extends Model
      * company a companies row, an admin no profile. The values are already
      * validated by the controller.
      *
-     * @param string                                   $email   already lowercase (Validator)
-     * @param array{company_name?: string, city?: string} $profile a company's registration fields
+     * @param string                                    $email   already lowercase (Validator)
+     * @param array{company_name: string, city: string}|array{} $profile
+     *     required for a company: its registration fields; ignored for a
+     *     student or an admin
      * @return int|null the new user_id, or null if the email is already in
      *                  use, even when two requests race
+     * @throws LogicException for a company without company_name or city
      */
     public function create(
         string $role,
@@ -43,6 +46,12 @@ class User extends Model
         string $password,
         array $profile = []
     ): ?int {
+        // Checked before anything is written: a caller's mistake, not user input.
+        if ($role === self::ROLE_COMPANY
+            && (!is_string($profile['company_name'] ?? null) || !is_string($profile['city'] ?? null))) {
+            throw new LogicException('A company account needs company_name and city in $profile.');
+        }
+
         // Hashed before the transaction: bcrypt is slow on purpose, and the
         // transaction should hold its locks as briefly as possible.
         $passwordHash = password_hash($password, self::PASSWORD_ALGO, self::PASSWORD_OPTIONS);
@@ -65,7 +74,15 @@ class User extends Model
 
             $this->db->commit();
         } catch (Throwable $error) {
-            $this->db->rollBack();
+            if ($this->db->inTransaction()) {
+                try {
+                    $this->db->rollBack();
+                } catch (PDOException) {
+                    // E.g. the connection is lost. The original error is the
+                    // one to report, and the server rolls back an unfinished
+                    // transaction itself when its connection ends.
+                }
+            }
 
             // A new account's only UNIQUE value that can already exist is
             // its email.

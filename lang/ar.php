@@ -85,7 +85,6 @@ return [
     'auth.no_account'     => 'ليس لديك حساب؟',
     'auth.have_account'   => 'لديك حساب بالفعل؟',
 
-    'auth.register_title'         => 'إنشاء حساب',
     'auth.register_intro'         => 'اختر نوع الحساب الذي تريد إنشاءه.',
     'auth.register_student_title' => 'التسجيل كطالب',
     'auth.register_student_text'  => 'أنشئ ملفك الشخصي، وارفع سيرتك الذاتية، وقدّم على الوظائف والتدريب.',
