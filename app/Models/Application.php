@@ -31,4 +31,33 @@ class Application extends Model
 
         return $statement->fetchColumn() !== false;
     }
+
+    /**
+     * Whether an application uses a CV, so it can't be deleted (D-Q8, FR5).
+     */
+    public function isCvUsed(int $cvId): bool
+    {
+        $statement = $this->db->prepare('SELECT 1 FROM applications WHERE cv_id = ? LIMIT 1');
+        $statement->execute([$cvId]);
+
+        return $statement->fetchColumn() !== false;
+    }
+
+    /**
+     * Whether a company received an application with this CV on one of its
+     * posts, so it may download the CV (D-Q16).
+     */
+    public function companyReceivedCv(int $companyId, int $cvId): bool
+    {
+        $statement = $this->db->prepare(
+            'SELECT 1
+             FROM applications a
+             JOIN jobs j ON j.job_id = a.job_id
+             WHERE a.cv_id = ? AND j.company_id = ?
+             LIMIT 1'
+        );
+        $statement->execute([$cvId, $companyId]);
+
+        return $statement->fetchColumn() !== false;
+    }
 }

@@ -1,7 +1,7 @@
 <?php
 /**
- * The student's own pages: Profile & CV Management (FR4). The dashboard and
- * My Applications come with #16, the CVs on the profile page with #13.
+ * The student's own pages: Profile & CV Management (FR4, FR5). The dashboard
+ * and My Applications come with #16.
  *
  * The router has already checked the role and the CSRF token of every POST.
  * A student only ever reads and writes their own profile (Section 9.6): the
@@ -19,15 +19,14 @@ final class StudentController
         'bio'        => 'students.bio',
     ];
 
+    /** The CV upload form's file field (FR5, D-Q15). */
+    private const CV_FILES = [
+        'cv' => ['kind' => Upload::CV, 'required' => true],
+    ];
+
     public function profile(): void
     {
-        $user = Auth::user();
-        $profile = (new Student())->findById(self::studentId()) ?? abort(403);
-
-        $this->showProfile([
-            'full_name' => $user['full_name'],
-            'phone'     => $user['phone'],
-        ] + $profile);
+        self::showProfilePage();
     }
 
     public function updateProfile(): void
@@ -36,7 +35,7 @@ final class StudentController
 
         if (!$validator->passes()) {
             flash(Session::FLASH_ERROR, trans('common.fix_errors'));
-            $this->showProfile($validator->values(), $validator->errors(), 422);
+            self::showProfilePage($validator->values(), $validator->errors(), status: 422);
             return;
         }
 
@@ -46,22 +45,44 @@ final class StudentController
     }
 
     /**
-     * Shows the form without a redirect; the layout prints the queued flash
-     * messages of this same request.
+     * Shows Profile & CV Management without a redirect; the layout prints the
+     * queued flash messages of this same request. Also used by CvController
+     * for a refused upload, since the upload form is on this page.
      *
-     * @param array<string, string|null> $values entered or stored values
-     * @param array<string, string>      $errors field name => message
+     * @param array<string, string|null>|null $values entered profile values,
+     *                                                or null for the stored ones
+     * @param array<string, string>           $errors profile field => message
+     * @param string|null                     $cvError message of a refused upload
      */
-    private function showProfile(array $values, array $errors = [], int $status = 200): void
-    {
+    public static function showProfilePage(
+        ?array $values = null,
+        array $errors = [],
+        ?string $cvError = null,
+        int $status = 200
+    ): void {
+        $studentId = self::studentId();
+
+        if ($values === null) {
+            $user = Auth::user();
+            $profile = (new Student())->findById($studentId) ?? abort(403);
+            $values = ['full_name' => $user['full_name'], 'phone' => $user['phone']] + $profile;
+        }
+
+        $cvs = (new Cv())->paginateForStudent($studentId, $_GET['page'] ?? null);
+
         http_response_code($status);
         View::render('student/profile', [
-            'title'   => trans('nav.student_profile'),
-            'scripts' => ['validation'],
-            'fields'  => self::PROFILE_FIELDS,
-            'rules'   => Validator::clientRules(self::PROFILE_FIELDS),
-            'values'  => $values,
-            'errors'  => $errors,
+            'title'      => trans('nav.student_profile'),
+            'scripts'    => ['validation'],
+            'fields'     => self::PROFILE_FIELDS,
+            'rules'      => Validator::clientRules(self::PROFILE_FIELDS),
+            'values'     => $values,
+            'errors'     => $errors,
+            'cvFiles'    => self::CV_FILES,
+            'cvRules'    => Validator::clientRules([], self::CV_FILES),
+            'cvError'    => $cvError,
+            'cvs'        => $cvs['items'],
+            'pagination' => $cvs['pagination'],
         ]);
     }
 
@@ -69,7 +90,7 @@ final class StudentController
      * The current student's student_id. Every student account has a profile
      * (User::create()), so a missing one is refused rather than guessed.
      */
-    private static function studentId(): int
+    public static function studentId(): int
     {
         return Auth::studentId() ?? abort(403);
     }
