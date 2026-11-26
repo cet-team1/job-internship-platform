@@ -2,12 +2,14 @@
 /**
  * Post details (FR7). A Closed post is marked Closed and has no Apply
  * (D-Q27, Post details). The actions sit in the header, so a long
- * description doesn't push them off the screen; the student's Apply (#14)
- * and Save (#15) join the same row.
+ * description doesn't push them off the screen; the student's Save (#15)
+ * joins the same row.
  *
- * @var array<string, string> $post     as PostController@show prepares it
+ * @var array<string, string> $post       as PostController@show prepares it
  * @var bool                  $isClosed
- * @var string|null           $loginUrl for a guest, once the login page exists
+ * @var string|null           $loginUrl   for a guest, once the login page exists
+ * @var string|null           $applyUrl   for a student who may apply (FR8)
+ * @var bool                  $hasApplied the student already applied
  */
 
 $facts = [
@@ -27,9 +29,17 @@ $facts = [
 <?php else: ?>
         <p><span class="badge badge-open"><?= escape(trans('post_status.open')) ?></span></p>
 <?php endif; ?>
-<?php if ($loginUrl !== null): ?>
+<?php if ($hasApplied): ?>
+        <p><?= escape(trans('student.apply.already')) ?></p>
+<?php endif; ?>
+<?php if ($loginUrl !== null || $applyUrl !== null): ?>
         <div class="post-actions">
+<?php if ($loginUrl !== null): ?>
             <a class="button button-primary" href="<?= escape($loginUrl) ?>"><?= escape(trans('public.post.login_to_apply')) ?></a>
+<?php endif; ?>
+<?php if ($applyUrl !== null): ?>
+            <a class="button button-primary" href="<?= escape($applyUrl) ?>"><?= escape(trans('student.apply.button')) ?></a>
+<?php endif; ?>
         </div>
 <?php endif; ?>
     </header>

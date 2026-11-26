@@ -125,6 +125,15 @@ return [
     'student.cvs.default_set'     => 'Your default CV has been changed.',
     'student.cvs.deleted'         => 'The CV has been deleted.',
     'student.cvs.in_use'          => 'This CV is attached to an application, so it can\'t be deleted.',
+    'student.apply.title'        => 'Apply for Job',
+    'student.apply.button'       => 'Apply',
+    'student.apply.cv'           => 'CV',
+    'student.apply.cv_default'   => '{name} (default)',
+    'student.apply.cover_letter' => 'Cover letter',
+    'student.apply.submit'       => 'Submit application',
+    'student.apply.submitted'    => 'Your application has been submitted.',
+    'student.apply.already'      => 'You have applied to this post.',
+    'student.apply.no_cv'        => 'Upload a CV before you apply.',
 
     // company
     'company.posts.add'               => 'Add a post',
