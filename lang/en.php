@@ -67,6 +67,10 @@ return [
     'public.post.description'      => 'Description',
     'public.post.closed_note'      => 'This post is closed and no longer accepts applications.',
     'public.post.login_to_apply'   => 'Log in to apply',
+    'public.home.title'            => 'Find your next job or internship',
+    'public.home.intro'            => 'Companies publish jobs and internships here. Students apply with their CV and follow the status of every application.',
+    'public.home.latest'           => 'Newest posts',
+    'public.home.none'             => 'There are no open posts at the moment.',
 
     // auth
     'auth.login_required' => 'Please log in to continue.',

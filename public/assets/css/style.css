@@ -746,6 +746,17 @@ textarea.field-control {
     gap: 0.5rem;
 }
 
+/* ---- Home ------------------------------------------------------------------ */
+.home-intro {
+    margin-block-end: 1.5rem;
+}
+
+.home-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
 /* ---- Browse Jobs / Internships ---------------------------------------------- */
 .post-filters {
     display: grid;

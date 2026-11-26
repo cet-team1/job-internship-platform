@@ -503,6 +503,7 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-26 | Application model | Abdalmalek | The `Application` model's methods, return values and transaction rules as listed in §16 (#34). Controllers run the checks and send the emails; the model owns both application tables. Rows show a Closed post through a SQL fragment from `Post`. Each paged list is one model method that returns the items and a `Pagination`, in every model. The Timeline is shown to the student only. (§6, §8, §16) |
 | 2026-11-26 | Post search | Abdalmalek | `Post::search(array $filters, mixed $page)` serves both `/posts` and `/api/posts/search`: filters `q`, `type`, `category_id`, `location` (checked by the controller, `null` = no filter), posts that are not Closed, newest first by `job_id`, items + `Pagination`. `Post::closedSql()` is the D-Q27 check. Category names come in both languages, and the view picks one. (§16) |
 | 2026-11-26 | Post details | Abdalmalek | Anyone who opens `/posts/{id}` of a Closed or Expired post (or one of a Suspended company) sees it, marked with the grey Closed badge and "This post is closed and no longer accepts applications.", without Apply; browse and search still hide it. An Open post has the green Open badge. The page shows the post's fields and the company name only, with no back link; the description is escaped plain text with its line breaks kept. The actions are one row in the header, under the badge. A guest sees "Log in to apply" once `/login` exists; a company or the admin sees no buttons and no Edit link. The student's Apply / already-applied (`hasApplied`) comes with #14, and Save / Unsave (*Save Closed*) with #15. `Post::findById()` as in §16. (§8, §16) |
+| 2026-11-26 | Home page | Abdalmalek | Home (#33) shows the 6 newest Open posts, the same posts and order as Browse (not Closed, `job_id DESC`) for every visitor, through `Post::latest()` as in §16, as the same cards as Browse without a badge: Home reuses `PostController::present()` and the `post-card` partial, whose optional `headingLevel` (default 2) is 3 under the "Newest posts" heading. The intro is one white panel with a heading, one sentence and a row of buttons: Browse Jobs / Internships for everyone, Register and Login for guests only, each once its page exists. Under "Newest posts" an empty list shows "There are no open posts at the moment." The page title is "Home". **Open** is added to `GLOSSARY.md`. (§8, §16) |
 
 ---
 
@@ -721,6 +722,7 @@ Method names: `index`, `show`, `create`, `store`, `edit`, `update`, `delete`, pl
 - `GET /posts` and `GET /api/posts/search` take the same query parameters: `q` (title), `type`, `category`, `location`, `page`. `/posts` renders the first results on the server from these parameters, then JS updates them live. Both call one Model method (Post search):
   - `Post::search(array $filters, mixed $page): array` with the keys `q`, `type`, `category_id`, `location` (`null` = no filter); items `job_id, title, type, location, deadline, company_name, category_name, category_name_ar`, newest first (`job_id DESC`, since `jobs` has no creation time).
   - `Post::closedSql(string $job = 'j', string $companyUser = 'cu'): string` is the D-Q27 condition (status `closed`, deadline passed, or company Suspended), used as `NOT …` in browse and as `post_closed` elsewhere.
+  - `Post::latest(int $limit): array` serves Home: the same items and order as `search()` without filters, at most `$limit` of them, without `Pagination`.
 - **Post details (Post details):** `Post::findById(int $jobId): ?array` returns one post, Closed or not, or `null` for an unknown ID (the controller answers `404`): `job_id, title, description, type, location, deadline, company_name, category_name, category_name_ar, post_closed`.
 - Every list uses `?page=N` (1-based), page size 10 (§9.11). A paginated JSON `data` is:
   ```json
@@ -731,7 +733,7 @@ Method names: `index`, `show`, `create`, `store`, `edit`, `update`, `delete`, pl
 
 ### Home and dashboards (Pages)
 Counts and links only; no charts and no new features.
-- **Home (`/`):** a short intro, the 6 newest Open posts, and links to Browse Jobs / Internships, Register and Login.
+- **Home (`/`):** a short intro, the 6 newest Open posts (`Post::latest()`), and links to Browse Jobs / Internships, Register and Login; a logged-in visitor sees only Browse Jobs / Internships (Home page).
 - **Student dashboard (`/student`):** the number of applications per status, the number of Saved Jobs, the 5 latest applications, and links to the student's site-map pages.
 - **Company dashboard (`/company`):** the number of Open and Closed posts, applications per status, the 5 latest applicants, and links to the company's site-map pages.
 - **Admin dashboard (`/admin`):** as in issue #21 (FR12).

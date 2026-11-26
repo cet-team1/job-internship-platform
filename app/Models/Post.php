@@ -17,6 +17,19 @@ class Post extends Model
     private const LIKE_ESCAPE = '!';
 
     /**
+     * A post with its company, the company's user row (for closedSql()) and
+     * its category: the FROM part of every query that shows posts.
+     */
+    private const FROM_POSTS = 'FROM jobs j
+             JOIN companies c ON c.company_id = j.company_id
+             JOIN users cu ON cu.user_id = c.user_id
+             JOIN categories cat ON cat.category_id = j.category_id';
+
+    /** The columns of a post in a list of posts (Browse, Home). */
+    private const LIST_COLUMNS = 'j.job_id, j.title, j.type, j.location, j.deadline, c.company_name,
+                    cat.name AS category_name, cat.name_ar AS category_name_ar';
+
+    /**
      * The one "is closed" check (D-Q27, Suspended company), as a SQL
      * condition: the post was closed, its deadline day has passed, or its
      * company's account is Suspended. None of these changes jobs.status.
@@ -70,10 +83,7 @@ class Post extends Model
             }
         }
 
-        $from = 'FROM jobs j
-                 JOIN companies c ON c.company_id = j.company_id
-                 JOIN users cu ON cu.user_id = c.user_id
-                 JOIN categories cat ON cat.category_id = j.category_id';
+        $from = self::FROM_POSTS;
         $whereSql = 'WHERE ' . implode(' AND ', $where);
 
         $count = $this->db->prepare("SELECT COUNT(*) $from $whereSql");
@@ -81,8 +91,7 @@ class Post extends Model
         $pagination = new Pagination((int) $count->fetchColumn(), $page);
 
         $statement = $this->db->prepare(
-            "SELECT j.job_id, j.title, j.type, j.location, j.deadline, c.company_name,
-                    cat.name AS category_name, cat.name_ar AS category_name_ar
+            'SELECT ' . self::LIST_COLUMNS . "
              $from
              $whereSql
              ORDER BY j.job_id DESC
@@ -101,6 +110,27 @@ class Post extends Model
     }
 
     /**
+     * Home (Pages): the newest posts that are not Closed, the same rows and
+     * order as search() without filters, and no Pagination.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function latest(int $limit): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT ' . self::LIST_COLUMNS . '
+             ' . self::FROM_POSTS . '
+             WHERE NOT ' . self::closedSql('j', 'cu') . '
+             ORDER BY j.job_id DESC
+             LIMIT ?'
+        );
+        $statement->bindValue(1, $limit, PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->fetchAll();
+    }
+
+    /**
      * One post for its details page (FR7), Closed or not: post_closed tells
      * the page to mark it (D-Q27).
      *
@@ -112,10 +142,7 @@ class Post extends Model
             'SELECT j.job_id, j.title, j.description, j.type, j.location, j.deadline, c.company_name,
                     cat.name AS category_name, cat.name_ar AS category_name_ar,
                     ' . self::closedSql('j', 'cu') . ' AS post_closed
-             FROM jobs j
-             JOIN companies c ON c.company_id = j.company_id
-             JOIN users cu ON cu.user_id = c.user_id
-             JOIN categories cat ON cat.category_id = j.category_id
+             ' . self::FROM_POSTS . '
              WHERE j.job_id = ?'
         );
         $statement->execute([$jobId]);
