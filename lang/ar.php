@@ -126,6 +126,19 @@ return [
     'company.posts.already_closed'    => 'هذا الإعلان مغلق بالفعل.',
     'company.posts.has_applications'  => 'لا يمكن حذف هذا الإعلان لأن عليه طلبات تقديم. أغلقه بدلًا من ذلك.',
 
+    // email
+    'email.greeting'                => 'مرحبًا {name}،',
+    'email.welcome.subject'         => 'مرحبًا بك في المنصة',
+    'email.welcome.body'            => 'تم إنشاء حسابك في {app}.',
+    'email.welcome.admin_created'   => 'أنشأ مدير النظام هذا الحساب لك. اطلب كلمة المرور من مدير النظام؛ فهي لا تُرسل بالبريد الإلكتروني أبدًا.',
+    'email.welcome.link'            => 'تسجيل الدخول',
+    'email.new_application.subject' => 'طلب تقديم جديد: {title}',
+    'email.new_application.body'    => 'تقدّم {student} على إعلانك «{title}» بتاريخ {date}.',
+    'email.new_application.link'    => 'عرض المتقدّم',
+    'email.status_changed.subject'  => 'تغيّرت حالة طلب التقديم',
+    'email.status_changed.body'     => 'أصبحت حالة طلب تقديمك على «{title}» لدى {company}: {status}.',
+    'email.status_changed.link'     => 'عرض طلب التقديم',
+
     // validation
     'validation.required'        => 'هذا الحقل مطلوب.',
     'validation.invalid'         => 'هذه القيمة غير صالحة.',

@@ -26,4 +26,20 @@ return [
         'user'     => 'your_db_user',
         'password' => 'your_db_password',
     ],
+
+    // Email (FR11, D-Q4). While "enabled" is false, or this section is
+    // missing, nothing is sent: every email is written to
+    // storage/logs/mail.log instead. With true, every setting below is
+    // required and checked at startup.
+    'mail' => [
+        'enabled'    => false,
+        'host'       => 'smtp.example.com',
+        'port'       => 587,
+        // 'tls' (STARTTLS, usually port 587) or 'ssl' (usually port 465).
+        'encryption' => 'tls',
+        'username'   => 'your_smtp_user',
+        'password'   => 'your_smtp_password',
+        'from_email' => 'no-reply@example.com',
+        'from_name'  => 'Job & Internship Management Platform',
+    ],
 ];

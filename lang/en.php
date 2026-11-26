@@ -126,6 +126,19 @@ return [
     'company.posts.already_closed'    => 'This post is already closed.',
     'company.posts.has_applications'  => 'This post has applications, so it can\'t be deleted. Close it instead.',
 
+    // email
+    'email.greeting'                => 'Hello {name},',
+    'email.welcome.subject'         => 'Welcome to the platform',
+    'email.welcome.body'            => 'Your account on the {app} has been created.',
+    'email.welcome.admin_created'   => 'An admin created this account for you. Ask the admin for your password; it is never sent by email.',
+    'email.welcome.link'            => 'Log in',
+    'email.new_application.subject' => 'New application: {title}',
+    'email.new_application.body'    => '{student} applied to your post "{title}" on {date}.',
+    'email.new_application.link'    => 'View the applicant',
+    'email.status_changed.subject'  => 'Your application status has changed',
+    'email.status_changed.body'     => 'The status of your application to "{title}" at {company} is now: {status}.',
+    'email.status_changed.link'     => 'View your application',
+
     // validation
     'validation.required'        => 'This field is required.',
     'validation.invalid'         => 'This value is not valid.',

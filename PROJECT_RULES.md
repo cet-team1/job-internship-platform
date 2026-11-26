@@ -170,7 +170,7 @@ Online interviews or video calls, payments, mobile applications, AI-based CV ana
 Stack rules:
 - **No frameworks or libraries** (Laravel, Symfony, Bootstrap, Tailwind, jQuery, React and so on) unless one is explicitly approved. Neither document mentions any; the course is about applying PHP, MVC, sessions and Fetch directly.
 - **No new dependency of any kind** (Composer package, npm package, CDN script) without approval. If something seems to need one, explain the trade-off and ask.
-- **Approved exception:** PHPMailer, copied into `lib/PHPMailer/` (no Composer), for email only (D-Q4).
+- **Approved exception:** PHPMailer v7.2.0, copied unchanged into `lib/PHPMailer/` (no Composer), for email only (D-Q4, PHPMailer version).
 - **Versions (Versions):** develop and test on the official XAMPP 8.5.13: **PHP 8.5** and **MariaDB 10.11**. The project must also run on XAMPP 8.2.12 (**PHP 8.2**, **MariaDB 10.4**), which a grader may have: use no PHP syntax or function newer than 8.2, and nothing deprecated in 8.5. XAMPP ships MariaDB, the MySQL-compatible server, which satisfies S1-DB-1. Write SQL that runs on MySQL 8.0.16 or later and MariaDB 10.4 or later; avoid engine-specific features.
 - **Database access (D-Q3):** PDO only, never MySQLi. One shared connection with `ERRMODE_EXCEPTION`, `EMULATE_PREPARES = false`, `FETCH_ASSOC`, charset `utf8mb4`.
 - **Encoding:** `utf8mb4` everywhere (database, tables, connection, HTML `<meta charset>`), because the UI is bilingual (D-Q24).
@@ -354,7 +354,7 @@ project-root/
 
   Only user accounts are suspended; only posts are closed. Admin status changes go through the same code path as company changes. The admin can't suspend or delete their own account, and the last active admin can't be suspended or deleted, so nobody is locked out.
 - **Suspended accounts (D-Q5):** `is_active = 0` blocks login with a clear message, and ends any existing session on its next request.
-- **Email (D-Q4, D-Q25, FR11):** one `Mailer` class wraps PHPMailer over SMTP; settings come from config. It sends on registration (a welcome message, no address verification), on a new application (to the company) and on each status change (to the student). A config flag turns real sending off; then, and whenever sending fails, the message is written to `storage/logs/mail.log` instead. A mail failure never breaks or rolls back the user's action. Every email contains both languages, English first and Arabic below a separator line, with a two-language subject (e.g. "Welcome to the platform | مرحبًا بك في المنصة") (D-Q26).
+- **Email (D-Q4, D-Q25, FR11):** one `Mailer` class wraps PHPMailer over SMTP; settings come from config. It sends on registration (a welcome message, no address verification), on a new application (to the company) and on each status change (to the student). A config flag turns real sending off; then, and whenever sending fails, the message is written to `storage/logs/mail.log` instead. Missing mail settings mean sending is off (Mail settings). A mail failure never breaks or rolls back the user's action. Every email contains both languages, English first and Arabic below a separator line, with a two-language subject (e.g. "Welcome to the platform | مرحبًا بك في المنصة") (D-Q26).
 
 ---
 
@@ -509,6 +509,10 @@ Record each decision once a team member explicitly approves it (Section 1). **By
 | 2026-11-26 | Register login | Jehad | A new student or company is logged in right after registering and lands on their dashboard with a success message, through the same `Auth::login()` as a login (FR1, FR2), which becomes public for this. (§8) |
 | 2026-11-26 | Edit Closed | Jehad | A company may edit any of its own posts, Closed and Expired ones included. Editing never changes `jobs.status`, so it never reopens a post; the deadline must still be today or later (*Deadline edits*). (§8) |
 | 2026-11-26 | Post methods | Jehad | The `Post` methods for creating, editing, closing, deleting and listing a company's posts are as listed in §16. Company (#18) and admin (#23) post management both use them; #23 adds only `reopen()` and its own listing method, and never repeats the close or delete logic. #18 creates `app/Models/Application.php` with the `STATUS_*` constants, `STATUSES` and `existsForPost()`; the §16 wording becomes "(#14, #18 or #19)". (§16) |
+| 2026-11-26 | Emails | Jehad | #20 builds all four emails (welcome, admin-created welcome, new application, status change) and their `Mailer` methods as listed in §16, and sends the registration welcome email. #14, #19 and #22 each add only the call. (§8, §16) |
+| 2026-11-26 | Email format | Jehad | HTML with a plain-text copy, both from the same translated content, one template per email in `app/Views/emails/`: English first (`dir="ltr"`), a separator, then Arabic (`dir="rtl"`). User content is escaped in the HTML; links are clickable in the HTML and plain addresses in the text. `mail.log` stores the plain-text copy. (§8) |
+| 2026-11-26 | Mail settings | Jehad | A missing `mail` section, a missing `enabled` or `enabled => false` mean log-only, with no mail settings required, so existing installs keep working. With `enabled => true`, every SMTP setting is checked at startup and an error names the setting. Only `tls` or `ssl` encryption; a 10-second timeout. The SMTP password never appears in an error or a log. Q28 stays open. (§8, §9.9) |
+| 2026-11-26 | PHPMailer version | Jehad | PHPMailer v7.2.0: `PHPMailer.php`, `SMTP.php`, `Exception.php`, `LICENSE` and `VERSION`, copied unchanged from the tag and checked against it. (§5) |
 
 ---
 
@@ -748,6 +752,15 @@ Manage Job Posts for the company (#18) and for the admin (#23) both use these `P
 | `close(int $jobId): bool` | `true` if the post changed | Changes only an `open` post; `false` if it was already closed. |
 | `delete(int $jobId): bool` | `true` if the post was deleted | The controller first calls `Application::existsForPost()` (D-Q8). `false` when an application blocks it (error 1451, for one that arrived since the check) or the post no longer exists. Saved Jobs go with the post (CASCADE). |
 
+### Mailer (#20)
+The emails of FR11 (Emails, Email format, Mail settings). Each method builds one email in both languages and sends it, or writes it to `storage/logs/mail.log` while sending is off or fails. The methods are static, never throw and return nothing, so a mail failure never affects the action (§8). The caller has already checked the data and calls the method after its model has returned, outside any transaction (*Email* in the Application model).
+
+| Method | Called by | Sent to | Content |
+|---|---|---|---|
+| `Mailer::welcome(string $email, string $fullName, bool $createdByAdmin = false): void` | #20 after registration; #22 when the admin creates a user, with `true` | the new user | A welcome and a link to `/login`. With `$createdByAdmin`, it also says the password comes from the admin. Never the password (§9.2). |
+| `Mailer::newApplication(array $application): void` | #14, after `Application::create()` | the company's user email | `$application` is the row of `Application::findById()`; reads `application_id, title, applied_at, company_name, company_email` and the student's `full_name`. The post title, the student's name, the date and a link to `/company/applicants/{id}`. |
+| `Mailer::statusChanged(array $application, string $newStatus): void` | #19, only when `Application::changeStatus()` returned the old status | the student | `$application` is the row of `Application::findById()`; reads `application_id, title, company_name` and the student's `email, full_name`. `$newStatus` is one of `STATUSES`. The post title, the company, the new status in both languages and a link to `/student/applications/{id}`. |
+
 ### Home and dashboards (Pages)
 Counts and links only; no charts and no new features.
 - **Home (`/`):** a short intro, the 6 newest Open posts (`Post::latest()`), and links to Browse Jobs / Internships, Register and Login; a logged-in visitor sees only Browse Jobs / Internships (Home page).
@@ -794,7 +807,7 @@ The student side (#14, #16) creates applications and the company and admin side 
 |---|---|---|
 | `create(int $jobId, int $studentId, int $cvId, ?string $coverLetter): ?int` | the new `application_id`, or `null` if the student already applied to the post | One transaction: the application with status `submitted`, and the first history row `NULL → submitted`, `changed_by` = the student's user ID (D-Q7). An empty cover letter is stored as `NULL`. A duplicate pair (UNIQUE job_id, student_id) is rolled back and returns `null`, even when two requests race. |
 | `changeStatus(int $applicationId, string $newStatus, int $changedBy): ?string` | the old status, or `null` when nothing changed (also for an unknown ID; the controller has already found the application with `findById()`) | One transaction: reads the current status with `SELECT … FOR UPDATE`; the same status again changes nothing (no history row, no email, D-Q6); otherwise updates `applications.status` and writes one history row with `changed_by` = the user making the change. One code path for the company and the admin, whatever state the post is in. |
-| `findById(int $applicationId): ?array` | one row, or `null` | application: `application_id, status, applied_at, cover_letter, cv_id`, the CV's `file_name`; post: `job_id, title, type, deadline, post_closed`; company: `company_id, company_name`, its user's `email`; student: `student_id, full_name, email, phone, university, major, skills, bio` (D-Q21). |
+| `findById(int $applicationId): ?array` | one row, or `null` | application: `application_id, status, applied_at, cover_letter, cv_id`, the CV's `file_name`; post: `job_id, title, type, deadline, post_closed`; company: `company_id, company_name`, its user's email as `company_email`; student: `student_id, full_name, email, phone, university, major, skills, bio` (D-Q21). |
 | `timeline(int $applicationId): array` | the history rows: `old_status, new_status, changed_at`, oldest first | Shown on the student's application page only (FR9, #16), without who made each change; `changed_by` is kept for the record. |
 | `paginateForStudent(int $studentId, mixed $page): array` | `items` + `pagination` | My Applications (#16). Items: `application_id, status, applied_at, job_id, title, type, company_name, post_closed`. |
 | `latestForStudent(int $studentId, int $limit): array` | items as above | Student dashboard, 5 latest. |
