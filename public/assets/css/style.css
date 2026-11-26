@@ -48,6 +48,12 @@
     box-sizing: border-box;
 }
 
+/* hidden wins over a class that sets display, e.g. a .button that a script
+   shows once it is ready (Saved Jobs). */
+[hidden] {
+    display: none !important;
+}
+
 html {
     /* A field that gets the focus is not hidden below the messages. */
     scroll-padding-block: 7rem 1rem;
@@ -866,4 +872,25 @@ textarea.field-control {
 .post-description {
     white-space: pre-line;
     overflow-wrap: anywhere;
+}
+
+/* ---- Saved Jobs ------------------------------------------------------------ */
+.post-badge {
+    margin-block-end: 0.5rem;
+}
+
+/* The saved date at the start, Unsave at the end; they wrap on phones. */
+.post-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-block-start: 0.75rem;
+}
+
+.post-saved-on {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.875rem;
 }
