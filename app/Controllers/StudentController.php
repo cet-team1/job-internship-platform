@@ -1,11 +1,11 @@
 <?php
 /**
- * The student's own pages: Profile & CV Management (FR4, FR5). The dashboard
- * and My Applications come with #16.
+ * The student's own pages: the Student dashboard, Profile & CV Management
+ * (FR4, FR5) and My Applications & Status with the Timeline (FR9).
  *
  * The router has already checked the role and the CSRF token of every POST.
- * A student only ever reads and writes their own profile (Section 9.6): the
- * IDs come from the session, never from the request.
+ * A student only ever reads and writes their own data (Section 9.6): the IDs
+ * come from the session, and an application's owner is checked.
  */
 final class StudentController
 {
@@ -23,6 +23,74 @@ final class StudentController
     private const CV_FILES = [
         'cv' => ['kind' => Upload::CV, 'required' => true],
     ];
+
+    /** How many applications the dashboard lists (Pages). */
+    private const DASHBOARD_LATEST = 5;
+
+    /**
+     * Student dashboard (Pages): applications per status, the Saved Jobs
+     * count, the latest applications and links. Counts and links only.
+     */
+    public function dashboard(): void
+    {
+        $studentId = self::studentId();
+
+        View::render('student/dashboard', [
+            'title'        => trans('nav.student_dashboard'),
+            'counts'       => (new Application())->countByStatus($studentId),
+            'savedCount'   => (new SavedPost())->countForStudent($studentId),
+            'applications' => self::presentApplications((new Application())->latestForStudent($studentId, self::DASHBOARD_LATEST)),
+        ]);
+    }
+
+    /** My Applications & Status (FR9): each application with its status, newest first. */
+    public function applications(): void
+    {
+        $result = (new Application())->paginateForStudent(self::studentId(), $_GET['page'] ?? null);
+
+        View::render('student/applications', [
+            'title'        => trans('nav.student_applications'),
+            'applications' => self::presentApplications($result['items']),
+            'pagination'   => $result['pagination'],
+        ]);
+    }
+
+    /**
+     * One application with its Timeline (FR9). An unknown ID is 404 and
+     * another student's application 403 (Section 16, Errors).
+     */
+    public function application(int $id): void
+    {
+        $model = new Application();
+        $application = $model->findById($id) ?? abort(404);
+
+        if ((int) $application['student_id'] !== self::studentId()) {
+            abort(403);
+        }
+
+        $timeline = array_map(static fn (array $step): array => [
+            'status'     => $step['new_status'],
+            'changed_at' => formatDate($step['changed_at'], true),
+            'datetime'   => $step['changed_at'],
+        ], $model->timeline($id));
+
+        View::render('student/application', [
+            'title'       => $application['title'],
+            'application' => [
+                'title'        => $application['title'],
+                'company_name' => $application['company_name'],
+                'status'       => $application['status'],
+                'closed'       => (bool) $application['post_closed'],
+                'type'         => trans("type.{$application['type']}"),
+                'applied'      => formatDate($application['applied_at'], true),
+                'cv_name'      => $application['file_name'],
+                'cv_url'       => url("/cvs/{$application['cv_id']}"),
+                'post_url'     => url("/posts/{$application['job_id']}"),
+                'cover_letter' => $application['cover_letter'],
+            ],
+            'timeline'    => $timeline,
+        ]);
+    }
 
     public function profile(): void
     {
@@ -93,5 +161,25 @@ final class StudentController
     public static function studentId(): int
     {
         return Auth::studentId() ?? abort(403);
+    }
+
+    /**
+     * Application rows as the table shows them (My Applications, dashboard):
+     * translated and formatted once here; the view escapes them.
+     *
+     * @param list<array<string, mixed>> $rows rows of Application::paginateForStudent()
+     * @return list<array<string, mixed>>
+     */
+    private static function presentApplications(array $rows): array
+    {
+        return array_map(static fn (array $row): array => [
+            'url'          => url("/student/applications/{$row['application_id']}"),
+            'title'        => $row['title'],
+            'company_name' => $row['company_name'],
+            'type'         => trans("type.{$row['type']}"),
+            'applied'      => formatDate($row['applied_at']),
+            'status'       => $row['status'],
+            'closed'       => (bool) $row['post_closed'],
+        ], $rows);
     }
 }

@@ -37,6 +37,15 @@ class SavedPost extends Model
         return $statement->fetchColumn() !== false;
     }
 
+    /** The Student dashboard's Saved Jobs count, Closed posts included. */
+    public function countForStudent(int $studentId): int
+    {
+        $statement = $this->db->prepare('SELECT COUNT(*) FROM saved_jobs WHERE student_id = ?');
+        $statement->execute([$studentId]);
+
+        return (int) $statement->fetchColumn();
+    }
+
     /**
      * The Saved Jobs page: the student's saved posts, Closed ones too, marked
      * by post_closed (D-Q27); newest saved first.
@@ -46,9 +55,7 @@ class SavedPost extends Model
      */
     public function paginateForStudent(int $studentId, mixed $page): array
     {
-        $count = $this->db->prepare('SELECT COUNT(*) FROM saved_jobs WHERE student_id = ?');
-        $count->execute([$studentId]);
-        $pagination = new Pagination((int) $count->fetchColumn(), $page);
+        $pagination = new Pagination($this->countForStudent($studentId), $page);
 
         $statement = $this->db->prepare(
             'SELECT j.job_id, j.title, j.type, j.location, j.deadline, c.company_name,

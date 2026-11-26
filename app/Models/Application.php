@@ -105,6 +105,98 @@ class Application extends Model
     }
 
     /**
+     * The Timeline of one application (FR9): every status change, oldest
+     * first. Only the student sees it; changed_by is kept for the record but
+     * not shown.
+     *
+     * @return list<array{old_status: string|null, new_status: string, changed_at: string}>
+     */
+    public function timeline(int $applicationId): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT old_status, new_status, changed_at
+             FROM application_status_history
+             WHERE application_id = ?
+             ORDER BY changed_at, history_id'
+        );
+        $statement->execute([$applicationId]);
+
+        return $statement->fetchAll();
+    }
+
+    /**
+     * My Applications (FR9): the student's applications, newest first.
+     * post_closed marks a Closed or Expired post (D-Q27).
+     *
+     * @param mixed $page the raw ?page= value
+     * @return array{items: list<array<string, mixed>>, pagination: Pagination}
+     */
+    public function paginateForStudent(int $studentId, mixed $page): array
+    {
+        $count = $this->db->prepare('SELECT COUNT(*) FROM applications WHERE student_id = ?');
+        $count->execute([$studentId]);
+        $pagination = new Pagination((int) $count->fetchColumn(), $page);
+
+        $statement = $this->db->prepare(self::studentListSql() . ' LIMIT ? OFFSET ?');
+        $statement->bindValue(1, $studentId, PDO::PARAM_INT);
+        $statement->bindValue(2, $pagination->limit(), PDO::PARAM_INT);
+        $statement->bindValue(3, $pagination->offset(), PDO::PARAM_INT);
+        $statement->execute();
+
+        return ['items' => $statement->fetchAll(), 'pagination' => $pagination];
+    }
+
+    /**
+     * The Student dashboard's latest applications: the same rows as
+     * paginateForStudent(), at most $limit of them.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function latestForStudent(int $studentId, int $limit): array
+    {
+        $statement = $this->db->prepare(self::studentListSql() . ' LIMIT ?');
+        $statement->bindValue(1, $studentId, PDO::PARAM_INT);
+        $statement->bindValue(2, $limit, PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->fetchAll();
+    }
+
+    /**
+     * The number of applications per status, always all five keys: of one
+     * student, of one company's posts, or of everything (the dashboards).
+     *
+     * @return array<string, int> status => count, in the order of STATUSES
+     */
+    public function countByStatus(?int $studentId = null, ?int $companyId = null): array
+    {
+        if ($studentId !== null && $companyId !== null) {
+            throw new InvalidArgumentException('Pass a student ID or a company ID, not both.');
+        }
+
+        $sql = 'SELECT a.status, COUNT(*) AS total FROM applications a';
+        $params = [];
+
+        if ($studentId !== null) {
+            $sql .= ' WHERE a.student_id = ?';
+            $params[] = $studentId;
+        } elseif ($companyId !== null) {
+            $sql .= ' JOIN jobs j ON j.job_id = a.job_id WHERE j.company_id = ?';
+            $params[] = $companyId;
+        }
+
+        $statement = $this->db->prepare($sql . ' GROUP BY a.status');
+        $statement->execute($params);
+
+        $counts = array_fill_keys(self::STATUSES, 0);
+        foreach ($statement->fetchAll() as $row) {
+            $counts[$row['status']] = (int) $row['total'];
+        }
+
+        return $counts;
+    }
+
+    /**
      * Whether the student already applied to the post: Post details shows
      * that instead of Apply (#11).
      */
@@ -155,5 +247,22 @@ class Application extends Model
         $statement->execute([$cvId, $companyId]);
 
         return $statement->fetchColumn() !== false;
+    }
+
+    /**
+     * One student's applications with their post and company, newest first
+     * (Section 16 Order); the caller adds LIMIT. Its one parameter is the
+     * student_id.
+     */
+    private static function studentListSql(): string
+    {
+        return 'SELECT a.application_id, a.status, a.applied_at, j.job_id, j.title, j.type, c.company_name,
+                       ' . Post::closedSql('j', 'cu') . ' AS post_closed
+                FROM applications a
+                JOIN jobs j ON j.job_id = a.job_id
+                JOIN companies c ON c.company_id = j.company_id
+                JOIN users cu ON cu.user_id = c.user_id
+                WHERE a.student_id = ?
+                ORDER BY a.applied_at DESC, a.application_id DESC';
     }
 }
