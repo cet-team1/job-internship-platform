@@ -50,6 +50,20 @@ return [
     'nav.manage_companies'     => 'Manage Companies',
     'nav.manage_applications'  => 'Manage Applications',
 
+    // public
+    'public.browse.filters'        => 'Search and filter posts',
+    'public.browse.search'         => 'Search by title',
+    'public.browse.type'           => 'Type',
+    'public.browse.all_types'      => 'All types',
+    'public.browse.category'       => 'Category',
+    'public.browse.all_categories' => 'All categories',
+    'public.browse.location'       => 'Location',
+    'public.browse.all_locations'  => 'All locations',
+    'public.browse.submit'         => 'Search',
+    'public.browse.count'          => 'Posts found: {count}',
+    'public.browse.none'           => 'No posts match your search.',
+    'public.browse.deadline'       => 'Deadline: {date}',
+
     // auth
     'auth.login_required' => 'Please log in to continue.',
     'auth.suspended'      => 'Your account is suspended, so you cannot log in.',

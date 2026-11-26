@@ -1,0 +1,130 @@
+<?php
+/**
+ * Browse Jobs / Internships with live search and filters (FR7, S1-BE-9).
+ *
+ * GET /posts renders the first results on the server; posts.js then asks
+ * GET /api/posts/search with the same parameters (Section 16).
+ */
+final class PostController
+{
+    /**
+     * The query parameters of both routes. Filters are not a form to correct,
+     * so a value that fails its check is ignored: no filter instead of an error.
+     */
+    private const FILTER_FIELDS = [
+        'q'        => [],
+        'type'     => ['type' => 'option'],
+        'category' => ['type' => 'option'],
+        'location' => ['type' => 'option'],
+    ];
+
+    public function index(): void
+    {
+        $categories = (new Category())->all();
+        $filters = self::filters($categories);
+        $result = (new Post())->search(self::modelFilters($filters), $_GET['page'] ?? null);
+
+        $categoryOptions = [];
+        foreach ($categories as $category) {
+            $categoryOptions[$category['category_id']] = Category::displayName($category['name'], $category['name_ar']);
+        }
+
+        $cityOptions = [];
+        foreach (cities() as $city) {
+            $cityOptions[$city] = trans("city.$city");
+        }
+
+        $typeOptions = [];
+        foreach (Post::TYPES as $type) {
+            $typeOptions[$type] = trans("type.$type");
+        }
+
+        View::render('public/posts', [
+            'title'      => trans('nav.browse'),
+            'scripts'    => ['api', 'posts'],
+            'jsStrings'  => ['public.browse.count', 'public.browse.none', 'common.pages', 'common.previous_page', 'common.next_page'],
+            'filters'    => $filters,
+            'types'      => $typeOptions,
+            'categories' => $categoryOptions,
+            'cities'     => $cityOptions,
+            'posts'      => self::present($result['items']),
+            'pagination' => $result['pagination'],
+        ]);
+    }
+
+    /** The live search: the same results as index(), as data (Section 16). */
+    public function search(): void
+    {
+        $filters = self::filters((new Category())->all());
+        $result = (new Post())->search(self::modelFilters($filters), $_GET['page'] ?? null);
+
+        // No message: the results are the answer (Fetch failures).
+        View::json(true, '', [
+            'items'      => self::present($result['items']),
+            'pagination' => $result['pagination']->toArray(),
+        ]);
+    }
+
+    /**
+     * The checked query parameters, as the browser's form names them; null
+     * for a missing or invalid one.
+     *
+     * @param list<array{category_id: int}> $categories
+     * @return array{q: ?string, type: ?string, category: ?string, location: ?string}
+     */
+    private static function filters(array $categories): array
+    {
+        $validator = Validator::check($_GET, self::FILTER_FIELDS, [
+            'type'     => Post::TYPES,
+            'category' => array_column($categories, 'category_id'),
+            'location' => cities(),
+        ]);
+
+        $errors = $validator->errors();
+        $filters = [];
+
+        foreach ($validator->values() as $name => $value) {
+            $filters[$name] = isset($errors[$name]) ? null : $value;
+        }
+
+        return $filters;
+    }
+
+    /**
+     * @param array{q: ?string, type: ?string, category: ?string, location: ?string} $filters
+     * @return array{q: ?string, type: ?string, category_id: ?int, location: ?string}
+     */
+    private static function modelFilters(array $filters): array
+    {
+        return [
+            'q'           => $filters['q'],
+            'type'        => $filters['type'],
+            'category_id' => $filters['category'] === null ? null : (int) $filters['category'],
+            'location'    => $filters['location'],
+        ];
+    }
+
+    /**
+     * The posts as the page shows them: translated and formatted once here,
+     * for the PHP view and for posts.js alike. Plain text; the view escapes it
+     * and posts.js inserts it with textContent.
+     *
+     * @param list<array<string, mixed>> $posts rows of Post::search()
+     * @return list<array<string, string|null>>
+     */
+    private static function present(array $posts): array
+    {
+        // The details page (#11) is a link only once it exists (Unbuilt pages).
+        $hasDetails = Router::isBuilt('/posts/1');
+
+        return array_map(static fn (array $post): array => [
+            'url'          => $hasDetails ? url("/posts/{$post['job_id']}") : null,
+            'title'        => $post['title'],
+            'company_name' => $post['company_name'],
+            'type'         => trans("type.{$post['type']}"),
+            'category'     => Category::displayName($post['category_name'], $post['category_name_ar']),
+            'location'     => trans("city.{$post['location']}"),
+            'deadline'     => trans('public.browse.deadline', ['date' => formatDate($post['deadline'])]),
+        ], $posts);
+    }
+}
