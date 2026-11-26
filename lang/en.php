@@ -82,6 +82,23 @@ return [
     'auth.login_failed'   => 'The email or password is incorrect.',
     'auth.logged_in'      => 'You are now logged in.',
     'auth.logged_out'     => 'You have logged out.',
+    'auth.no_account'     => 'Don\'t have an account?',
+    'auth.have_account'   => 'Already have an account?',
+
+    'auth.register_intro'         => 'Choose the type of account you want to create.',
+    'auth.register_student_title' => 'Register as a student',
+    'auth.register_student_text'  => 'Build your profile, upload your CV and apply for jobs and internships.',
+    'auth.register_company_title' => 'Register as a company',
+    'auth.register_company_text'  => 'Publish job and internship posts and review your applicants.',
+    'auth.full_name'              => 'Full name',
+    'auth.contact_name'           => 'Contact person\'s full name',
+    'auth.company_name'           => 'Company name',
+    'auth.city'                   => 'City',
+    'auth.phone'                  => 'Phone',
+    'auth.password_confirm'       => 'Confirm password',
+    'auth.register_submit'        => 'Create account',
+    'auth.email_taken'            => 'An account with this email already exists.',
+    'auth.registered'             => 'Your account has been created. Welcome!',
 
     // validation
     'validation.required'        => 'This field is required.',

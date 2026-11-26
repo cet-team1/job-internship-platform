@@ -33,3 +33,5 @@
 
     <p><button type="submit" class="button button-primary"><?= escape(trans('auth.login_submit')) ?></button></p>
 </form>
+
+<p><?= escape(trans('auth.no_account')) ?> <a href="<?= escape(url('/register')) ?>"><?= escape(trans('nav.register')) ?></a></p>

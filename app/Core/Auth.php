@@ -186,10 +186,16 @@ final class Auth
     }
 
     /**
-     * A new session ID first, so an ID known before login is useless
-     * afterwards (Section 9.5); it also renews the CSRF token.
+     * Logs a user in without a password check: after attempt() has checked
+     * it, or right after registration (FR1). A new session ID first, so an ID
+     * known before login is useless afterwards (Section 9.5); it also renews
+     * the CSRF token.
+     *
+     * Never pass an ID taken from the request ($_GET, $_POST, a cookie or the
+     * URL): that would log anyone in as any user. Only an ID the server has
+     * just verified or created is safe.
      */
-    private static function login(int $userId): void
+    public static function login(int $userId): void
     {
         Session::regenerate();
         Session::set(self::SESSION_KEY, $userId);
