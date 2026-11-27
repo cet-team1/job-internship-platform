@@ -21,6 +21,11 @@ A registered organization that publishes posts and reviews its applicants.
 _Arabic_: شركة
 _Avoid_: employer, recruiter
 
+**Contact person**:
+The person who manages a company's account and is named on it.
+_Arabic_: مسؤول التواصل
+_Avoid_: representative, owner
+
 **Admin**:
 The system supervisor account that manages users, companies, posts and applications.
 _Arabic_: مدير النظام

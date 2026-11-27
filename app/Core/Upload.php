@@ -142,6 +142,21 @@ final class Upload
     }
 
     /**
+     * The URL of a stored logo. Logos are in public/, the web root, by design
+     * (Section 7); CVs never have a URL.
+     */
+    public static function logoUrl(string $storedName): string
+    {
+        if (!self::isStoredName($storedName)) {
+            throw new InvalidArgumentException('Invalid stored file name.');
+        }
+
+        $directory = substr(self::KINDS[self::LOGO]['directory'], strlen('public/'));
+
+        return url("$directory/$storedName");
+    }
+
+    /**
      * Whether the request was larger than post_max_size. PHP then empties
      * $_POST, so the CSRF token is gone too: check this before Csrf::verify()
      * and report "too large" instead of an invalid token.
