@@ -200,6 +200,17 @@ return [
     'company.dashboard.open_posts'        => 'إعلانات مفتوحة',
     'company.dashboard.closed_posts'      => 'إعلانات مغلقة',
     'company.dashboard.latest'            => 'أحدث المتقدّمين',
+    'company.profile.company_heading'     => 'الشركة',
+    'company.profile.contact_heading'     => 'مسؤول التواصل',
+    'company.profile.website'             => 'الموقع الإلكتروني',
+    'company.profile.description'         => 'الوصف',
+    'company.profile.current_logo'        => 'الشعار الحالي',
+    'company.profile.no_logo'             => 'لا يوجد شعار بعد.',
+    'company.profile.logo_alt'            => 'شعار {company}',
+    'company.profile.logo'                => 'شعار جديد',
+    'company.profile.logo_hint'           => 'JPG أو PNG أو WEBP، بحجم أقصاه 2 ميغابايت. يحلّ محل الشعار الحالي.',
+    'company.profile.save'                => 'حفظ الملف',
+    'company.profile.updated'             => 'تم حفظ ملف الشركة.',
 
     // email
     'email.greeting'                => 'مرحبًا {name}،',

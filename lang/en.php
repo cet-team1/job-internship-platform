@@ -200,6 +200,17 @@ return [
     'company.dashboard.open_posts'        => 'Open posts',
     'company.dashboard.closed_posts'      => 'Closed posts',
     'company.dashboard.latest'            => 'Latest applicants',
+    'company.profile.company_heading'     => 'Company',
+    'company.profile.contact_heading'     => 'Contact person',
+    'company.profile.website'             => 'Website',
+    'company.profile.description'         => 'Description',
+    'company.profile.current_logo'        => 'Current logo',
+    'company.profile.no_logo'             => 'No logo yet.',
+    'company.profile.logo_alt'            => '{company} logo',
+    'company.profile.logo'                => 'New logo',
+    'company.profile.logo_hint'           => 'JPG, PNG or WEBP, up to 2 MB. It replaces the current logo.',
+    'company.profile.save'                => 'Save profile',
+    'company.profile.updated'             => 'Your company profile has been saved.',
 
     // email
     'email.greeting'                => 'Hello {name},',
