@@ -156,6 +156,28 @@ class User extends Model
     }
 
     /**
+     * The Admin dashboard's user counts (FR12, Admin dashboard): the accounts
+     * of each role, admins included, and how many of all of them are
+     * Suspended. One query, so the numbers always add up.
+     *
+     * @return array{student: int, company: int, admin: int, suspended: int}
+     */
+    public function countAll(): array
+    {
+        $statement = $this->db->query(
+            'SELECT role, COUNT(*) AS total, SUM(is_active = 0) AS suspended FROM users GROUP BY role'
+        );
+
+        $counts = array_fill_keys(self::ROLES, 0) + ['suspended' => 0];
+        foreach ($statement->fetchAll() as $row) {
+            $counts[$row['role']] = (int) $row['total'];
+            $counts['suspended'] += (int) $row['suspended'];
+        }
+
+        return $counts;
+    }
+
+    /**
      * The admin's edit of an account (FR3, Passwords). The values are already
      * validated by the controller; the role never changes (Admin users).
      *

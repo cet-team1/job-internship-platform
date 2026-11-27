@@ -12,8 +12,8 @@
  */
 
 $tiles = [
-    ['count' => $postCounts['open'], 'label' => trans('company.dashboard.open_posts')],
-    ['count' => $postCounts['closed'], 'label' => trans('company.dashboard.closed_posts')],
+    ['count' => $postCounts['open'], 'label' => trans('common.open_posts')],
+    ['count' => $postCounts['closed'], 'label' => trans('common.closed_posts')],
 ];
 foreach ($counts as $status => $count) {
     $tiles[] = ['count' => $count, 'label' => trans("status.$status"), 'status' => $status];
