@@ -190,6 +190,42 @@ class Post extends Model
     }
 
     /**
+     * The Company dashboard's post counts (Pages): Closed counts Closed and
+     * Expired posts together (D-Q27).
+     *
+     * @return array{open: int, closed: int}
+     */
+    public function countForCompany(int $companyId): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT COALESCE(SUM(NOT ' . self::closedSql('j', 'cu') . '), 0) AS open,
+                    COALESCE(SUM(' . self::closedSql('j', 'cu') . '), 0) AS closed
+             FROM jobs j
+             JOIN companies c ON c.company_id = j.company_id
+             JOIN users cu ON cu.user_id = c.user_id
+             WHERE j.company_id = ?'
+        );
+        $statement->execute([$companyId]);
+        $row = $statement->fetch();
+
+        return ['open' => (int) $row['open'], 'closed' => (int) $row['closed']];
+    }
+
+    /**
+     * All of one company's posts as job_id => title, newest first, Closed
+     * ones too: the post filter of View Applicants (FR9).
+     *
+     * @return array<int, string>
+     */
+    public function titlesForCompany(int $companyId): array
+    {
+        $statement = $this->db->prepare('SELECT job_id, title FROM jobs WHERE company_id = ? ORDER BY job_id DESC');
+        $statement->execute([$companyId]);
+
+        return $statement->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+
+    /**
      * One post with its own fields, for the ownership check and the edit form
      * (FR6). The controller compares company_id with the current user's.
      *

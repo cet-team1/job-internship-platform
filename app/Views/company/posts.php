@@ -55,6 +55,7 @@ $columns = [
             <td data-label="<?= escape($columns['actions']) ?>">
                 <div class="button-row">
                     <a class="button button-secondary" href="<?= escape(url("/company/posts/{$post['id']}/edit")) ?>"><?= escape(trans('company.posts.edit')) ?></a>
+                    <a class="button button-secondary" href="<?= escape(url('/company/applicants', ['post' => $post['id']])) ?>"><?= escape(trans('company.posts.applicants')) ?></a>
 <?php if ($post['can_close']): ?>
                     <form method="post" action="<?= escape(url("/company/posts/{$post['id']}/close")) ?>" data-confirm="<?= escape(trans('company.posts.confirm_close')) ?>">
                         <?= csrfField() ?>

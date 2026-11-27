@@ -55,15 +55,7 @@ class Application extends Model
 
             $this->db->commit();
         } catch (Throwable $error) {
-            if ($this->db->inTransaction()) {
-                try {
-                    $this->db->rollBack();
-                } catch (PDOException) {
-                    // The original error is the one to report; the server
-                    // rolls back an unfinished transaction when its
-                    // connection ends.
-                }
-            }
+            $this->rollBackQuietly();
 
             // The only UNIQUE key a new application can hit is (job_id, student_id).
             if ($error instanceof PDOException && ($error->errorInfo[1] ?? null) === self::DUPLICATE_KEY) {
@@ -74,6 +66,50 @@ class Application extends Model
         }
 
         return $applicationId;
+    }
+
+    /**
+     * A company or the admin sets an application's status (FR9, D-Q6): any
+     * status at any time, whatever state the post is in. The status and its
+     * Timeline row are written in one transaction (Section 6 rule 4); the
+     * row is locked first, so two changes run one after the other. The
+     * controller has checked the status and who may change it.
+     *
+     * @param int $changedBy the users.user_id of the company user or admin
+     * @return string|null the old status, or null when nothing changed: the
+     *                     same status again (no Timeline row, no email) or an
+     *                     unknown ID
+     */
+    public function changeStatus(int $applicationId, string $newStatus, int $changedBy): ?string
+    {
+        $this->db->beginTransaction();
+
+        try {
+            $statement = $this->db->prepare('SELECT status FROM applications WHERE application_id = ? FOR UPDATE');
+            $statement->execute([$applicationId]);
+            $oldStatus = $statement->fetchColumn();
+
+            if ($oldStatus === false || $oldStatus === $newStatus) {
+                $this->db->commit();
+                return null;
+            }
+
+            $statement = $this->db->prepare('UPDATE applications SET status = ? WHERE application_id = ?');
+            $statement->execute([$newStatus, $applicationId]);
+
+            $statement = $this->db->prepare(
+                'INSERT INTO application_status_history (application_id, old_status, new_status, changed_by)
+                 VALUES (?, ?, ?, ?)'
+            );
+            $statement->execute([$applicationId, $oldStatus, $newStatus, $changedBy]);
+
+            $this->db->commit();
+        } catch (Throwable $error) {
+            $this->rollBackQuietly();
+            throw $error;
+        }
+
+        return $oldStatus;
     }
 
     /**
@@ -247,6 +283,86 @@ class Application extends Model
         $statement->execute([$cvId, $companyId]);
 
         return $statement->fetchColumn() !== false;
+    }
+
+    /**
+     * View Applicants (FR9, D-Q21): the applications to one company's posts,
+     * or to one of them, newest first. The controller has checked that the
+     * post is the company's; the query filters by both IDs anyway.
+     *
+     * @param mixed $page the raw ?page= value
+     * @return array{items: list<array<string, mixed>>, pagination: Pagination}
+     */
+    public function paginateForCompany(int $companyId, ?int $jobId, mixed $page): array
+    {
+        $where = 'WHERE j.company_id = ?' . ($jobId === null ? '' : ' AND j.job_id = ?');
+        $params = $jobId === null ? [$companyId] : [$companyId, $jobId];
+
+        $count = $this->db->prepare("SELECT COUNT(*) FROM applications a JOIN jobs j ON j.job_id = a.job_id $where");
+        $count->execute($params);
+        $pagination = new Pagination((int) $count->fetchColumn(), $page);
+
+        $statement = $this->db->prepare(self::companyListSql($where) . ' LIMIT ? OFFSET ?');
+        $position = 1;
+        foreach ($params as $value) {
+            $statement->bindValue($position++, $value, PDO::PARAM_INT);
+        }
+        $statement->bindValue($position++, $pagination->limit(), PDO::PARAM_INT);
+        $statement->bindValue($position, $pagination->offset(), PDO::PARAM_INT);
+        $statement->execute();
+
+        return ['items' => $statement->fetchAll(), 'pagination' => $pagination];
+    }
+
+    /**
+     * The Company dashboard's latest applicants: the same rows as
+     * paginateForCompany() without a post filter, at most $limit of them.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function latestForCompany(int $companyId, int $limit): array
+    {
+        $statement = $this->db->prepare(self::companyListSql('WHERE j.company_id = ?') . ' LIMIT ?');
+        $statement->bindValue(1, $companyId, PDO::PARAM_INT);
+        $statement->bindValue(2, $limit, PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->fetchAll();
+    }
+
+    /**
+     * Rolls back an open transaction after an error. The original error is
+     * the one to report, so a failing rollback is ignored; the server rolls
+     * back an unfinished transaction when its connection ends.
+     */
+    private function rollBackQuietly(): void
+    {
+        if ($this->db->inTransaction()) {
+            try {
+                $this->db->rollBack();
+            } catch (PDOException) {
+                // See above.
+            }
+        }
+    }
+
+    /**
+     * Applications to a company's posts with the post and the student, newest
+     * first (Section 16 Order); post_closed marks a Closed post (D-Q27). The
+     * caller gives the WHERE part, whose values are bound, and adds LIMIT.
+     */
+    private static function companyListSql(string $where): string
+    {
+        return 'SELECT a.application_id, a.status, a.applied_at, j.job_id, j.title,
+                       ' . Post::closedSql('j', 'cu') . " AS post_closed, su.full_name, su.email
+                FROM applications a
+                JOIN jobs j ON j.job_id = a.job_id
+                JOIN companies c ON c.company_id = j.company_id
+                JOIN users cu ON cu.user_id = c.user_id
+                JOIN students s ON s.student_id = a.student_id
+                JOIN users su ON su.user_id = s.user_id
+                $where
+                ORDER BY a.applied_at DESC, a.application_id DESC";
     }
 
     /**

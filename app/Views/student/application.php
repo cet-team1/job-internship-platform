@@ -26,7 +26,7 @@
             <dd><?= escape($application['type']) ?></dd>
         </div>
         <div>
-            <dt><?= escape(trans('student.applications.applied')) ?></dt>
+            <dt><?= escape(trans('common.applied_on')) ?></dt>
             <dd><?= escape($application['applied']) ?></dd>
         </div>
         <div>
@@ -39,7 +39,7 @@
 
     <h2><?= escape(trans('student.apply.cover_letter')) ?></h2>
 <?php if ($application['cover_letter'] === null): ?>
-    <p><?= escape(trans('student.applications.no_cover_letter')) ?></p>
+    <p><?= escape(trans('common.no_cover_letter')) ?></p>
 <?php else: ?>
     <p class="post-description" dir="auto"><?= escape($application['cover_letter']) ?></p>
 <?php endif; ?>
