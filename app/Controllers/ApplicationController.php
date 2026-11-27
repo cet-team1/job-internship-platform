@@ -52,11 +52,11 @@ final class ApplicationController
         $label = trans("status.$status");
 
         if ($applications->changeStatus($id, $status, Auth::id()) === null) {
-            View::json(true, trans('company.applicants.status_same', ['status' => $label]), ['status' => $status]);
+            View::json(true, trans('common.status_same', ['status' => $label]), ['status' => $status]);
         }
 
         Mailer::statusChanged($application, $status);
-        View::json(true, trans('company.applicants.status_changed', ['status' => $label]), ['status' => $status]);
+        View::json(true, trans('common.status_changed', ['status' => $label]), ['status' => $status]);
     }
 
     public function create(int $id): void

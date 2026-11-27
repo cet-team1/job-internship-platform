@@ -190,6 +190,33 @@ class Post extends Model
     }
 
     /**
+     * The admin's Manage Job Posts (FR6, D-Q20): every company's posts,
+     * Closed ones too, newest first. post_closed marks Closed and Expired
+     * posts and those of a Suspended company (D-Q27).
+     *
+     * @param mixed $page the raw ?page= value
+     * @return array{items: list<array<string, mixed>>, pagination: Pagination}
+     */
+    public function paginateAll(mixed $page): array
+    {
+        $count = $this->db->query('SELECT COUNT(*) FROM jobs');
+        $pagination = new Pagination((int) $count->fetchColumn(), $page);
+
+        $statement = $this->db->prepare(
+            'SELECT j.job_id, j.title, j.type, j.deadline, c.company_name,
+                    ' . self::closedSql('j', 'cu') . ' AS post_closed
+             ' . self::FROM_POSTS . '
+             ORDER BY j.job_id DESC
+             LIMIT ? OFFSET ?'
+        );
+        $statement->bindValue(1, $pagination->limit(), PDO::PARAM_INT);
+        $statement->bindValue(2, $pagination->offset(), PDO::PARAM_INT);
+        $statement->execute();
+
+        return ['items' => $statement->fetchAll(), 'pagination' => $pagination];
+    }
+
+    /**
      * The Company dashboard's post counts (Pages): Closed counts Closed and
      * Expired posts together (D-Q27).
      *
@@ -315,6 +342,21 @@ class Post extends Model
     {
         $statement = $this->db->prepare('UPDATE jobs SET status = ? WHERE job_id = ? AND status = ?');
         $statement->execute([self::STATUS_CLOSED, $jobId, self::STATUS_OPEN]);
+
+        return $statement->rowCount() === 1;
+    }
+
+    /**
+     * Reopens a Closed post (Reopen): only the admin may. Only a closed post
+     * changes. An Expired post, or one of a Suspended company, stays Closed
+     * (D-Q27) until its deadline is extended or its company activated.
+     *
+     * @return bool true if the post changed, false if it was already open
+     */
+    public function reopen(int $jobId): bool
+    {
+        $statement = $this->db->prepare('UPDATE jobs SET status = ? WHERE job_id = ? AND status = ?');
+        $statement->execute([self::STATUS_OPEN, $jobId, self::STATUS_CLOSED]);
 
         return $statement->rowCount() === 1;
     }

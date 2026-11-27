@@ -22,7 +22,7 @@ $labels = [
     'password_confirm' => 'admin.users.new_password_confirm',
 ];
 
-$notProvided = trans('company.applicants.not_provided');
+$notProvided = trans('common.not_provided');
 ?>
 <article class="post-details">
     <header class="post-details-header">
@@ -55,9 +55,9 @@ $notProvided = trans('company.applicants.not_provided');
 <?php endif; ?>
 
 <?php if ($profile !== null): ?>
-    <h2><?= escape(trans('company.applicants.profile')) ?></h2>
+    <h2><?= escape(trans('common.profile')) ?></h2>
     <dl class="profile-facts">
-<?php foreach (['university' => 'student.profile.university', 'major' => 'student.profile.major', 'skills' => 'student.profile.skills', 'bio' => 'company.applicants.bio'] as $name => $labelKey): ?>
+<?php foreach (['university' => 'student.profile.university', 'major' => 'student.profile.major', 'skills' => 'student.profile.skills', 'bio' => 'common.bio'] as $name => $labelKey): ?>
         <dt><?= escape(trans($labelKey)) ?></dt>
 <?php if ($profile[$name] === null || $profile[$name] === ''): ?>
         <dd><?= escape($notProvided) ?></dd>

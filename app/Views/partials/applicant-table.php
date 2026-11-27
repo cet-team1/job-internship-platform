@@ -8,7 +8,7 @@
  */
 
 $columns = [
-    'applicant' => trans('company.applicants.column_applicant'),
+    'applicant' => trans('common.applicant'),
     'email'     => trans('auth.email'),
     'post'      => trans('common.post'),
     'applied'   => trans('common.applied_on'),

@@ -9,10 +9,10 @@
  */
 
 $columns = [
-    'title'    => trans('company.posts.field_title'),
-    'type'     => trans('company.posts.field_type'),
-    'location' => trans('company.posts.field_location'),
-    'deadline' => trans('company.posts.field_deadline'),
+    'title'    => trans('common.posts.field_title'),
+    'type'     => trans('common.posts.field_type'),
+    'location' => trans('common.posts.field_location'),
+    'deadline' => trans('common.posts.field_deadline'),
     'status'   => trans('company.posts.column_status'),
     'actions'  => trans('company.posts.column_actions'),
 ];
@@ -59,12 +59,12 @@ $columns = [
 <?php if ($post['can_close']): ?>
                     <form method="post" action="<?= escape(url("/company/posts/{$post['id']}/close")) ?>" data-confirm="<?= escape(trans('company.posts.confirm_close')) ?>">
                         <?= csrfField() ?>
-                        <button class="button button-secondary"><?= escape(trans('company.posts.close')) ?></button>
+                        <button class="button button-secondary"><?= escape(trans('common.posts.close')) ?></button>
                     </form>
 <?php endif; ?>
-                    <form method="post" action="<?= escape(url("/company/posts/{$post['id']}/delete")) ?>" data-confirm="<?= escape(trans('company.posts.confirm_delete')) ?>">
+                    <form method="post" action="<?= escape(url("/company/posts/{$post['id']}/delete")) ?>" data-confirm="<?= escape(trans('common.posts.confirm_delete')) ?>">
                         <?= csrfField() ?>
-                        <button class="button button-danger"><?= escape(trans('company.posts.delete')) ?></button>
+                        <button class="button button-danger"><?= escape(trans('common.posts.delete')) ?></button>
                     </form>
                 </div>
             </td>

@@ -11,9 +11,10 @@ final class CompanyPostController
 {
     /**
      * The post form's fields, in the order of the form. There is no status
-     * field: editing never changes it (Edit Closed).
+     * field: editing never changes it (Edit Closed). Shared with the admin's
+     * post page (D-Q20), so a post is checked in one place.
      */
-    private const FIELDS = [
+    public const FIELDS = [
         'title'       => 'jobs.title',
         'type'        => 'jobs.type',
         'category_id' => 'jobs.category_id',
@@ -75,12 +76,7 @@ final class CompanyPostController
     {
         $post = self::ownedPost($id);
 
-        $values = [];
-        foreach (array_keys(self::FIELDS) as $name) {
-            $values[$name] = (string) $post[$name];
-        }
-
-        $this->showForm($id, (new Category())->all(), $values);
+        $this->showForm($id, (new Category())->all(), self::storedValues($post));
     }
 
     /**
@@ -101,7 +97,7 @@ final class CompanyPostController
         }
 
         (new Post())->update($id, $validator->values());
-        flash(Session::FLASH_SUCCESS, trans('company.posts.updated'));
+        flash(Session::FLASH_SUCCESS, trans('common.posts.updated'));
         redirect('/company/posts');
     }
 
@@ -110,9 +106,9 @@ final class CompanyPostController
         self::ownedPost($id);
 
         if ((new Post())->close($id)) {
-            flash(Session::FLASH_SUCCESS, trans('company.posts.closed'));
+            flash(Session::FLASH_SUCCESS, trans('common.posts.closed'));
         } else {
-            flash(Session::FLASH_ERROR, trans('company.posts.already_closed'));
+            flash(Session::FLASH_ERROR, trans('common.posts.already_closed'));
         }
 
         redirect('/company/posts');
@@ -124,9 +120,9 @@ final class CompanyPostController
         self::ownedPost($id);
 
         if ((new Application())->existsForPost($id) || !(new Post())->delete($id)) {
-            flash(Session::FLASH_ERROR, trans('company.posts.has_applications'));
+            flash(Session::FLASH_ERROR, trans('common.posts.has_applications'));
         } else {
-            flash(Session::FLASH_SUCCESS, trans('company.posts.deleted'));
+            flash(Session::FLASH_SUCCESS, trans('common.posts.deleted'));
         }
 
         redirect('/company/posts');
@@ -142,8 +138,35 @@ final class CompanyPostController
      */
     private function showForm(?int $id, array $categories, array $values = [], array $errors = [], int $status = 200): void
     {
-        $title = trans($id === null ? 'company.posts.add' : 'company.posts.edit_title');
+        http_response_code($status);
+        View::render('company/post-form', [
+            'title'   => trans($id === null ? 'company.posts.add' : 'common.posts.edit_title'),
+            'scripts' => ['validation'],
+            'form'    => self::formData(
+                $id === null ? '/company/posts/create' : "/company/posts/$id/edit",
+                trans($id === null ? 'company.posts.publish' : 'common.posts.update'),
+                '/company/posts',
+                $categories,
+                $values,
+                $errors
+            ),
+        ]);
+    }
 
+    /**
+     * The data of partials/post-form: Manage Job Posts and the admin's post
+     * page (D-Q20) print the same form.
+     *
+     * @param string $action the form's URL path
+     * @param string $submit the label of the submit button
+     * @param string $cancel the URL path of the Cancel link
+     * @param list<array{category_id: int, name: string, name_ar: string}> $categories
+     * @param array<string, string|null> $values entered or stored values
+     * @param array<string, string>      $errors field name => message
+     * @return array<string, mixed>
+     */
+    public static function formData(string $action, string $submit, string $cancel, array $categories, array $values, array $errors): array
+    {
         $typeOptions = [];
         foreach (Post::TYPES as $type) {
             $typeOptions[$type] = trans("type.$type");
@@ -159,12 +182,10 @@ final class CompanyPostController
             $cityOptions[$city] = trans("city.$city");
         }
 
-        http_response_code($status);
-        View::render('company/post-form', [
-            'title'      => $title,
-            'scripts'    => ['validation'],
-            'action'     => $id === null ? '/company/posts/create' : "/company/posts/$id/edit",
-            'submit'     => trans($id === null ? 'company.posts.publish' : 'company.posts.update'),
+        return [
+            'action'     => $action,
+            'submit'     => $submit,
+            'cancel'     => $cancel,
             'fields'     => self::FIELDS,
             'rules'      => Validator::clientRules(self::FIELDS),
             'values'     => $values,
@@ -172,17 +193,34 @@ final class CompanyPostController
             'types'      => $typeOptions,
             'categories' => $categoryOptions,
             'cities'     => $cityOptions,
-        ]);
+        ];
+    }
+
+    /**
+     * A stored post's values for the edit form. Shared with the admin's post
+     * page.
+     *
+     * @param array<string, mixed> $post a row of Post::findForEdit()
+     * @return array<string, string>
+     */
+    public static function storedValues(array $post): array
+    {
+        $values = [];
+        foreach (array_keys(self::FIELDS) as $name) {
+            $values[$name] = (string) $post[$name];
+        }
+
+        return $values;
     }
 
     /**
      * The allowed values of the option fields: the fixed lists (D-Q9,
-     * D-Q23b).
+     * D-Q23b). Shared with the admin's post page.
      *
      * @param list<array{category_id: int}> $categories
      * @return array<string, list<int|string>>
      */
-    private static function allowedValues(array $categories): array
+    public static function allowedValues(array $categories): array
     {
         return [
             'type'        => Post::TYPES,
