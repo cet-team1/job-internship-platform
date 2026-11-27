@@ -1,8 +1,9 @@
 <?php
 /**
  * Apply for Job (FR8): a student applies to a post with one of their CVs and
- * an optional cover letter. The status updates of #19 and #23
- * (updateStatus) join this controller later.
+ * an optional cover letter. Update Status (FR9): a company, for its own
+ * posts, or the admin sets an application's status through Fetch, one code
+ * path for both (D-Q6, Section 16).
  *
  * The router has already checked the role and the CSRF token of every POST.
  * The rules are checked again on submit, not only when the form is shown
@@ -18,6 +19,45 @@ final class ApplicationController
         'cv_id'        => ['required' => true, 'type' => 'option'],
         'cover_letter' => 'applications.cover_letter',
     ];
+
+    /** The status update's one field, one of Application::STATUSES. */
+    private const STATUS_FIELDS = [
+        'status' => ['required' => true, 'type' => 'option'],
+    ];
+
+    /**
+     * POST /api/applications/{id}/status. Unknown is 404; a company that
+     * doesn't own the post 403; an invalid status 422. The same status again
+     * changes nothing and sends no email (D-Q6). The email goes after the
+     * model has returned, so a mail failure never undoes the change (FR11).
+     */
+    public function updateStatus(int $id): void
+    {
+        $applications = new Application();
+        $application = $applications->findById($id) ?? abort(404);
+
+        // The admin may change any application (D-Q20); the route allows
+        // only the company and the admin.
+        if (Auth::role() === User::ROLE_COMPANY && (int) $application['company_id'] !== CompanyPostController::companyId()) {
+            abort(403);
+        }
+
+        $validator = Validator::check($_POST, self::STATUS_FIELDS, ['status' => Application::STATUSES]);
+
+        if (!$validator->passes()) {
+            View::json(false, trans('common.fix_errors'), null, $validator->errors(), 422);
+        }
+
+        $status = $validator->values()['status'];
+        $label = trans("status.$status");
+
+        if ($applications->changeStatus($id, $status, Auth::id()) === null) {
+            View::json(true, trans('company.applicants.status_same', ['status' => $label]), ['status' => $status]);
+        }
+
+        Mailer::statusChanged($application, $status);
+        View::json(true, trans('company.applicants.status_changed', ['status' => $label]), ['status' => $status]);
+    }
 
     public function create(int $id): void
     {

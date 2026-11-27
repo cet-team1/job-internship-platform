@@ -8,11 +8,11 @@
  */
 
 $columns = [
-    'post'    => trans('student.applications.column_post'),
+    'post'    => trans('common.post'),
     'company' => trans('student.applications.column_company'),
     'type'    => trans('public.browse.type'),
-    'applied' => trans('student.applications.applied'),
-    'status'  => trans('student.applications.column_status'),
+    'applied' => trans('common.applied_on'),
+    'status'  => trans('common.status'),
 ];
 ?>
 <table class="table">

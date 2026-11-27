@@ -210,9 +210,10 @@ final class CompanyPostController
 
     /**
      * The current company's company_id. Every company account has a profile
-     * (User::create()), so a missing one is refused rather than guessed.
+     * (User::create()), so a missing one is refused rather than guessed. Also
+     * used by the other company pages.
      */
-    private static function companyId(): int
+    public static function companyId(): int
     {
         return Auth::companyId() ?? abort(403);
     }
