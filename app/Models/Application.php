@@ -257,6 +257,18 @@ class Application extends Model
     }
 
     /**
+     * Whether a student has applied to anything, so the account can't be
+     * deleted; it is suspended instead (D-Q8, FR3).
+     */
+    public function existsForStudent(int $studentId): bool
+    {
+        $statement = $this->db->prepare('SELECT 1 FROM applications WHERE student_id = ? LIMIT 1');
+        $statement->execute([$studentId]);
+
+        return $statement->fetchColumn() !== false;
+    }
+
+    /**
      * Whether an application uses a CV, so it can't be deleted (D-Q8, FR5).
      */
     public function isCvUsed(int $cvId): bool

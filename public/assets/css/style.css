@@ -720,7 +720,8 @@ textarea.field-control {
 }
 
 .badge-accepted,
-.badge-open {
+.badge-open,
+.badge-active {
     background: var(--color-green-soft);
     color: var(--color-green-text);
 }
@@ -907,6 +908,13 @@ textarea.field-control {
 /* ---- Saved Jobs ------------------------------------------------------------ */
 .post-badge {
     margin-block-end: 0.5rem;
+}
+
+/* A second, smaller line in a table cell, e.g. a company account's company name. */
+.table-note {
+    display: block;
+    color: var(--color-grey-text);
+    font-size: 0.875rem;
 }
 
 /* The saved date at the start, Unsave at the end; they wrap on phones. */

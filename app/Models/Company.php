@@ -39,6 +39,52 @@ class Company extends Model
     }
 
     /**
+     * Manage Companies (FR3): every company with its account and number of
+     * posts, Closed ones too, newest first.
+     *
+     * @param mixed $page the raw ?page= value
+     * @return array{items: list<array<string, mixed>>, pagination: Pagination}
+     */
+    public function paginateAll(mixed $page): array
+    {
+        $pagination = new Pagination((int) $this->db->query('SELECT COUNT(*) FROM companies')->fetchColumn(), $page);
+
+        $statement = $this->db->prepare(
+            'SELECT c.company_id, c.company_name, c.city, u.user_id, u.full_name, u.email, u.is_active,
+                    (SELECT COUNT(*) FROM jobs j WHERE j.company_id = c.company_id) AS post_count
+             FROM companies c
+             JOIN users u ON u.user_id = c.user_id
+             ORDER BY c.company_id DESC
+             LIMIT ? OFFSET ?'
+        );
+        $statement->bindValue(1, $pagination->limit(), PDO::PARAM_INT);
+        $statement->bindValue(2, $pagination->offset(), PDO::PARAM_INT);
+        $statement->execute();
+
+        return ['items' => $statement->fetchAll(), 'pagination' => $pagination];
+    }
+
+    /**
+     * The admin's company page (FR3): the findById() fields and the account
+     * with its contact person.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findWithAccount(int $companyId): ?array
+    {
+        $statement = $this->db->prepare(
+            'SELECT c.company_id, c.company_name, c.description, c.website, c.city, c.logo_path,
+                    u.user_id, u.full_name, u.email, u.phone, u.is_active
+             FROM companies c
+             JOIN users u ON u.user_id = c.user_id
+             WHERE c.company_id = ?'
+        );
+        $statement->execute([$companyId]);
+
+        return $statement->fetch() ?: null;
+    }
+
+    /**
      * Saves the Company Profile form (FR4): the contact person's name and
      * phone in users, the rest in companies, in one transaction so the form
      * is saved whole or not at all. The values are already validated by the

@@ -84,6 +84,16 @@ _Arabic_: السيرة الذاتية الافتراضية
 
 ### Accounts
 
+**User**:
+A registered account of any role: Student, Company or Admin.
+_Arabic_: مستخدم
+_Avoid_: member, account holder
+
+**Active**:
+A user account that is not Suspended. Used for accounts only; a post that accepts applications is Open.
+_Arabic_: نشط
+_Avoid_: enabled
+
 **Suspended**:
 A user account that is blocked from logging in.
 _Arabic_: موقوف
