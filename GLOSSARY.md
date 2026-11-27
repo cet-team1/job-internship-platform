@@ -21,6 +21,11 @@ A registered organization that publishes posts and reviews its applicants.
 _Arabic_: شركة
 _Avoid_: employer, recruiter
 
+**Contact person**:
+The person who manages a company's account and is named on it.
+_Arabic_: مسؤول التواصل
+_Avoid_: representative, owner
+
 **Admin**:
 The system supervisor account that manages users, companies, posts and applications.
 _Arabic_: مدير النظام
@@ -78,6 +83,16 @@ The CV that is pre-selected when a student applies.
 _Arabic_: السيرة الذاتية الافتراضية
 
 ### Accounts
+
+**User**:
+A registered account of any role: Student, Company or Admin.
+_Arabic_: مستخدم
+_Avoid_: member, account holder
+
+**Active**:
+A user account that is not Suspended. Used for accounts only; a post that accepts applications is Open.
+_Arabic_: نشط
+_Avoid_: enabled
 
 **Suspended**:
 A user account that is blocked from logging in.

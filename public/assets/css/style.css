@@ -48,6 +48,12 @@
     box-sizing: border-box;
 }
 
+/* hidden wins over a class that sets display, e.g. a .button that a script
+   shows once it is ready (Saved Jobs). */
+[hidden] {
+    display: none !important;
+}
+
 html {
     /* A field that gets the focus is not hidden below the messages. */
     scroll-padding-block: 7rem 1rem;
@@ -439,6 +445,19 @@ html:not(.js) .flash-close {
     background: var(--color-hover);
 }
 
+/* Buttons side by side, e.g. a form's submit and Cancel, or a table row's
+   actions; the forms of single buttons sit in the row like the links. */
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.button-row form {
+    margin: 0;
+}
+
 :disabled {
     cursor: not-allowed;
     opacity: 0.6;
@@ -556,6 +575,36 @@ textarea.field-control {
     box-shadow: 0 0 0 1px var(--color-danger);
 }
 
+/* Groups of one form (Company Profile): the legend looks like an h2. */
+.form-group {
+    min-inline-size: 0;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: 0;
+}
+
+.form-group-title {
+    margin-block-end: 0.75rem;
+    padding: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+/* The stored logo, scaled to fit (D-Q14). */
+.logo-preview {
+    margin-block-end: 1rem;
+}
+
+.logo-image {
+    display: block;
+    max-inline-size: 6rem;
+    max-block-size: 6rem;
+    object-fit: contain;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+}
+
 /* ---- Cards ---------------------------------------------------------------- */
 .cards {
     display: grid;
@@ -671,7 +720,8 @@ textarea.field-control {
 }
 
 .badge-accepted,
-.badge-open {
+.badge-open,
+.badge-active {
     background: var(--color-green-soft);
     color: var(--color-green-text);
 }
@@ -853,4 +903,180 @@ textarea.field-control {
 .post-description {
     white-space: pre-line;
     overflow-wrap: anywhere;
+}
+
+/* ---- Saved Jobs ------------------------------------------------------------ */
+.post-badge {
+    margin-block-end: 0.5rem;
+}
+
+/* A second, smaller line in a table cell, e.g. a company account's company name. */
+.table-note {
+    display: block;
+    color: var(--color-grey-text);
+    font-size: 0.875rem;
+}
+
+/* The saved date at the start, Unsave at the end; they wrap on phones. */
+.post-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-block-start: 0.75rem;
+}
+
+.post-saved-on {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+/* ---- Student dashboard and applications ------------------------------------ */
+/* Count tiles (Pages): a number and its label; a status tile carries its badge
+   colour as a top border (Badges). Not links. */
+.stat-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+    gap: 0.75rem;
+    margin-block: 0 1.5rem;
+    padding-inline: 0;
+    list-style: none;
+}
+
+.stat-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-line);
+    border-block-start: 4px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+}
+
+.stat-tile-under-review {
+    border-block-start-color: var(--color-blue-text);
+}
+
+.stat-tile-interview {
+    border-block-start-color: var(--color-amber-text);
+}
+
+.stat-tile-accepted {
+    border-block-start-color: var(--color-green-text);
+}
+
+.stat-tile-rejected {
+    border-block-start-color: var(--color-red-text);
+}
+
+.stat-tile-submitted {
+    border-block-start-color: var(--color-grey-text);
+}
+
+.stat-number {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.stat-label {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* A note about the tiles above it (Admin dashboard): close to its tiles,
+   apart from the next section. */
+.stat-tiles + .field-hint {
+    margin-block: -0.75rem 1.5rem;
+}
+
+/* An application's status and, apart from it, the Closed post. */
+.badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* The Timeline (FR9): oldest first, along a line at the start side. */
+.timeline {
+    margin-block: 0 1.5rem;
+    padding-inline-start: 0;
+    list-style: none;
+}
+
+.timeline li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    position: relative;
+    padding-block: 0.5rem;
+    padding-inline-start: 1.5rem;
+    border-inline-start: 2px solid var(--color-line);
+}
+
+.timeline li::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: -0.4375rem;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border: 2px solid var(--color-primary);
+    border-radius: 50%;
+    background: var(--color-surface);
+    transform: translateY(-50%);
+}
+
+.timeline time {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+/* ---- View Applicants ------------------------------------------------------- */
+/* The post filter and the status form: a field with its button beside it,
+   which wraps below on phones. */
+.applicant-filter,
+.status-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0 0.75rem;
+}
+
+.applicant-filter .field,
+.status-form .field {
+    flex: 1 1 14rem;
+}
+
+.applicant-filter .button,
+.status-form .button {
+    margin-block-end: 1rem;
+}
+
+/* The applicant's profile: each label above its text. */
+.profile-facts {
+    margin-block: 0 1.5rem;
+    padding: 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+}
+
+.profile-facts dt {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.profile-facts dd {
+    margin: 0 0 0.75rem;
+}
+
+.profile-facts dd:last-child {
+    margin-block-end: 0;
 }

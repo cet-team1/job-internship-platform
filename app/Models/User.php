@@ -8,6 +8,9 @@ class User extends Model
     public const ROLE_COMPANY = 'company';
     public const ROLE_STUDENT = 'student';
 
+    /** Every role, in the order the admin's lists and choices show them. */
+    public const ROLES = [self::ROLE_STUDENT, self::ROLE_COMPANY, self::ROLE_ADMIN];
+
     /**
      * How every password is hashed (Section 9.2): registration, an admin
      * creating a user, and an admin setting a new password all call
@@ -23,6 +26,9 @@ class User extends Model
 
     /** MySQL and MariaDB error code of a duplicate UNIQUE key. */
     private const DUPLICATE_KEY = 1062;
+
+    /** MySQL and MariaDB error code of a row that a foreign key still uses. */
+    private const ROW_REFERENCED = 1451;
 
     /**
      * Creates an account and its profile in one transaction (FR1,
@@ -100,14 +106,197 @@ class User extends Model
      * Whether an account uses this email, so the form can say so next to the
      * other field errors (FR1). create() still catches a duplicate.
      *
-     * @param string $email already lowercase (Validator)
+     * @param string   $email         already lowercase (Validator)
+     * @param int|null $exceptUserId  the account being edited, whose own
+     *                                email doesn't count (Manage Users)
      */
-    public function emailExists(string $email): bool
+    public function emailExists(string $email, ?int $exceptUserId = null): bool
     {
-        $statement = $this->db->prepare('SELECT 1 FROM users WHERE email = ?');
-        $statement->execute([$email]);
+        $statement = $this->db->prepare('SELECT 1 FROM users WHERE email = ? AND user_id <> ?');
+        $statement->execute([$email, $exceptUserId ?? 0]);
 
         return $statement->fetchColumn() !== false;
+    }
+
+    /**
+     * Manage Users (FR3): every account, or those of one role, newest first.
+     * A company account also carries its company_name.
+     *
+     * @param string|null $role  one of ROLES, checked by the controller; null = all
+     * @param mixed       $page  the raw ?page= value
+     * @return array{items: list<array<string, mixed>>, pagination: Pagination}
+     */
+    public function paginateAll(?string $role, mixed $page): array
+    {
+        $where = $role === null ? '' : 'WHERE u.role = ?';
+        $filter = $role === null ? [] : [$role];
+
+        $count = $this->db->prepare("SELECT COUNT(*) FROM users u $where");
+        $count->execute($filter);
+        $pagination = new Pagination((int) $count->fetchColumn(), $page);
+
+        $statement = $this->db->prepare(
+            "SELECT u.user_id, u.full_name, u.email, u.role, u.is_active, u.created_at, c.company_name
+             FROM users u
+             LEFT JOIN companies c ON c.user_id = u.user_id
+             $where
+             ORDER BY u.user_id DESC
+             LIMIT ? OFFSET ?"
+        );
+
+        $position = 1;
+        foreach ($filter as $value) {
+            $statement->bindValue($position++, $value);
+        }
+        $statement->bindValue($position++, $pagination->limit(), PDO::PARAM_INT);
+        $statement->bindValue($position, $pagination->offset(), PDO::PARAM_INT);
+        $statement->execute();
+
+        return ['items' => $statement->fetchAll(), 'pagination' => $pagination];
+    }
+
+    /**
+     * The Admin dashboard's user counts (FR12, Admin dashboard): the accounts
+     * of each role, admins included, and how many of all of them are
+     * Suspended. One query, so the numbers always add up.
+     *
+     * @return array{student: int, company: int, admin: int, suspended: int}
+     */
+    public function countAll(): array
+    {
+        $statement = $this->db->query(
+            'SELECT role, COUNT(*) AS total, SUM(is_active = 0) AS suspended FROM users GROUP BY role'
+        );
+
+        $counts = array_fill_keys(self::ROLES, 0) + ['suspended' => 0];
+        foreach ($statement->fetchAll() as $row) {
+            $counts[$row['role']] = (int) $row['total'];
+            $counts['suspended'] += (int) $row['suspended'];
+        }
+
+        return $counts;
+    }
+
+    /**
+     * The admin's edit of an account (FR3, Passwords). The values are already
+     * validated by the controller; the role never changes (Admin users).
+     *
+     * @param string      $email    already lowercase (Validator)
+     * @param string|null $password a new password (D-Q13), or null to keep the current one
+     * @return bool false if another account uses the email, even when two
+     *              requests race
+     */
+    public function updateAccount(int $userId, string $fullName, string $email, ?string $phone, ?string $password): bool
+    {
+        $columns = 'full_name = ?, email = ?, phone = ?';
+        $values = [$fullName, $email, $phone];
+
+        if ($password !== null) {
+            $columns .= ', password_hash = ?';
+            $values[] = password_hash($password, self::PASSWORD_ALGO, self::PASSWORD_OPTIONS);
+        }
+
+        $values[] = $userId;
+
+        try {
+            $this->db->prepare("UPDATE users SET $columns WHERE user_id = ?")->execute($values);
+        } catch (PDOException $error) {
+            if (($error->errorInfo[1] ?? null) === self::DUPLICATE_KEY) {
+                return false;
+            }
+
+            throw $error;
+        }
+
+        return true;
+    }
+
+    /**
+     * Suspends or activates an account (D-Q5, D-Q5b). A second suspend or
+     * activate changes nothing. The controller has already refused the
+     * admin's own account; suspending another admin is refused here when no
+     * other active admin would be left (lock-out rule).
+     *
+     * @return bool false only when that refusal happened
+     */
+    public function setActive(int $userId, bool $active): bool
+    {
+        return $this->inTransaction(function () use ($userId, $active): bool {
+            if (!$active && $this->roleOf($userId) === self::ROLE_ADMIN && !$this->otherActiveAdminExists($userId)) {
+                return false;
+            }
+
+            $statement = $this->db->prepare('UPDATE users SET is_active = ? WHERE user_id = ?');
+            $statement->execute([$active ? 1 : 0, $userId]);
+
+            return true;
+        });
+    }
+
+    /**
+     * Deletes an account and, through CASCADE, its profile, unused CVs and
+     * Saved Jobs (Section 6). The controller has already checked the D-Q8
+     * rules (Application::existsForStudent(), Post::existsForCompany()) and
+     * refused the admin's own account.
+     *
+     * @return array{cvs: list<string>, logo: ?string}|null the stored names of
+     *     the files to delete after this returns (File cleanup), or null when
+     *     nothing was deleted: an unknown ID, an application or post added
+     *     since the controller's check, or the last active admin
+     */
+    public function delete(int $userId): ?array
+    {
+        try {
+            return $this->inTransaction(function () use ($userId): ?array {
+                $role = $this->roleOf($userId);
+                $files = ['cvs' => [], 'logo' => null];
+
+                if ($role === null || ($role === self::ROLE_ADMIN && !$this->otherActiveAdminExists($userId))) {
+                    return null;
+                }
+
+                // Each locks the profile row that Cv and Company lock before
+                // they add a file, so no file is added after it was listed.
+                if ($role === self::ROLE_STUDENT) {
+                    $this->db->prepare('SELECT student_id FROM students WHERE user_id = ? FOR UPDATE')->execute([$userId]);
+
+                    $statement = $this->db->prepare(
+                        'SELECT cv.stored_name
+                         FROM cvs cv
+                         JOIN students s ON s.student_id = cv.student_id
+                         WHERE s.user_id = ?'
+                    );
+                    $statement->execute([$userId]);
+                    $files['cvs'] = $statement->fetchAll(PDO::FETCH_COLUMN);
+                } elseif ($role === self::ROLE_COMPANY) {
+                    $statement = $this->db->prepare('SELECT logo_path FROM companies WHERE user_id = ? FOR UPDATE');
+                    $statement->execute([$userId]);
+                    $files['logo'] = $statement->fetchColumn() ?: null;
+                }
+
+                $statement = $this->db->prepare('DELETE FROM users WHERE user_id = ?');
+                $statement->execute([$userId]);
+
+                return $statement->rowCount() === 1 ? $files : null;
+            });
+        } catch (PDOException $error) {
+            // applications.student_id and jobs.company_id are RESTRICT (D-Q8).
+            if (($error->errorInfo[1] ?? null) === self::ROW_REFERENCED) {
+                return null;
+            }
+
+            throw $error;
+        }
+    }
+
+    /**
+     * The name and phone a user edits on their own profile (FR4). The values
+     * are already validated by the controller.
+     */
+    public function updateContact(int $userId, string $fullName, ?string $phone): void
+    {
+        $statement = $this->db->prepare('UPDATE users SET full_name = ?, phone = ? WHERE user_id = ?');
+        $statement->execute([$fullName, $phone, $userId]);
     }
 
     /**
@@ -143,5 +332,68 @@ class User extends Model
         $statement->execute([$email]);
 
         return $statement->fetch() ?: null;
+    }
+
+    /** The account's role, or null for an unknown ID. Roles never change. */
+    private function roleOf(int $userId): ?string
+    {
+        $statement = $this->db->prepare('SELECT role FROM users WHERE user_id = ?');
+        $statement->execute([$userId]);
+
+        return $statement->fetchColumn() ?: null;
+    }
+
+    /**
+     * Whether an active admin other than $userId exists (lock-out rule). The
+     * active admins stay locked until the transaction ends: if two admins
+     * suspend each other at the same moment, the second waits, then sees the
+     * first change and is refused, so an active admin is always left.
+     */
+    private function otherActiveAdminExists(int $userId): bool
+    {
+        $statement = $this->db->prepare(
+            'SELECT user_id FROM users WHERE role = ? AND is_active = 1 ORDER BY user_id FOR UPDATE'
+        );
+        $statement->execute([self::ROLE_ADMIN]);
+
+        foreach ($statement->fetchAll(PDO::FETCH_COLUMN) as $adminId) {
+            if ((int) $adminId !== $userId) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Runs $work in a transaction: commits its result, or rolls back and
+     * rethrows.
+     *
+     * @template T
+     * @param callable(): T $work
+     * @return T
+     */
+    private function inTransaction(callable $work): mixed
+    {
+        $this->db->beginTransaction();
+
+        try {
+            $result = $work();
+            $this->db->commit();
+
+            return $result;
+        } catch (Throwable $error) {
+            if ($this->db->inTransaction()) {
+                try {
+                    $this->db->rollBack();
+                } catch (PDOException) {
+                    // The original error is the one to report; the server
+                    // rolls back an unfinished transaction when its
+                    // connection ends.
+                }
+            }
+
+            throw $error;
+        }
     }
 }
