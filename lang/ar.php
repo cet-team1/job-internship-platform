@@ -36,6 +36,8 @@ return [
     'common.overview'             => 'نظرة عامة',
     'common.view_all'             => 'عرض الكل',
     'common.quick_links'          => 'روابط سريعة',
+    'common.open_posts'           => 'إعلانات مفتوحة',
+    'common.closed_posts'         => 'إعلانات مغلقة',
 
     // nav
     'nav.menu'                 => 'القائمة',
@@ -197,8 +199,6 @@ return [
     'company.applicants.update_status'    => 'تحديث الحالة',
     'company.applicants.status_changed'   => 'تم تغيير الحالة إلى {status}.',
     'company.applicants.status_same'      => 'الحالة هي {status} بالفعل، ولم يتغيّر شيء.',
-    'company.dashboard.open_posts'        => 'إعلانات مفتوحة',
-    'company.dashboard.closed_posts'      => 'إعلانات مغلقة',
     'company.dashboard.latest'            => 'أحدث المتقدّمين',
     'company.profile.company_heading'     => 'الشركة',
     'company.profile.contact_heading'     => 'مسؤول التواصل',
@@ -258,6 +258,17 @@ return [
     'admin.companies.none'             => 'لا توجد شركات بعد.',
     'admin.companies.page_empty'       => 'لا توجد شركات في هذه الصفحة.',
     'admin.companies.view_account'     => 'عرض الحساب',
+    'admin.dashboard.users'            => 'المستخدمون',
+    'admin.dashboard.posts'            => 'الإعلانات',
+    'admin.dashboard.applications'     => 'طلبات التقديم',
+    'admin.dashboard.all_users'        => 'كل المستخدمين',
+    'admin.dashboard.students'         => 'الطلاب',
+    'admin.dashboard.companies'        => 'الشركات',
+    'admin.dashboard.admins'           => 'مديرو النظام',
+    'admin.dashboard.suspended'        => 'الحسابات الموقوفة',
+    'admin.dashboard.all_posts'        => 'كل الإعلانات',
+    'admin.dashboard.closed_note'      => 'تشمل الإعلانات المغلقة الإعلانات المنتهية وإعلانات الشركات الموقوفة.',
+    'admin.dashboard.all_applications' => 'كل طلبات التقديم',
 
     // email
     'email.greeting'                => 'مرحبًا {name}،',

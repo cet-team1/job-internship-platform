@@ -988,6 +988,12 @@ textarea.field-control {
     font-weight: 600;
 }
 
+/* A note about the tiles above it (Admin dashboard): close to its tiles,
+   apart from the next section. */
+.stat-tiles + .field-hint {
+    margin-block: -0.75rem 1.5rem;
+}
+
 /* An application's status and, apart from it, the Closed post. */
 .badge-row {
     display: flex;

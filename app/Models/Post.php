@@ -197,15 +197,39 @@ class Post extends Model
      */
     public function countForCompany(int $companyId): array
     {
+        return $this->countOpenClosed($companyId);
+    }
+
+    /**
+     * The Admin dashboard's post counts (Admin dashboard): every company's
+     * posts, counted as in countForCompany().
+     *
+     * @return array{open: int, closed: int}
+     */
+    public function countAll(): array
+    {
+        return $this->countOpenClosed(null);
+    }
+
+    /**
+     * Open and Closed posts, of one company or of all. Closed is the one
+     * D-Q27 check, so Expired posts and those of a Suspended company count
+     * as Closed, as Browse hides them.
+     *
+     * @param int|null $companyId null for all companies
+     * @return array{open: int, closed: int}
+     */
+    private function countOpenClosed(?int $companyId): array
+    {
         $statement = $this->db->prepare(
             'SELECT COALESCE(SUM(NOT ' . self::closedSql('j', 'cu') . '), 0) AS open,
                     COALESCE(SUM(' . self::closedSql('j', 'cu') . '), 0) AS closed
              FROM jobs j
              JOIN companies c ON c.company_id = j.company_id
-             JOIN users cu ON cu.user_id = c.user_id
-             WHERE j.company_id = ?'
+             JOIN users cu ON cu.user_id = c.user_id'
+            . ($companyId === null ? '' : ' WHERE j.company_id = ?')
         );
-        $statement->execute([$companyId]);
+        $statement->execute($companyId === null ? [] : [$companyId]);
         $row = $statement->fetch();
 
         return ['open' => (int) $row['open'], 'closed' => (int) $row['closed']];

@@ -36,6 +36,8 @@ return [
     'common.overview'             => 'Overview',
     'common.view_all'             => 'View all',
     'common.quick_links'          => 'Quick links',
+    'common.open_posts'           => 'Open posts',
+    'common.closed_posts'         => 'Closed posts',
 
     // nav
     'nav.menu'                 => 'Menu',
@@ -197,8 +199,6 @@ return [
     'company.applicants.update_status'    => 'Update status',
     'company.applicants.status_changed'   => 'The status has been changed to {status}.',
     'company.applicants.status_same'      => 'The status is already {status}; nothing was changed.',
-    'company.dashboard.open_posts'        => 'Open posts',
-    'company.dashboard.closed_posts'      => 'Closed posts',
     'company.dashboard.latest'            => 'Latest applicants',
     'company.profile.company_heading'     => 'Company',
     'company.profile.contact_heading'     => 'Contact person',
@@ -258,6 +258,17 @@ return [
     'admin.companies.none'             => 'There are no companies yet.',
     'admin.companies.page_empty'       => 'There are no companies on this page.',
     'admin.companies.view_account'     => 'View account',
+    'admin.dashboard.users'            => 'Users',
+    'admin.dashboard.posts'            => 'Posts',
+    'admin.dashboard.applications'     => 'Applications',
+    'admin.dashboard.all_users'        => 'All users',
+    'admin.dashboard.students'         => 'Students',
+    'admin.dashboard.companies'        => 'Companies',
+    'admin.dashboard.admins'           => 'Admins',
+    'admin.dashboard.suspended'        => 'Suspended',
+    'admin.dashboard.all_posts'        => 'All posts',
+    'admin.dashboard.closed_note'      => 'Closed posts include Expired posts and the posts of Suspended companies.',
+    'admin.dashboard.all_applications' => 'All applications',
 
     // email
     'email.greeting'                => 'Hello {name},',
