@@ -43,26 +43,39 @@ final class ApplicantController
         View::render('company/applicant', [
             'title'       => $application['full_name'],
             'scripts'     => ['api', 'status'],
-            'application' => [
-                'full_name'    => $application['full_name'],
-                'email'        => $application['email'],
-                'phone'        => $application['phone'],
-                'university'   => $application['university'],
-                'major'        => $application['major'],
-                'skills'       => $application['skills'],
-                'bio'          => $application['bio'],
-                'title'        => $application['title'],
-                'post_url'     => url("/posts/{$application['job_id']}"),
-                'closed'       => (bool) $application['post_closed'],
-                'applied'      => formatDate($application['applied_at'], true),
-                'status'       => $application['status'],
-                'status_path'  => "/api/applications/{$application['application_id']}/status",
-                'cv_name'      => $application['file_name'],
-                'cv_url'       => url("/cvs/{$application['cv_id']}"),
-                'cover_letter' => $application['cover_letter'],
-            ],
+            'application' => self::details($application, url("/posts/{$application['job_id']}")),
             'statuses'    => Application::STATUSES,
         ]);
+    }
+
+    /**
+     * One application as the applicant page and the admin's application
+     * page (D-Q20) show it; the views escape it.
+     *
+     * @param array<string, mixed> $application a row of Application::findById()
+     * @param string               $postUrl     where the post title links to
+     * @return array<string, mixed>
+     */
+    public static function details(array $application, string $postUrl): array
+    {
+        return [
+            'full_name'    => $application['full_name'],
+            'email'        => $application['email'],
+            'phone'        => $application['phone'],
+            'university'   => $application['university'],
+            'major'        => $application['major'],
+            'skills'       => $application['skills'],
+            'bio'          => $application['bio'],
+            'title'        => $application['title'],
+            'post_url'     => $postUrl,
+            'closed'       => (bool) $application['post_closed'],
+            'applied'      => formatDate($application['applied_at'], true),
+            'status'       => $application['status'],
+            'status_path'  => "/api/applications/{$application['application_id']}/status",
+            'cv_name'      => $application['file_name'],
+            'cv_url'       => url("/cvs/{$application['cv_id']}"),
+            'cover_letter' => $application['cover_letter'],
+        ];
     }
 
     /**

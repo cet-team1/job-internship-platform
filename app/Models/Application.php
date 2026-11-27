@@ -343,6 +343,53 @@ class Application extends Model
     }
 
     /**
+     * Manage Applications (FR12, D-Q20): every application, newest first,
+     * with its post, company and student. post_closed marks a Closed post
+     * (D-Q27).
+     *
+     * @param mixed $page the raw ?page= value
+     * @return array{items: list<array<string, mixed>>, pagination: Pagination}
+     */
+    public function paginateAll(mixed $page): array
+    {
+        $count = $this->db->query('SELECT COUNT(*) FROM applications');
+        $pagination = new Pagination((int) $count->fetchColumn(), $page);
+
+        $statement = $this->db->prepare(
+            'SELECT a.application_id, a.status, a.applied_at, j.job_id, j.title, c.company_name,
+                    ' . Post::closedSql('j', 'cu') . ' AS post_closed, su.full_name
+             FROM applications a
+             JOIN jobs j ON j.job_id = a.job_id
+             JOIN companies c ON c.company_id = j.company_id
+             JOIN users cu ON cu.user_id = c.user_id
+             JOIN students s ON s.student_id = a.student_id
+             JOIN users su ON su.user_id = s.user_id
+             ORDER BY a.applied_at DESC, a.application_id DESC
+             LIMIT ? OFFSET ?'
+        );
+        $statement->bindValue(1, $pagination->limit(), PDO::PARAM_INT);
+        $statement->bindValue(2, $pagination->offset(), PDO::PARAM_INT);
+        $statement->execute();
+
+        return ['items' => $statement->fetchAll(), 'pagination' => $pagination];
+    }
+
+    /**
+     * Deletes an application (D-Q20): the admin only. Its Timeline rows go
+     * with it (CASCADE, Section 6); the post and the CV it used can then be
+     * deleted if nothing else uses them.
+     *
+     * @return bool true if a row was deleted
+     */
+    public function delete(int $applicationId): bool
+    {
+        $statement = $this->db->prepare('DELETE FROM applications WHERE application_id = ?');
+        $statement->execute([$applicationId]);
+
+        return $statement->rowCount() === 1;
+    }
+
+    /**
      * Rolls back an open transaction after an error. The original error is
      * the one to report, so a failing rollback is ignored; the server rolls
      * back an unfinished transaction when its connection ends.
