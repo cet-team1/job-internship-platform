@@ -12,7 +12,7 @@ final class CompanyController
      * The profile form's fields, in the order of the form (FR4). full_name
      * is the contact person's (Registration); the email is not edited here.
      */
-    private const PROFILE_FIELDS = [
+    public const PROFILE_FIELDS = [
         'company_name' => 'companies.company_name',
         'city'         => 'companies.city',
         'website'      => 'companies.website',
@@ -22,7 +22,7 @@ final class CompanyController
     ];
 
     /** The profile form's file field: an empty one keeps the current logo. */
-    private const LOGO_FILES = [
+    public const LOGO_FILES = [
         'logo' => ['kind' => Upload::LOGO, 'required' => false],
     ];
 
@@ -60,13 +60,32 @@ final class CompanyController
         self::showProfilePage();
     }
 
-    /**
-     * Saves the profile and, if one was chosen, a new logo (FR4, D-Q14). A
-     * wrong field or logo refuses the whole form. The new logo is stored
-     * before the database change and the old one deleted after it (File
-     * cleanup).
-     */
     public function updateProfile(): void
+    {
+        $refused = self::saveProfile(CompanyPostController::companyId(), Auth::id());
+
+        if ($refused !== null) {
+            flash(Session::FLASH_ERROR, trans('common.fix_errors'));
+            self::showProfilePage($refused['values'], $refused['errors'], 422);
+            return;
+        }
+
+        flash(Session::FLASH_SUCCESS, trans('company.profile.updated'));
+        redirect('/company/profile');
+    }
+
+    /**
+     * Checks the profile form in $_POST and saves it with, if one was chosen,
+     * a new logo (FR4, D-Q14). A wrong field or logo refuses the whole form.
+     * The new logo is stored before the database change and the old one
+     * deleted after it (File cleanup). Shared with the admin's company page
+     * (FR3), so the profile is saved in one place.
+     *
+     * @param int $userId the company's account: its contact person's name and phone
+     * @return array{values: array<string, string|null>, errors: array<string, string>}|null
+     *     null when saved, otherwise the form to show again
+     */
+    public static function saveProfile(int $companyId, int $userId): ?array
     {
         $validator = Validator::check($_POST, self::PROFILE_FIELDS, ['city' => cities()]);
 
@@ -75,20 +94,16 @@ final class CompanyController
         $logoError = $hasLogo ? Upload::validate(Upload::LOGO, $file) : null;
 
         if (!$validator->passes() || $logoError !== null) {
-            flash(Session::FLASH_ERROR, trans('common.fix_errors'));
-            self::showProfilePage($validator->values(), $validator->errors(), $logoError, 422);
-            return;
+            return [
+                'values' => $validator->values(),
+                'errors' => $validator->errors() + ($logoError === null ? [] : ['logo' => $logoError]),
+            ];
         }
 
         $logo = $hasLogo ? Upload::store(Upload::LOGO, $file) : null;
 
         try {
-            $oldLogo = (new Company())->updateProfile(
-                CompanyPostController::companyId(),
-                Auth::id(),
-                $validator->values(),
-                $logo
-            );
+            $oldLogo = (new Company())->updateProfile($companyId, $userId, $validator->values(), $logo);
         } catch (Throwable $exception) {
             // No row points to the new file, so nothing would ever delete it.
             Upload::delete(Upload::LOGO, $logo);
@@ -96,25 +111,51 @@ final class CompanyController
         }
 
         Upload::delete(Upload::LOGO, $oldLogo);
-        flash(Session::FLASH_SUCCESS, trans('company.profile.updated'));
-        redirect('/company/profile');
+
+        return null;
+    }
+
+    /**
+     * The data of partials/company-form. The logo preview is always the
+     * stored one: a refused file was never saved.
+     *
+     * @param string                     $action the form's URL path
+     * @param array<string, mixed>       $profile a row of Company::findById() or findWithAccount()
+     * @param array<string, string|null> $values  entered or stored values
+     * @param array<string, string>      $errors  field name => message
+     * @return array<string, mixed>
+     */
+    public static function formData(string $action, array $profile, array $values, array $errors): array
+    {
+        $cityOptions = [];
+        foreach (cities() as $city) {
+            $cityOptions[$city] = trans("city.$city");
+        }
+
+        return [
+            'action'    => $action,
+            'fields'    => self::PROFILE_FIELDS,
+            'logoFiles' => self::LOGO_FILES,
+            'rules'     => Validator::clientRules(self::PROFILE_FIELDS, self::LOGO_FILES),
+            'values'    => $values,
+            'errors'    => $errors,
+            'cities'    => $cityOptions,
+            'logo'      => $profile['logo_path'] === null ? null : [
+                'url' => Upload::logoUrl($profile['logo_path']),
+                'alt' => trans('company.profile.logo_alt', ['company' => $profile['company_name']]),
+            ],
+        ];
     }
 
     /**
      * Shows Company Profile without a redirect; the layout prints the queued
-     * flash messages of this same request. The logo preview is always the
-     * stored one: a refused file was never saved.
+     * flash messages of this same request.
      *
      * @param array<string, string|null>|null $values entered values, or null for the stored ones
      * @param array<string, string>           $errors field name => message
-     * @param string|null                     $logoError message of a refused logo
      */
-    private static function showProfilePage(
-        ?array $values = null,
-        array $errors = [],
-        ?string $logoError = null,
-        int $status = 200
-    ): void {
+    private static function showProfilePage(?array $values = null, array $errors = [], int $status = 200): void
+    {
         $profile = (new Company())->findById(CompanyPostController::companyId()) ?? abort(403);
 
         if ($values === null) {
@@ -122,25 +163,11 @@ final class CompanyController
             $values = ['full_name' => $user['full_name'], 'phone' => $user['phone']] + $profile;
         }
 
-        $cityOptions = [];
-        foreach (cities() as $city) {
-            $cityOptions[$city] = trans("city.$city");
-        }
-
         http_response_code($status);
         View::render('company/profile', [
-            'title'     => trans('nav.company_profile'),
-            'scripts'   => ['validation'],
-            'fields'    => self::PROFILE_FIELDS,
-            'logoFiles' => self::LOGO_FILES,
-            'rules'     => Validator::clientRules(self::PROFILE_FIELDS, self::LOGO_FILES),
-            'values'    => $values,
-            'errors'    => $errors + ($logoError === null ? [] : ['logo' => $logoError]),
-            'cities'    => $cityOptions,
-            'logo'      => $profile['logo_path'] === null ? null : [
-                'url' => Upload::logoUrl($profile['logo_path']),
-                'alt' => trans('company.profile.logo_alt', ['company' => $profile['company_name']]),
-            ],
+            'title'   => trans('nav.company_profile'),
+            'scripts' => ['validation'],
+            'form'    => self::formData('/company/profile', $profile, $values, $errors),
         ]);
     }
 }

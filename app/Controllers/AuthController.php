@@ -16,9 +16,11 @@ class AuthController
     /**
      * The registration forms' fields per role, in the order of the form
      * (Registration). A company's full_name is its contact person. The rest
-     * of each profile is filled in later (FR4).
+     * of each profile is filled in later (FR4). The admin's Add user uses the
+     * same lists (Admin users); an admin account has a student's fields and
+     * no profile, and only the admin can create one (D-Q10).
      */
-    private const REGISTER_FIELDS = [
+    public const REGISTER_FIELDS = [
         User::ROLE_STUDENT => [
             'full_name'        => 'users.full_name',
             'email'            => 'users.email',
@@ -30,6 +32,13 @@ class AuthController
             'full_name'        => 'users.full_name',
             'company_name'     => 'companies.company_name',
             'city'             => 'companies.city',
+            'email'            => 'users.email',
+            'phone'            => 'users.phone',
+            'password'         => 'users.password',
+            'password_confirm' => ['type' => 'password_confirm', 'same' => 'password'],
+        ],
+        User::ROLE_ADMIN => [
+            'full_name'        => 'users.full_name',
             'email'            => 'users.email',
             'phone'            => 'users.phone',
             'password'         => 'users.password',
@@ -110,10 +119,37 @@ class AuthController
      */
     private function storeAccount(string $role): void
     {
-        $fields = self::REGISTER_FIELDS[$role];
-        $validator = Validator::check($_POST, $fields, ['city' => cities()]);
+        $result = self::createAccount($role, $_POST);
+
+        if ($result['user_id'] !== null) {
+            // After the transaction: a mail failure never undoes the account
+            // (FR11, Section 8).
+            Mailer::welcome($result['values']['email'], $result['values']['full_name']);
+            Auth::login($result['user_id']);
+            flash(Session::FLASH_SUCCESS, trans('auth.registered'));
+            redirect(Auth::dashboardPath());
+        }
+
+        flash(Session::FLASH_ERROR, trans('common.fix_errors'));
+        $this->showRegister($role, $result['values'], $result['errors'], 422);
+    }
+
+    /**
+     * Checks a registration form of one role and creates the account and its
+     * profile in one transaction. Shared by registration and the admin's Add
+     * user (Admin users), which each send their own welcome email.
+     *
+     * @param string               $role  a key of REGISTER_FIELDS
+     * @param array<string, mixed> $input usually $_POST
+     * @return array{user_id: ?int, values: array<string, string|null>, errors: array<string, string>}
+     *     user_id is null when the form was refused; values never hold the passwords
+     */
+    public static function createAccount(string $role, array $input): array
+    {
+        $validator = Validator::check($input, self::REGISTER_FIELDS[$role], ['city' => cities()]);
         $values = $validator->values();
         $users = new User();
+        $userId = null;
 
         // Shown with the other field errors, not after them.
         if ($values['email'] !== null && !isset($validator->errors()['email']) && $users->emailExists($values['email'])) {
@@ -127,24 +163,16 @@ class AuthController
 
             $userId = $users->create($role, $values['full_name'], $values['email'], $values['phone'], $values['password'], $profile);
 
-            if ($userId !== null) {
-                // After the transaction: a mail failure never undoes the
-                // account (FR11, Section 8).
-                Mailer::welcome($values['email'], $values['full_name']);
-                Auth::login($userId);
-                flash(Session::FLASH_SUCCESS, trans('auth.registered'));
-                redirect(Auth::dashboardPath());
+            if ($userId === null) {
+                // Registered by another request since the check above.
+                $validator->addError('email', 'auth.email_taken');
             }
-
-            // Registered by another request since the check above.
-            $validator->addError('email', 'auth.email_taken');
         }
 
         // The passwords are never sent back to the form.
         unset($values['password'], $values['password_confirm']);
 
-        flash(Session::FLASH_ERROR, trans('common.fix_errors'));
-        $this->showRegister($role, $values, $validator->errors(), 422);
+        return ['user_id' => $userId, 'values' => $values, 'errors' => $validator->errors()];
     }
 
     /**

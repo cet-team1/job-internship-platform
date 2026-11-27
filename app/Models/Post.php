@@ -321,6 +321,18 @@ class Post extends Model
     }
 
     /**
+     * Whether a company has any post, Closed ones too, so its account can't
+     * be deleted; it is suspended instead (D-Q8, FR3).
+     */
+    public function existsForCompany(int $companyId): bool
+    {
+        $statement = $this->db->prepare('SELECT 1 FROM jobs WHERE company_id = ? LIMIT 1');
+        $statement->execute([$companyId]);
+
+        return $statement->fetchColumn() !== false;
+    }
+
+    /**
      * The values of EDITABLE_COLUMNS, in that order.
      *
      * @param array<string, mixed> $values
