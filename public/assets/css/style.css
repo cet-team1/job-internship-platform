@@ -1,44 +1,135 @@
 /*
- * The one stylesheet (S1-FE-2, S1-FE-4, Look). Phones first; wider screens
- * add to it. Only logical properties (inline, block, start, end), so Arabic
- * needs no second file (D-Q24).
+ * The one stylesheet (S1-FE-2, S1-FE-4, Look, Redesign). Phones first; wider
+ * screens add to it. Only logical properties (inline, block, start, end), so
+ * Arabic needs no second file (D-Q24). The one exception is the alignment of
+ * user text in cards and tables (Text alignment), which must follow the page.
  */
+
+/* ---- Fonts (Fonts) --------------------------------------------------------
+   IBM Plex Sans and IBM Plex Sans Arabic, self-hosted from the official IBM
+   Plex releases (assets/fonts/OFL.txt). Plex Sans is IBM's own Latin1 file;
+   the Arabic files are complete, but their unicode-range lets the browser
+   load them only for a page with Arabic text. */
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/IBMPlexSans-Regular-Latin1.woff2") format("woff2");
+    unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00A3, U+00A4-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20AC, U+2122, U+2212, U+FB01-FB02;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/IBMPlexSans-SemiBold-Latin1.woff2") format("woff2");
+    unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00A3, U+00A4-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20AC, U+2122, U+2212, U+FB01-FB02;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/IBMPlexSans-Bold-Latin1.woff2") format("woff2");
+    unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00A3, U+00A4-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+2074, U+20AC, U+2122, U+2212, U+FB01-FB02;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans Arabic";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/IBMPlexSansArabic-Regular.woff2") format("woff2");
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans Arabic";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/IBMPlexSansArabic-SemiBold.woff2") format("woff2");
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans Arabic";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/IBMPlexSansArabic-Bold.woff2") format("woff2");
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
 
 /* ---- Colours and sizes -------------------------------------------------
    Every text colour has at least 4.5:1 on the backgrounds it is used on
-   (WCAG AA), and every border of a control at least 3:1. */
+   (WCAG AA), and every border of a control at least 3:1. Checked for the
+   redesign: muted on page 6.98, on surface-2 7.11; primary-strong on tint
+   7.57; band-muted on band 9.46; white on band 13.85; control border on
+   surface 4.36, on surface-2 4.10; the badges 6.37 to 8.33; the flash
+   borders 5.02 (success) and 6.47 (error). */
 :root {
-    --color-primary: #1d4ed8;
-    --color-primary-dark: #1e3a8a;
-    --color-danger: #b91c1c;
-    --color-danger-dark: #7f1d1d;
+    --color-page: #f3f6fb;
+    --color-surface: #fff;
+    --color-surface-2: #f6f8fc;
+    --color-row-hover: #f8fafd;
+    --color-ink: #0f1b33;
     --color-text: #1f2937;
     --color-muted: #4b5563;
-    --color-surface: #fff;
-    --color-page: #f3f4f6;
-    --color-line: #d1d5db;
-    --color-control-line: #6b7280;
-    --color-hover: rgb(0 0 0 / 8%);
-    --color-shadow: rgb(0 0 0 / 30%);
-    --color-backdrop: rgb(0 0 0 / 50%);
+    --color-line: #dde4ef;
+    --color-card-hover-line: #b4c4e2;
+    --color-control-line: #6b7a90;
+    --color-primary: #1d4ed8;
+    --color-primary-strong: #1e40af;
+    --color-tint: #e8efff;
+    --color-tint-light: #f0f4fd;
+    --color-hover: #eef2f8;
+    --color-band: #0f2a5f;
+    --color-band-muted: #c9d6ef;
+    --color-band-button-hover: #dbe7ff;
+    --color-danger: #b91c1c;
+    --color-danger-strong: #7f1d1d;
+    --color-success: #15803d;
+    --color-job: #1d4ed8;
+    --color-internship: #93b4f5;
+    --color-tooltip: #111827;
+    --color-shadow: rgb(15 27 51 / 6%);
+    --color-dialog-shadow: rgb(15 23 42 / 22%);
+    --color-backdrop: rgb(15 23 42 / 45%);
 
+    /* Badges keep their meaning (Badges); the dots are for the status bar and
+       the tiles. */
     --color-grey-soft: #e5e7eb;
     --color-grey-text: #374151;
+    --color-grey-dot: #6b7280;
     --color-blue-soft: #dbeafe;
     --color-blue-text: #1e40af;
+    --color-blue-dot: #2563eb;
     --color-amber-soft: #fef3c7;
     --color-amber-text: #92400e;
+    --color-amber-dot: #d97706;
     --color-green-soft: #dcfce7;
     --color-green-text: #166534;
+    --color-green-dot: #16a34a;
     --color-red-soft: #fee2e2;
     --color-red-text: #991b1b;
+    --color-red-dot: #dc2626;
 
+    /* 8 px for cards, panels, controls; 6 px for badges, tiles and small
+       controls; pills only for the type chip and the Browse filters. */
     --radius: 0.5rem;
+    --radius-small: 0.375rem;
+    --radius-pill: 999px;
     --gutter: 1rem;
-    --page-size: 75rem;
+    --page-size: 74rem;
     --form-size: 36rem;
+    --side-size: 17.5rem;
     /* The smallest side of anything that is tapped. */
     --target: 2.75rem;
+    --transition: 150ms ease;
 }
 
 /* ---- Base --------------------------------------------------------------- */
@@ -66,15 +157,29 @@ body {
     margin: 0;
     background: var(--color-page);
     color: var(--color-text);
-    font-family: system-ui, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
-    line-height: 1.5;
+    font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
+    line-height: 1.55;
     overflow-wrap: break-word;
 }
 
+/* Arabic needs more room between lines, and its letters must join: it is
+   never letter-spaced. */
+body:lang(ar) {
+    line-height: 1.75;
+}
+
+:lang(ar) {
+    letter-spacing: 0 !important;
+}
+
 /* User-entered text (Text direction) may hold very long words; "anywhere" also
-   lets its column get narrow. */
+   lets its column get narrow. It may be Arabic, so it is not letter-spaced. */
 body [dir] {
     overflow-wrap: anywhere;
+}
+
+[dir="auto"] {
+    letter-spacing: normal;
 }
 
 /* dir="auto" makes an empty field left to right; it starts like the page. */
@@ -86,11 +191,15 @@ h1,
 h2,
 h3 {
     margin-block: 0 0.75rem;
-    line-height: 1.25;
+    color: var(--color-ink);
+    line-height: 1.2;
 }
 
+/* Large and tight (Redesign). */
 h1 {
-    font-size: 1.625rem;
+    font-size: clamp(1.85rem, 1.2rem + 2.2vw, 2.7rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
 }
 
 h2 {
@@ -107,10 +216,11 @@ p {
 
 a {
     color: var(--color-primary);
+    transition: color var(--transition);
 }
 
 a:hover {
-    color: var(--color-primary-dark);
+    color: var(--color-primary-strong);
 }
 
 :focus-visible {
@@ -125,14 +235,39 @@ a:hover {
     padding-inline: var(--gutter);
 }
 
+@media (width >= 768px) {
+    :root {
+        --gutter: 2rem;
+    }
+}
+
 main {
     flex: 1 0 auto;
-    padding-block: 1.5rem;
+    padding-block: 1.75rem 3.5rem;
 }
 
 /* Gets the focus from the skip link only. */
 main:focus {
     outline: none;
+}
+
+/* A section title as a small label (Redesign): uppercase and letter-spaced in
+   English; Arabic has no capitals and is a little larger. */
+.section-title {
+    margin-block-end: 0.9rem;
+    color: var(--color-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.section-title:lang(ar) {
+    font-size: 1rem;
+}
+
+main section {
+    margin-block-end: 2.25rem;
 }
 
 .skip-link {
@@ -153,9 +288,9 @@ main:focus {
 
 .icon {
     flex: none;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    vertical-align: -0.25rem;
+    inline-size: 1.15em;
+    block-size: 1.15em;
+    vertical-align: -0.2em;
 }
 
 [dir="rtl"] .icon-directional {
@@ -163,6 +298,8 @@ main:focus {
 }
 
 /* ---- Header, menu, footer ----------------------------------------------- */
+/* A guest: the header across the top. A logged-in user: the side menu, which
+   is a header below 1100 px, and the top bar of the main column (Side menu). */
 .site-header {
     border-block-end: 1px solid var(--color-line);
     background: var(--color-surface);
@@ -172,44 +309,74 @@ main:focus {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem 1rem;
+    gap: 0.5rem 1rem;
+    min-block-size: 4.25rem;
     padding-block: 0.5rem;
 }
 
+.side-header .header-bar {
+    padding: 0.75rem var(--gutter);
+}
+
 .brand {
-    display: flex;
+    display: inline-flex;
     flex: 1 1 0;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.65rem;
     min-block-size: var(--target);
-    color: var(--color-primary);
-    font-size: 1.0625rem;
+    color: var(--color-ink);
+    font-size: 1rem;
     font-weight: 700;
     line-height: 1.25;
     text-decoration: none;
 }
 
-.brand .icon {
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
+.brand:hover {
+    color: var(--color-ink);
+}
+
+/* The briefcase in white on a blue tile (Brand tile). */
+.brand-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.4rem;
+    block-size: 2.4rem;
+    border-radius: var(--radius);
+    background: var(--color-primary);
+    color: var(--color-surface);
+}
+
+.brand-mark .icon {
+    inline-size: 1.35rem;
+    block-size: 1.35rem;
 }
 
 .header-tools {
     display: flex;
     flex: 1 1 100%;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: 0.15rem;
     min-inline-size: 0;
 }
 
+.header-tools form {
+    margin: 0;
+}
+
 .user-name {
-    display: flex;
+    display: inline-flex;
     flex: 1 1 0;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.45rem;
     min-inline-size: 0;
-    color: var(--color-muted);
+    min-block-size: var(--target);
+    padding-inline: 0.5rem;
+    color: var(--color-ink);
+    font-size: 0.925rem;
+    font-weight: 600;
 }
 
 .user-name span {
@@ -221,21 +388,23 @@ main:focus {
 .header-button {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.45rem;
     min-block-size: var(--target);
-    padding-inline: 0.5rem;
+    padding-inline: 0.7rem;
     border: 0;
     border-radius: var(--radius);
     background: none;
-    color: var(--color-primary);
+    color: var(--color-text);
     font: inherit;
+    font-size: 0.925rem;
     white-space: nowrap;
     cursor: pointer;
+    transition: background-color var(--transition), color var(--transition);
 }
 
 .header-button:hover {
-    background: var(--color-blue-soft);
-    color: var(--color-primary-dark);
+    background: var(--color-hover);
+    color: var(--color-ink);
 }
 
 .menu-toggle {
@@ -243,31 +412,67 @@ main:focus {
     border: 1px solid var(--color-control-line);
 }
 
+/* The side menu has no tools beside the brand. */
+.side-header .menu-toggle {
+    margin-inline-start: auto;
+}
+
 .site-menu ul {
     display: flex;
     flex-direction: column;
+    gap: 0.15rem;
     margin-block: 0;
-    padding-block: 0 0.5rem;
+    padding-block: 0.25rem 0.75rem;
     list-style: none;
 }
 
+.side-header .site-menu ul {
+    padding-inline: 0.75rem;
+}
+
 .site-menu a {
-    display: block;
-    padding: 0.625rem 0.75rem;
-    border-inline-start: 3px solid transparent;
+    display: flex;
+    align-items: center;
+    min-block-size: var(--target);
+    padding-inline: 0.85rem;
+    border-radius: var(--radius);
     color: var(--color-text);
+    font-size: 0.95rem;
     text-decoration: none;
+    transition: background-color var(--transition), color var(--transition);
 }
 
 .site-menu a:hover {
-    background: var(--color-blue-soft);
-    color: var(--color-primary-dark);
+    background: var(--color-hover);
+    color: var(--color-ink);
 }
 
+/* The current page: the tint and bold text. */
 .site-menu a[aria-current] {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-    font-weight: 600;
+    background: var(--color-tint);
+    color: var(--color-primary-strong);
+    font-weight: 700;
+}
+
+.topbar {
+    border-block-end: 1px solid var(--color-line);
+    background: var(--color-surface);
+}
+
+.topbar-bar {
+    display: flex;
+    align-items: center;
+    min-block-size: 3.5rem;
+    padding-block: 0.25rem;
+}
+
+/* A logged-in user's page: the side menu and the main column. */
+.shell,
+.shell-main {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    min-inline-size: 0;
 }
 
 /* The layout sets .js. Without JavaScript nothing could open the menu, so it
@@ -308,32 +513,143 @@ main:focus {
 }
 
 @media (width >= 1100px) {
+    /* A guest's menu is one row below the brand. */
     .site-menu ul {
         flex-flow: row wrap;
-        gap: 0.25rem;
-        padding-block: 0;
+        padding-block: 0 0.6rem;
     }
 
-    .site-menu a {
-        border-inline-start: 0;
-        border-block-end: 3px solid transparent;
+    .shell {
+        display: grid;
+        grid-template-columns: var(--side-size) minmax(0, 1fr);
+    }
+
+    /* The side menu runs the full height and stays in view while the page
+       scrolls. */
+    .side-header {
+        position: sticky;
+        inset-block-start: 0;
+        align-self: start;
+        block-size: 100vh;
+        overflow-y: auto;
+        border-block-end: 0;
+        border-inline-end: 1px solid var(--color-line);
+    }
+
+    .side-header .header-bar {
+        padding: 1.25rem 1.25rem 1.5rem;
+    }
+
+    .side-header .site-menu ul {
+        flex-direction: column;
     }
 }
 
 .site-footer {
     border-block-start: 1px solid var(--color-line);
-    background: var(--color-surface);
     color: var(--color-muted);
     font-size: 0.875rem;
-    text-align: center;
 }
 
 .site-footer p {
     margin-block: 0;
-    padding-block: 1rem;
+    padding-block: 1.5rem;
 }
 
-/* ---- Messages ------------------------------------------------------------ */
+/* ---- Home band (Home band) ------------------------------------------------
+   Deep blue with a faint briefcase pattern. For a guest the header sits
+   inside it; for a logged-in user it tops the main column. */
+.band {
+    background-color: var(--color-band);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.5'%3E%3Crect x='17' y='22' width='22' height='15' rx='1.5'/%3E%3Cpath d='M23.5 22v-3.5h9V22M17 29h22'/%3E%3C/g%3E%3C/svg%3E");
+    color: var(--color-surface);
+}
+
+.band :focus-visible {
+    outline-color: var(--color-surface);
+}
+
+.band .site-header {
+    border-block-end-color: rgb(255 255 255 / 14%);
+    background: transparent;
+}
+
+.band .brand,
+.band .brand:hover,
+.band .header-button,
+.band .user-name {
+    color: var(--color-surface);
+}
+
+/* Blue on a white tile on the band (Brand tile). */
+.band .brand-mark {
+    background: var(--color-surface);
+    color: var(--color-primary);
+}
+
+.band .menu-toggle {
+    border-color: rgb(255 255 255 / 70%);
+}
+
+.band .header-button:hover,
+.band .site-menu a:hover {
+    background: rgb(255 255 255 / 10%);
+    color: var(--color-surface);
+}
+
+.band .site-menu a {
+    color: var(--color-band-muted);
+}
+
+.band .site-menu a[aria-current] {
+    background: rgb(255 255 255 / 16%);
+    color: var(--color-surface);
+}
+
+.band-head {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.band-title {
+    max-inline-size: 15ch;
+    margin-block-end: 1rem;
+    color: var(--color-surface);
+    font-size: clamp(2.4rem, 0.9rem + 5.4vw, 4.6rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+}
+
+.band-lead {
+    max-inline-size: 54ch;
+    margin-block-end: 1.5rem;
+    color: var(--color-band-muted);
+    font-size: 1.2rem;
+}
+
+.band .button-primary {
+    background: var(--color-surface);
+    color: var(--color-band);
+}
+
+.band .button-primary:hover {
+    background: var(--color-band-button-hover);
+    color: var(--color-band);
+}
+
+.band .button-secondary {
+    border-color: rgb(255 255 255 / 70%);
+    background: transparent;
+    color: var(--color-surface);
+}
+
+.band .button-secondary:hover {
+    border-color: var(--color-surface);
+    background: rgb(255 255 255 / 8%);
+    color: var(--color-surface);
+}
+
+/* ---- Messages (Flash style) ------------------------------------------------
+   A white panel with a coloured start border and icon. */
 .flash-area {
     position: sticky;
     inset-block-start: 0;
@@ -344,34 +660,42 @@ main:focus {
 }
 
 .flash {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-block: 0.5rem;
-    padding-block: 0.25rem;
-    padding-inline: 1rem 0.25rem;
-    border: 1px solid;
-    border-radius: var(--radius);
-}
+    --flash-color: var(--color-success);
 
-.flash-success {
-    background: var(--color-green-soft);
-    color: var(--color-green-text);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-block: 0.75rem;
+    padding-block: 0.6rem;
+    padding-inline: 1rem 0.5rem;
+    border: 1px solid var(--color-line);
+    border-inline-start: 4px solid var(--flash-color);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 2px 8px var(--color-shadow);
 }
 
 .flash-error {
-    background: var(--color-red-soft);
-    color: var(--color-red-text);
+    --flash-color: var(--color-danger);
+}
+
+.flash > .icon {
+    margin-block-start: 0.3rem;
+    color: var(--flash-color);
 }
 
 .flash-text {
     flex: 1;
     min-inline-size: 0;
-    margin-block: 0.375rem;
+    margin-block: 0;
+    padding-block: 0.2rem;
 }
 
 .flash .flash-close {
-    color: inherit;
+    inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    margin-block: -0.25rem;
 }
 
 /* Closing needs JavaScript. */
@@ -392,10 +716,12 @@ html:not(.js) .flash-close {
     font: inherit;
     vertical-align: middle;
     cursor: pointer;
+    transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
 
 .button {
-    padding: 0.5rem 1rem;
+    padding: 0.5rem 1.15rem;
+    font-size: 0.95rem;
     font-weight: 600;
     text-align: center;
     text-decoration: none;
@@ -408,18 +734,19 @@ html:not(.js) .flash-close {
 }
 
 .button-primary:hover {
-    background: var(--color-primary-dark);
+    background: var(--color-primary-strong);
 }
 
 .button-secondary {
     border-color: var(--color-control-line);
     background: var(--color-surface);
-    color: var(--color-text);
+    color: var(--color-primary-strong);
 }
 
 .button-secondary:hover {
-    background: var(--color-page);
-    color: var(--color-text);
+    border-color: var(--color-primary);
+    background: var(--color-surface);
+    color: var(--color-primary);
 }
 
 .button-danger,
@@ -429,7 +756,7 @@ html:not(.js) .flash-close {
 }
 
 .button-danger:hover {
-    background: var(--color-danger-dark);
+    background: var(--color-danger-strong);
 }
 
 /* Only an icon: needs aria-label and data-tooltip (S1-BE-13). */
@@ -437,12 +764,14 @@ html:not(.js) .flash-close {
     flex: none;
     inline-size: var(--target);
     padding: 0;
+    border-radius: var(--radius-small);
     background: none;
-    color: var(--color-primary);
+    color: var(--color-muted);
 }
 
 .icon-button:hover {
     background: var(--color-hover);
+    color: var(--color-ink);
 }
 
 /* Buttons side by side, e.g. a form's submit and Cancel, or a table row's
@@ -451,7 +780,7 @@ html:not(.js) .flash-close {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.6rem;
 }
 
 .button-row form {
@@ -483,13 +812,13 @@ html:not(.js) .flash-close {
     display: none;
     inline-size: max-content;
     max-inline-size: min(16rem, 100% - 1rem);
-    margin-block: 0.375rem;
+    margin-block: 0.4rem;
     margin-inline: auto;
-    padding: 0.25rem 0.5rem;
+    padding: 0.3rem 0.55rem;
     border-radius: 0.25rem;
-    background: var(--color-text);
+    background: var(--color-tooltip);
     color: var(--color-surface);
-    font-size: 0.875rem;
+    font-size: 0.8rem;
     font-weight: 400;
     line-height: 1.4;
     text-align: center;
@@ -521,12 +850,13 @@ html:not(.js) .flash-close {
 /* ---- Forms --------------------------------------------------------------- */
 .field {
     max-inline-size: var(--form-size);
-    margin-block-end: 1rem;
+    margin-block-end: 1.25rem;
 }
 
 .field-label {
     display: block;
-    margin-block-end: 0.25rem;
+    margin-block-end: 0.35rem;
+    color: var(--color-ink);
     font-weight: 600;
 }
 
@@ -539,13 +869,26 @@ html:not(.js) .flash-close {
 
 .field-hint,
 .field-error {
-    margin-block: 0.25rem 0;
+    margin-block: 0.4rem 0;
 }
 
+/* The error with an icon, drawn here: validation.js replaces the text. */
 .field-error {
+    display: flex;
+    gap: 0.35rem;
     color: var(--color-danger);
     font-size: 0.875rem;
     font-weight: 600;
+}
+
+.field-error::before {
+    content: "";
+    flex: none;
+    inline-size: 1.1em;
+    block-size: 1.1em;
+    margin-block-start: 0.2em;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 7v6M12 16.5v.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* Always there, so PHP and JavaScript use the same markup. */
@@ -563,6 +906,13 @@ html:not(.js) .flash-close {
     background: var(--color-surface);
     color: var(--color-text);
     font: inherit;
+    transition: border-color var(--transition);
+}
+
+.field-control:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
+    outline-offset: 0;
+    border-color: var(--color-primary);
 }
 
 textarea.field-control {
@@ -578,21 +928,22 @@ textarea.field-control {
 /* Groups of one form (Company Profile): the legend looks like an h2. */
 .form-group {
     min-inline-size: 0;
-    margin: 0 0 1.5rem;
+    margin: 0 0 1.75rem;
     padding: 0;
     border: 0;
 }
 
 .form-group-title {
-    margin-block-end: 0.75rem;
+    margin-block-end: 0.9rem;
     padding: 0;
+    color: var(--color-ink);
     font-size: 1.25rem;
     font-weight: 700;
 }
 
 /* The stored logo, scaled to fit (D-Q14). */
 .logo-preview {
-    margin-block-end: 1rem;
+    margin-block-end: 1.25rem;
 }
 
 .logo-image {
@@ -608,14 +959,19 @@ textarea.field-control {
 /* ---- Cards ---------------------------------------------------------------- */
 .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
     gap: 1rem;
     margin-block-end: 1rem;
 }
 
+@media (width >= 768px) {
+    .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 .card {
     min-inline-size: 0;
-    padding: 1rem;
+    padding: 1.15rem 1.25rem;
     border: 1px solid var(--color-line);
     border-radius: var(--radius);
     background: var(--color-surface);
@@ -623,6 +979,129 @@ textarea.field-control {
 
 .card > :last-child {
     margin-block-end: 0;
+}
+
+/* ---- Post card -------------------------------------------------------------
+   A ticket with a type stripe at the start edge: dark blue for Job, light
+   blue for Internship. The title's link covers the whole card. */
+.post-card {
+    --stripe: var(--color-job);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-block: 1.15rem 1rem;
+    padding-inline: 1.6rem 1.25rem;
+    overflow: hidden;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.post-card[data-type="internship"] {
+    --stripe: var(--color-internship);
+}
+
+.post-card::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 6px;
+    background: var(--stripe);
+}
+
+.post-card:hover {
+    border-color: var(--color-card-hover-line);
+    box-shadow: 0 2px 8px var(--color-shadow);
+}
+
+.post-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.post-type,
+.post-deadline,
+.post-meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.post-type {
+    padding: 0.15rem 0.7rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-tint);
+    color: var(--color-primary-strong);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.post-card[data-type="internship"] .post-type {
+    background: var(--color-tint-light);
+}
+
+/* The briefcase for a Job, the graduation cap for an Internship. */
+.post-card[data-type="internship"] .post-type .icon:first-child,
+.post-card:not([data-type="internship"]) .post-type .icon + .icon {
+    display: none;
+}
+
+.post-deadline {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+.post-title {
+    margin-block: 0.4rem 0;
+    font-size: 1.2rem;
+}
+
+.post-title a {
+    color: var(--color-ink);
+    text-decoration: none;
+}
+
+.post-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.post-card:hover .post-title a {
+    color: var(--color-primary);
+}
+
+.post-company {
+    margin-block: 0;
+    color: var(--color-text);
+}
+
+.post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.1rem;
+    margin-block: 0.65rem 0;
+    padding-block-start: 0.75rem;
+    padding-inline: 0;
+    border-block-start: 1px dashed var(--color-line);
+    color: var(--color-muted);
+    font-size: 0.925rem;
+    list-style: none;
+}
+
+/* User text keeps dir="auto" (Text direction), but in cards and table cells
+   it lines up with the page, so a list stays straight (Text alignment). The
+   only physical values in this file. */
+:root[dir="ltr"] :is(.post-card, .table) [dir="auto"] {
+    text-align: left;
+}
+
+:root[dir="rtl"] :is(.post-card, .table) [dir="auto"] {
+    text-align: right;
 }
 
 /* ---- Tables ----------------------------------------------------------------
@@ -637,9 +1116,12 @@ textarea.field-control {
 
 .table th,
 .table td {
-    padding: 0.625rem 0.75rem;
     text-align: start;
     vertical-align: middle;
+}
+
+.table td {
+    overflow-wrap: anywhere;
 }
 
 @media (width < 768px) {
@@ -660,52 +1142,90 @@ textarea.field-control {
     }
 
     .table tr {
-        margin-block-end: 1rem;
-        padding-block: 0.25rem;
+        margin-block-end: 0.75rem;
+        padding: 0.6rem 1rem;
         border: 1px solid var(--color-line);
         border-radius: var(--radius);
         background: var(--color-surface);
     }
 
     .table td {
-        padding-block: 0.375rem;
+        padding-block: 0.3rem;
     }
 
     .table td[data-label]::before {
         content: attr(data-label);
         display: block;
         color: var(--color-muted);
-        font-size: 0.875rem;
+        font-size: 0.85rem;
         font-weight: 600;
     }
 }
 
+/* A white rounded panel with a light header row and row hover. */
 @media (width >= 768px) {
     .table {
         border: 1px solid var(--color-line);
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: var(--radius);
         background: var(--color-surface);
     }
 
-    .table tr {
+    .table th,
+    .table td {
+        padding: 0.85rem 1rem;
         border-block-end: 1px solid var(--color-line);
     }
 
     .table th {
-        background: var(--color-grey-soft);
-        color: var(--color-grey-text);
-        font-size: 0.875rem;
+        padding-block: 0.7rem;
+        background: var(--color-surface-2);
+        color: var(--color-muted);
+        font-size: 0.85rem;
+        font-weight: 600;
     }
+
+    /* The header row's corners follow the panel's. */
+    .table thead th:first-child {
+        border-start-start-radius: var(--radius);
+    }
+
+    .table thead th:last-child {
+        border-start-end-radius: var(--radius);
+    }
+
+    .table tbody tr:last-child td {
+        border-block-end: 0;
+    }
+
+    .table tbody tr {
+        transition: background-color var(--transition);
+    }
+
+    .table tbody tr:hover {
+        background: var(--color-row-hover);
+    }
+}
+
+/* A second, smaller line in a table cell, e.g. a company account's company name. */
+.table-note {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.85rem;
 }
 
 /* ---- Badges ---------------------------------------------------------------- */
 .badge {
-    display: inline-block;
-    padding: 0.125rem 0.625rem;
-    border-radius: 1rem;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.6rem;
+    border-radius: var(--radius-small);
     background: var(--color-grey-soft);
     color: var(--color-grey-text);
-    font-size: 0.875rem;
+    font-size: 0.85rem;
     font-weight: 600;
+    line-height: 1.5;
     white-space: nowrap;
 }
 
@@ -737,8 +1257,8 @@ textarea.field-control {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.25rem;
-    margin-block: 1rem 0;
+    gap: 0.35rem;
+    margin-block: 1.75rem 0;
     padding-inline: 0;
     list-style: none;
 }
@@ -748,6 +1268,7 @@ textarea.field-control {
     align-items: center;
     justify-content: center;
     min-inline-size: 2rem;
+    color: var(--color-muted);
 }
 
 .pagination a,
@@ -755,38 +1276,50 @@ textarea.field-control {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-inline-size: 2.5rem;
-    min-block-size: 2.5rem;
+    min-inline-size: var(--target);
+    min-block-size: var(--target);
     padding-inline: 0.5rem;
-    border: 1px solid var(--color-control-line);
+    border: 1px solid var(--color-line);
     border-radius: var(--radius);
     background: var(--color-surface);
+    color: var(--color-text);
+    font-weight: 600;
     text-decoration: none;
+    transition: border-color var(--transition), color var(--transition);
 }
 
 .pagination a:hover {
-    background: var(--color-blue-soft);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
 }
 
 .pagination [aria-current] {
     border-color: var(--color-primary);
     background: var(--color-primary);
     color: var(--color-surface);
-    font-weight: 600;
 }
 
 /* ---- Dialog ----------------------------------------------------------------- */
 .dialog {
-    inline-size: min(28rem, 100% - 2rem);
+    inline-size: min(30rem, 100% - 2rem);
     padding: 1.5rem;
     border: 0;
     border-radius: var(--radius);
+    background: var(--color-surface);
     color: var(--color-text);
-    box-shadow: 0 0.5rem 2rem var(--color-shadow);
+    box-shadow: 0 16px 40px var(--color-dialog-shadow);
+}
+
+.dialog[open] {
+    animation: dialog-open 150ms ease-out;
 }
 
 .dialog::backdrop {
     background: var(--color-backdrop);
+}
+
+.dialog p {
+    margin: 0;
 }
 
 .dialog-buttons {
@@ -794,42 +1327,70 @@ textarea.field-control {
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 0.5rem;
+    margin-block-start: 1.5rem;
 }
 
-/* ---- Home ------------------------------------------------------------------ */
-.home-intro {
-    margin-block-end: 1.5rem;
-}
-
-.home-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+@keyframes dialog-open {
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
 }
 
 /* ---- Browse Jobs / Internships ---------------------------------------------- */
+/* The filters in one panel; the fields and the button are pills. */
 .post-filters {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
-    gap: 0 1rem;
+    gap: 0.75rem;
     align-items: end;
     margin-block-end: 1rem;
-    padding: 1rem 1rem 0;
+    padding: 1rem;
     border: 1px solid var(--color-line);
     border-radius: var(--radius);
     background: var(--color-surface);
 }
 
-.post-filters .field {
-    max-inline-size: none;
+@media (width >= 640px) {
+    .post-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .post-filters .field:first-child {
+        grid-column: 1 / -1;
+    }
 }
 
-/* In line with the fields, which keep their space below. */
-.post-filters-submit {
-    margin-block-end: 1rem;
+@media (width >= 1100px) {
+    .post-filters {
+        grid-template-columns: 2fr repeat(3, minmax(0, 1fr)) auto;
+    }
+
+    .post-filters .field:first-child {
+        grid-column: auto;
+    }
+}
+
+.post-filters .field {
+    max-inline-size: none;
+    margin: 0;
+}
+
+.post-filters .field-label {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+.post-filters .field-control,
+.post-filters .button {
+    border-radius: var(--radius-pill);
+}
+
+.post-filters .field-control {
+    background: var(--color-surface-2);
 }
 
 .results-count {
+    margin-block: 1.5rem 0.75rem;
     color: var(--color-muted);
     font-weight: 600;
 }
@@ -838,52 +1399,39 @@ textarea.field-control {
     outline: none;
 }
 
-.post-title {
-    margin-block-end: 0.25rem;
-    font-size: 1.125rem;
-}
-
-.post-company {
-    margin-block-end: 0.5rem;
-    color: var(--color-muted);
-}
-
-.post-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    margin-block: 0 0.5rem;
-    padding-inline: 0;
-    list-style: none;
-    font-size: 0.875rem;
-}
-
-.post-deadline {
-    font-size: 0.875rem;
-}
-
 /* ---- Post details ---------------------------------------------------------- */
 .post-details {
     max-inline-size: 48rem;
+}
+
+.post-details-header {
+    margin-block-end: 1.5rem;
 }
 
 .post-details-header h1 {
     margin-block-end: 0.25rem;
 }
 
+.post-details-header .post-company {
+    margin-block-end: 0.75rem;
+    color: var(--color-muted);
+    font-size: 1.1rem;
+}
+
 .post-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.6rem;
     margin-block-end: 1rem;
 }
 
+/* Facts in a white panel: each label above its value. */
 .post-facts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
     gap: 1rem;
-    margin-block: 0 1.5rem;
-    padding: 1rem;
+    margin-block: 0 1.75rem;
+    padding: 1.15rem 1.25rem;
     border: 1px solid var(--color-line);
     border-radius: var(--radius);
     background: var(--color-surface);
@@ -891,12 +1439,13 @@ textarea.field-control {
 
 .post-facts dt {
     color: var(--color-muted);
-    font-size: 0.875rem;
+    font-size: 0.85rem;
     font-weight: 600;
 }
 
 .post-facts dd {
     margin: 0;
+    color: var(--color-ink);
 }
 
 /* The company's line breaks, as it typed them. */
@@ -907,18 +1456,14 @@ textarea.field-control {
 
 /* ---- Saved Jobs ------------------------------------------------------------ */
 .post-badge {
-    margin-block-end: 0.5rem;
+    margin-block: 0.25rem 0;
 }
 
-/* A second, smaller line in a table cell, e.g. a company account's company name. */
-.table-note {
-    display: block;
-    color: var(--color-grey-text);
-    font-size: 0.875rem;
-}
-
-/* The saved date at the start, Unsave at the end; they wrap on phones. */
+/* The saved date at the start, Unsave at the end; they wrap on phones. Above
+   the title's link, so Unsave can be pressed. */
 .post-card-footer {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -933,64 +1478,110 @@ textarea.field-control {
     font-size: 0.875rem;
 }
 
-/* ---- Student dashboard and applications ------------------------------------ */
-/* Count tiles (Pages): a number and its label; a status tile carries its badge
-   colour as a top border (Badges). Not links. */
+/* ---- Dashboards and applications ------------------------------------------- */
+/* Count tiles (Pages) on one panel: the label with its dot, then the number;
+   where the statuses appear, the status bar above them. Not links. */
+.stat-panel {
+    margin-block-end: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+}
+
+.status-bar {
+    display: flex;
+    gap: 3px;
+    block-size: 0.8rem;
+    margin-block-end: 1.25rem;
+}
+
+.status-bar span {
+    border-radius: 3px;
+    background: var(--dot);
+}
+
+/* No applications yet: an empty track. */
+.status-bar-empty {
+    border-radius: 3px;
+    background: var(--color-line);
+}
+
 .stat-tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
-    gap: 0.75rem;
-    margin-block: 0 1.5rem;
-    padding-inline: 0;
+    grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 100%), 1fr));
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
     list-style: none;
 }
 
 .stat-tile {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--color-line);
-    border-block-start: 4px solid var(--color-line);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-}
-
-.stat-tile-under-review {
-    border-block-start-color: var(--color-blue-text);
-}
-
-.stat-tile-interview {
-    border-block-start-color: var(--color-amber-text);
-}
-
-.stat-tile-accepted {
-    border-block-start-color: var(--color-green-text);
-}
-
-.stat-tile-rejected {
-    border-block-start-color: var(--color-red-text);
-}
-
-.stat-tile-submitted {
-    border-block-start-color: var(--color-grey-text);
+    gap: 0.2rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-small);
+    background: var(--color-surface-2);
 }
 
 .stat-number {
-    font-size: 1.75rem;
+    color: var(--color-ink);
+    font-size: 2rem;
     font-weight: 700;
-    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
 }
 
 .stat-label {
+    display: flex;
+    order: -1;
+    align-items: center;
+    gap: 0.45rem;
     color: var(--color-muted);
     font-size: 0.875rem;
     font-weight: 600;
 }
 
+/* A status tile's dot, in the colour of its badge (Badges). */
+.stat-tile[class*="stat-tile-"] .stat-label::before {
+    content: "";
+    flex: none;
+    inline-size: 0.65rem;
+    block-size: 0.65rem;
+    border-radius: 3px;
+    background: var(--dot);
+}
+
+.stat-tile-submitted,
+.status-bar-submitted {
+    --dot: var(--color-grey-dot);
+}
+
+.stat-tile-under-review,
+.status-bar-under-review {
+    --dot: var(--color-blue-dot);
+}
+
+.stat-tile-interview,
+.status-bar-interview {
+    --dot: var(--color-amber-dot);
+}
+
+.stat-tile-accepted,
+.status-bar-accepted {
+    --dot: var(--color-green-dot);
+}
+
+.stat-tile-rejected,
+.status-bar-rejected {
+    --dot: var(--color-red-dot);
+}
+
 /* A note about the tiles above it (Admin dashboard): close to its tiles,
    apart from the next section. */
-.stat-tiles + .field-hint {
+.stat-panel + .field-hint {
     margin-block: -0.75rem 1.5rem;
 }
 
@@ -1003,7 +1594,7 @@ textarea.field-control {
 
 /* The Timeline (FR9): oldest first, along a line at the start side. */
 .timeline {
-    margin-block: 0 1.5rem;
+    margin-block: 0 1.75rem;
     padding-inline-start: 0;
     list-style: none;
 }
@@ -1014,7 +1605,7 @@ textarea.field-control {
     align-items: center;
     gap: 0.25rem 0.75rem;
     position: relative;
-    padding-block: 0.5rem;
+    padding-block: 0.6rem;
     padding-inline-start: 1.5rem;
     border-inline-start: 2px solid var(--color-line);
 }
@@ -1055,13 +1646,13 @@ textarea.field-control {
 
 .applicant-filter .button,
 .status-form .button {
-    margin-block-end: 1rem;
+    margin-block-end: 1.25rem;
 }
 
 /* The applicant's profile: each label above its text. */
 .profile-facts {
-    margin-block: 0 1.5rem;
-    padding: 1rem;
+    margin-block: 0 1.75rem;
+    padding: 1.15rem 1.25rem;
     border: 1px solid var(--color-line);
     border-radius: var(--radius);
     background: var(--color-surface);
@@ -1069,14 +1660,26 @@ textarea.field-control {
 
 .profile-facts dt {
     color: var(--color-muted);
-    font-size: 0.875rem;
+    font-size: 0.85rem;
     font-weight: 600;
 }
 
 .profile-facts dd {
-    margin: 0 0 0.75rem;
+    margin: 0 0 0.85rem;
 }
 
 .profile-facts dd:last-child {
     margin-block-end: 0;
+}
+
+/* ---- Motion ----------------------------------------------------------------- */
+/* Only short hover and focus changes and the dialog opening; none at all for
+   a visitor who asks for less motion. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }

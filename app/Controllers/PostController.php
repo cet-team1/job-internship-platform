@@ -91,6 +91,8 @@ final class PostController
                 'company_name' => $post['company_name'],
                 'description'  => $post['description'],
                 'type'         => trans("type.{$post['type']}"),
+            // The card's type stripe and icon (Redesign); posts.js copies it too.
+            'type_value'   => $post['type'],
                 'category'     => Category::displayName($post['category_name'], $post['category_name_ar']),
                 'location'     => trans("city.{$post['location']}"),
                 'deadline'     => formatDate($post['deadline']),
@@ -173,6 +175,8 @@ final class PostController
             'title'        => $post['title'],
             'company_name' => $post['company_name'],
             'type'         => trans("type.{$post['type']}"),
+            // The card's type stripe and icon (Redesign); posts.js copies it too.
+            'type_value'   => $post['type'],
             'category'     => Category::displayName($post['category_name'], $post['category_name_ar']),
             'location'     => trans("city.{$post['location']}"),
             'deadline'     => trans('public.browse.deadline', ['date' => formatDate($post['deadline'])]),

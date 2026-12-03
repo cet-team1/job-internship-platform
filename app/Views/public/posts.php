@@ -25,7 +25,7 @@ $query = array_filter($filters, static fn (?string $value): bool => $value !== n
 
 // What posts.js fills in: the same card, empty.
 $blankPost = ['url' => Router::isBuilt('/posts/1') ? '' : null]
-    + array_fill_keys(['title', 'company_name', 'type', 'category', 'location', 'deadline'], '');
+    + array_fill_keys(['title', 'company_name', 'type', 'type_value', 'category', 'location', 'deadline'], '');
 ?>
 <h1><?= escape($title) ?></h1>
 
