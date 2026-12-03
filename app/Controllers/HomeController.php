@@ -23,6 +23,8 @@ final class HomeController
 
         View::render('public/home', [
             'title' => trans('nav.home'),
+            // The layout opens the page on the blue band (Home band).
+            'band'  => true,
             'links' => $links,
             'posts' => PostController::present((new Post())->latest(self::LATEST_POST_COUNT)),
         ]);

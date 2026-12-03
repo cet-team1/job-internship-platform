@@ -12,6 +12,8 @@
  *                                   always loaded
  * @var list<string>|null $jsStrings translation keys the page's JavaScript
  *                                   reads with App.t()
+ * @var bool|null         $band      Home only: the page opens on the blue band
+ *                                   (Home band), drawn from $links
  */
 
 // What app.js, api.js and validation.js say themselves.
@@ -21,6 +23,15 @@ $strings = [];
 foreach ([...$sharedStrings, ...($jsStrings ?? [])] as $key) {
     $strings[$key] = trans($key);
 }
+
+// A logged-in user has the side menu and the top bar (Side menu).
+$isLoggedIn = Auth::user() !== null;
+$hasBand = ($band ?? false) === true;
+
+// The same below the header in both layouts.
+$page = View::partial('partials/flash')
+    . '<main id="main" class="container" tabindex="-1">' . $content . '</main>'
+    . View::partial('partials/footer');
 
 // JSON_HEX_TAG: no "</script>" in a string can end the element below.
 $appData = json_encode(
@@ -46,11 +57,30 @@ $appData = json_encode(
 </head>
 <body>
     <a class="skip-link" href="#main"><?= escape(trans('common.skip_to_content')) ?></a>
+<?php if ($isLoggedIn): ?>
+    <div class="shell">
 <?= View::partial('partials/header') ?>
-<?= View::partial('partials/flash') ?>
-    <main id="main" class="container" tabindex="-1">
-<?= $content ?>
-    </main>
-<?= View::partial('partials/footer') ?>
+        <div class="shell-main">
+            <div class="topbar">
+                <div class="container topbar-bar">
+<?= View::partial('partials/header-tools') ?>
+                </div>
+            </div>
+<?php if ($hasBand): ?>
+            <div class="band"><?= View::partial('partials/home-band', ['links' => $links]) ?></div>
+<?php endif; ?>
+<?= $page ?>
+        </div>
+    </div>
+<?php elseif ($hasBand): ?>
+    <div class="band">
+<?= View::partial('partials/header') ?>
+<?= View::partial('partials/home-band', ['links' => $links]) ?>
+    </div>
+<?= $page ?>
+<?php else: ?>
+<?= View::partial('partials/header') ?>
+<?= $page ?>
+<?php endif; ?>
 </body>
 </html>

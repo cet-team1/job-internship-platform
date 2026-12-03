@@ -1,7 +1,9 @@
 <?php
 /**
- * The header of every page: brand, user, language button, Logout and the menu
- * of the role (Menus, Brand, Language switch).
+ * The brand and the menu of the role (Menus, Brand). A guest gets a header
+ * across the top, with the tools in it; a logged-in user gets a side menu,
+ * and the layout puts the tools in the top bar of the main column (Side
+ * menu). Below about 1100 px the side menu is a header too.
  */
 
 $menus = [
@@ -35,6 +37,7 @@ $menus = [
 ];
 
 $user = Auth::user();
+$isGuest = $user === null;
 $menu = $menus[$user['role'] ?? Auth::GUEST];
 $path = (string) Router::path();
 
@@ -51,14 +54,12 @@ foreach ($menu as [$itemPath]) {
 
 $menu = array_filter($menu, static fn (array $item): bool => Router::isBuilt($item[0]));
 
-// The button names the other language, in that language.
-$otherLanguage = Lang::current() === 'ar' ? 'en' : 'ar';
-
-$brand = View::partial('partials/icon', ['name' => 'briefcase'])
-    . '<span>' . escape(trans('common.app_name')) . '</span>';
+// The briefcase on its tile (Brand tile), then the full app name.
+$brand = '<span class="brand-mark">' . View::partial('partials/icon', ['name' => 'briefcase']) . '</span>'
+    . '<span class="brand-name">' . escape(trans('common.app_name')) . '</span>';
 ?>
-<header class="site-header">
-    <div class="container header-bar">
+<header class="site-header<?= $isGuest ? '' : ' side-header' ?>">
+    <div class="header-bar<?= $isGuest ? ' container' : '' ?>">
 <?php if (Router::isBuilt('/')): ?>
         <a class="brand" href="<?= escape(url('/')) ?>"><?= $brand ?></a>
 <?php else: ?>
@@ -70,35 +71,13 @@ $brand = View::partial('partials/icon', ['name' => 'briefcase'])
             <?= escape(trans('nav.menu')) ?>
         </button>
 <?php endif; ?>
-        <div class="header-tools">
-<?php if ($user !== null): ?>
-            <span class="user-name">
-                <?= View::partial('partials/icon', ['name' => 'user']) ?>
-                <span dir="auto" title="<?= escape($user['full_name']) ?>"><?= escape($user['full_name']) ?></span>
-            </span>
+<?php if ($isGuest): ?>
+        <?= View::partial('partials/header-tools') ?>
 <?php endif; ?>
-            <form class="language-form" method="post" action="<?= escape(url('/language')) ?>">
-                <?= csrfField() ?>
-                <input type="hidden" name="return" value="<?= escape(Router::returnPath()) ?>">
-                <button class="header-button" name="language" value="<?= escape($otherLanguage) ?>" lang="<?= escape($otherLanguage) ?>">
-                    <?= View::partial('partials/icon', ['name' => 'language']) ?>
-                    <?= escape(Lang::get('common.language_name', [], $otherLanguage)) ?>
-                </button>
-            </form>
-<?php if ($user !== null && Router::isBuilt('/logout', 'POST')): ?>
-            <form method="post" action="<?= escape(url('/logout')) ?>">
-                <?= csrfField() ?>
-                <button class="header-button">
-                    <?= View::partial('partials/icon', ['name' => 'logout']) ?>
-                    <?= escape(trans('nav.logout')) ?>
-                </button>
-            </form>
-<?php endif; ?>
-        </div>
     </div>
 <?php if ($menu !== []): ?>
     <nav class="site-menu" id="site-menu" aria-label="<?= escape(trans('nav.menu')) ?>">
-        <ul class="container">
+        <ul<?= $isGuest ? ' class="container"' : '' ?>>
 <?php foreach ($menu as [$itemPath, $label]): ?>
             <li><a href="<?= escape(url($itemPath)) ?>"<?php if ($itemPath === $currentItem): ?> aria-current="<?= $itemPath === $path ? 'page' : 'true' ?>"<?php endif; ?>><?= escape(trans($label)) ?></a></li>
 <?php endforeach; ?>

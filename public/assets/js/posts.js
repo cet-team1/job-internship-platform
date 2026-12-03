@@ -46,6 +46,8 @@
 
     function renderCard(post) {
         const card = cardTemplate.content.firstElementChild.cloneNode(true);
+        // The type stripe and icon, as on a card from PHP.
+        card.dataset.type = post.type_value;
 
         for (const field of card.querySelectorAll('[data-field]')) {
             field.textContent = post[field.dataset.field];
