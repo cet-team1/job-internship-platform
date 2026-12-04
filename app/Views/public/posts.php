@@ -27,7 +27,11 @@ $query = array_filter($filters, static fn (?string $value): bool => $value !== n
 $blankPost = ['url' => Router::isBuilt('/posts/1') ? '' : null]
     + array_fill_keys(['title', 'company_name', 'type', 'type_value', 'category', 'location', 'deadline'], '');
 ?>
-<h1><?= escape($title) ?></h1>
+<div class="page-head">
+    <div class="page-head-text">
+        <h1><?= escape($title) ?></h1>
+    </div>
+</div>
 
 <form class="post-filters" id="post-filters" method="get" action="<?= escape(url('/posts')) ?>" role="search" aria-label="<?= escape(trans('public.browse.filters')) ?>">
     <div class="field">

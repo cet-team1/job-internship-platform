@@ -4,6 +4,7 @@
  * (D-Q27, Post details). The actions sit in the header, so a long
  * description doesn't push them off the screen. The student's Save or
  * Unsave (FR10) is in the same row; save.js shows it once it is ready.
+ * data-type gives the type chip its colour and icon, as on the post cards.
  *
  * @var array<string, string>     $post       as PostController@show prepares it
  * @var bool                      $isClosed
@@ -14,14 +15,14 @@
  *                                            two API paths (Save Closed)
  */
 
+// Label key => [value, icon]; the type comes first, as a chip.
 $facts = [
-    'public.browse.type'     => $post['type'],
-    'public.browse.category' => $post['category'],
-    'public.browse.location' => $post['location'],
-    'public.post.deadline'   => $post['deadline'],
+    'public.browse.category' => [$post['category'], 'tag'],
+    'public.browse.location' => [$post['location'], 'pin'],
+    'public.post.deadline'   => [$post['deadline'], 'calendar'],
 ];
 ?>
-<article class="post-details">
+<article class="post-details" data-type="<?= escape($post['type_value']) ?>">
     <header class="post-details-header">
         <h1 dir="auto"><?= escape($post['title']) ?></h1>
         <p class="post-company" dir="auto"><?= escape($post['company_name']) ?></p>
@@ -50,14 +51,26 @@ $facts = [
     </header>
 
     <dl class="post-facts">
-<?php foreach ($facts as $labelKey => $value): ?>
+        <div>
+            <dt><?= escape(trans('public.browse.type')) ?></dt>
+            <dd>
+                <span class="post-type">
+                    <?= View::partial('partials/icon', ['name' => 'briefcase']) ?>
+                    <?= View::partial('partials/icon', ['name' => 'cap']) ?>
+                    <?= escape($post['type']) ?>
+                </span>
+            </dd>
+        </div>
+<?php foreach ($facts as $labelKey => [$value, $icon]): ?>
         <div>
             <dt><?= escape(trans($labelKey)) ?></dt>
-            <dd><?= escape($value) ?></dd>
+            <dd class="post-fact"><?= View::partial('partials/icon', ['name' => $icon]) ?> <?= escape($value) ?></dd>
         </div>
 <?php endforeach; ?>
     </dl>
 
-    <h2><?= escape(trans('public.post.description')) ?></h2>
-    <p class="post-description" dir="auto"><?= escape($post['description']) ?></p>
+    <section class="card" aria-labelledby="post-description">
+        <h2 id="post-description"><?= escape(trans('public.post.description')) ?></h2>
+        <p class="post-description" dir="auto"><?= escape($post['description']) ?></p>
+    </section>
 </article>

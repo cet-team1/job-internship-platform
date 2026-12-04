@@ -10,7 +10,11 @@
 
 $total = $pagination->toArray()['total'];
 ?>
-<h1><?= escape($title) ?></h1>
+<div class="page-head">
+    <div class="page-head-text">
+        <h1><?= escape($title) ?></h1>
+    </div>
+</div>
 
 <?php if ($total === 0): ?>
 <p><?= escape(trans('student.applications.none')) ?></p>

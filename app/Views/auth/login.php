@@ -9,29 +9,35 @@
  * @var array<string, string>        $errors field name => message
  */
 ?>
-<h1><?= escape(trans('auth.login_title')) ?></h1>
+<div class="page-head">
+    <div class="page-head-text">
+        <h1><?= escape(trans('auth.login_title')) ?></h1>
+    </div>
+</div>
 
-<form method="post" action="<?= escape(url('/login')) ?>" novalidate data-rules="<?= escape($rules) ?>">
-    <?= csrfField() ?>
+<div class="card auth-card">
+    <form method="post" action="<?= escape(url('/login')) ?>" novalidate data-rules="<?= escape($rules) ?>">
+        <?= csrfField() ?>
 
-    <?= View::partial('partials/field', [
-        'name'         => 'email',
-        'label'        => trans('auth.email'),
-        'rule'         => $fields['email'],
-        'value'        => $values['email'] ?? null,
-        'error'        => $errors['email'] ?? null,
-        'autocomplete' => 'email',
-    ]) ?>
+        <?= View::partial('partials/field', [
+            'name'         => 'email',
+            'label'        => trans('auth.email'),
+            'rule'         => $fields['email'],
+            'value'        => $values['email'] ?? null,
+            'error'        => $errors['email'] ?? null,
+            'autocomplete' => 'email',
+        ]) ?>
 
-    <?= View::partial('partials/field', [
-        'name'         => 'password',
-        'label'        => trans('auth.password'),
-        'rule'         => $fields['password'],
-        'error'        => $errors['password'] ?? null,
-        'autocomplete' => 'current-password',
-    ]) ?>
+        <?= View::partial('partials/field', [
+            'name'         => 'password',
+            'label'        => trans('auth.password'),
+            'rule'         => $fields['password'],
+            'error'        => $errors['password'] ?? null,
+            'autocomplete' => 'current-password',
+        ]) ?>
 
-    <p><button type="submit" class="button button-primary"><?= escape(trans('auth.login_submit')) ?></button></p>
-</form>
+        <p><button type="submit" class="button button-primary"><?= escape(trans('auth.login_submit')) ?></button></p>
+    </form>
+</div>
 
 <p><?= escape(trans('auth.no_account')) ?> <a href="<?= escape(url('/register')) ?>"><?= escape(trans('nav.register')) ?></a></p>
