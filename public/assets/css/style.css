@@ -981,7 +981,8 @@ textarea.field-control {
 /* One field with its button beside it, e.g. a filter or a one-field form. The
    field's own box steps aside, so the button sits on the control's row
    however much text (a hint, an error) is below the control. On phones the
-   button goes below the field. */
+   button goes below the field. The button is a direct child of the form, not
+   wrapped in a <p>. */
 .field-row {
     display: grid;
     grid-template-columns: minmax(0, var(--form-size)) auto;
@@ -1082,6 +1083,12 @@ textarea.field-control {
     margin-block-end: 0;
 }
 
+/* The grid's gap spaces the cards; a <section class="card"> would otherwise
+   add the margin of main section. */
+.cards > .card {
+    margin-block-end: 0;
+}
+
 /* A card that is one of several choices (Register, Add user): a large icon on
    top, and the button at the bottom, so the buttons of cards side by side line
    up. */
@@ -1171,14 +1178,20 @@ textarea.field-control {
     font-weight: 700;
 }
 
-.post-card[data-type="internship"] .post-type {
+/* The chip follows the data-type of the post card or page around it (post
+   details, Apply, an application): the briefcase for a Job, the graduation
+   cap for an Internship. */
+[data-type="internship"] .post-type {
     background: var(--color-tint-light);
 }
 
-/* The briefcase for a Job, the graduation cap for an Internship. */
-.post-card[data-type="internship"] .post-type .icon:first-child,
-.post-card:not([data-type="internship"]) .post-type .icon + .icon {
+.post-type .icon + .icon,
+[data-type="internship"] .post-type .icon:first-child {
     display: none;
+}
+
+[data-type="internship"] .post-type .icon + .icon {
+    display: inline;
 }
 
 .post-deadline {
