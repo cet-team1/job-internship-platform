@@ -270,6 +270,59 @@ main section {
     margin-block-end: 2.25rem;
 }
 
+/* A page's h1 with an optional lead sentence, and its actions at the end of
+   the row (e.g. Add post), which wrap below it on phones. Every page that
+   prints its own h1 uses it, so all pages start the same way. */
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-block-end: 1.5rem;
+}
+
+.page-head-text {
+    min-inline-size: 0;
+    max-inline-size: 48rem;
+}
+
+.page-head h1 {
+    margin-block-end: 0;
+}
+
+.page-lead {
+    max-inline-size: 54ch;
+    margin-block: 0.6rem 0;
+    color: var(--color-muted);
+    font-size: 1.1rem;
+}
+
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.page-actions form {
+    margin: 0;
+}
+
+/* A section title with a link or button at the end of its row, e.g. "View
+   all" above a dashboard's table. */
+.section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-block-end: 0.9rem;
+}
+
+.section-head > :first-child {
+    margin-block-end: 0;
+}
+
 .skip-link {
     position: absolute;
     inset-block-start: -100vh;
@@ -925,6 +978,54 @@ textarea.field-control {
     box-shadow: 0 0 0 1px var(--color-danger);
 }
 
+/* One field with its button beside it, e.g. a filter or a one-field form. The
+   field's own box steps aside, so the button sits on the control's row
+   however much text (a hint, an error) is below the control. On phones the
+   button goes below the field. */
+.field-row {
+    display: grid;
+    grid-template-columns: minmax(0, var(--form-size)) auto;
+    justify-content: start;
+    column-gap: 0.75rem;
+    margin-block-end: 1.25rem;
+}
+
+.field-row .field {
+    display: contents;
+}
+
+.field-row .field-label {
+    grid-area: 1 / 1;
+}
+
+.field-row .field-control {
+    grid-area: 2 / 1;
+}
+
+.field-row .field-hint {
+    grid-area: 3 / 1;
+}
+
+.field-row .field-error {
+    grid-area: 4 / 1;
+}
+
+.field-row > .button {
+    grid-area: 2 / 2;
+}
+
+@media (width < 480px) {
+    .field-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .field-row > .button {
+        grid-area: 5 / 1;
+        justify-self: start;
+        margin-block-start: 0.75rem;
+    }
+}
+
 /* Groups of one form (Company Profile): the legend looks like an h2. */
 .form-group {
     min-inline-size: 0;
@@ -979,6 +1080,36 @@ textarea.field-control {
 
 .card > :last-child {
     margin-block-end: 0;
+}
+
+/* A card that is one of several choices (Register, Add user): a large icon on
+   top, and the button at the bottom, so the buttons of cards side by side line
+   up. */
+.choice-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.choice-card > :last-child {
+    margin-block-start: auto;
+}
+
+.choice-card-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    margin-block-end: 1rem;
+    border-radius: var(--radius);
+    background: var(--color-tint);
+    color: var(--color-primary);
+}
+
+.choice-card-icon .icon {
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
 }
 
 /* ---- Post card -------------------------------------------------------------
