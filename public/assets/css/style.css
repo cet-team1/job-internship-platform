@@ -1551,6 +1551,9 @@ textarea.field-control {
 }
 
 /* ---- Post details ---------------------------------------------------------- */
+/* The record pages share these classes, not only a post's details: the
+   student's application, the company's applicant, and the admin's user,
+   company, post and application pages. */
 .post-details {
     max-inline-size: 48rem;
 }
@@ -1597,6 +1600,14 @@ textarea.field-control {
 .post-facts dd {
     margin: 0;
     color: var(--color-ink);
+}
+
+/* Inside a panel of its own (an applicant's Contact), the panel is the card's. */
+.card > .post-facts {
+    margin-block-end: 0;
+    padding: 0;
+    border: 0;
+    background: none;
 }
 
 /* A fact with its icon (calendar, tag, pin, file) before the words; the icon
@@ -1871,34 +1882,29 @@ textarea.field-control {
     --dot: var(--color-red-dot);
 }
 
-/* ---- View Applicants ------------------------------------------------------- */
-/* The post filter and the status form: a field with its button beside it,
-   which wraps below on phones. */
-.applicant-filter,
-.status-form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 0 0.75rem;
+/* ---- Company and Admin pages ----------------------------------------------- */
+/* A row's actions on Manage Job Posts: smaller buttons, so the post's own
+   columns keep their room. Still well above the 24 px target size. */
+.table-actions {
+    gap: 0.4rem;
 }
 
-.applicant-filter .field,
-.status-form .field {
-    flex: 1 1 14rem;
+.table-actions .button {
+    min-block-size: 2.25rem;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.875rem;
 }
 
-.applicant-filter .button,
-.status-form .button {
-    margin-block-end: 1.25rem;
+/* Beside the actions, the short values (type, city, date, badge) would be
+   squeezed until they break inside a word; only the title may. */
+.posts-table td:not(:first-child) {
+    overflow-wrap: normal;
 }
 
-/* The applicant's profile: each label above its text. */
+/* A student's profile (the applicant page, the admin's user page), in its
+   panel: each label above its text. */
 .profile-facts {
-    margin-block: 0 1.75rem;
-    padding: 1.15rem 1.25rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius);
-    background: var(--color-surface);
+    margin: 0;
 }
 
 .profile-facts dt {

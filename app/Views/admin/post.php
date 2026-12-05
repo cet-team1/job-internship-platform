@@ -43,6 +43,8 @@ $id = $post['id'];
         </div>
     </header>
 
-    <h2><?= escape(trans('common.posts.edit_title')) ?></h2>
-    <?= View::partial('partials/post-form', $form) ?>
+    <section class="card form-card" aria-labelledby="post-edit">
+        <h2 id="post-edit"><?= escape(trans('common.posts.edit_title')) ?></h2>
+        <?= View::partial('partials/post-form', $form) ?>
+    </section>
 </article>

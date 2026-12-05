@@ -30,5 +30,7 @@
 
     <p><a href="<?= escape($company['account_url']) ?>"><?= escape(trans('admin.companies.view_account')) ?></a></p>
 
-    <?= View::partial('partials/company-form', $form) ?>
+    <div class="card form-card">
+        <?= View::partial('partials/company-form', $form) ?>
+    </div>
 </article>
