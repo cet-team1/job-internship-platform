@@ -37,9 +37,13 @@ $columns = [
     'actions'  => trans('student.cvs.column_actions'),
 ];
 ?>
-<h1><?= escape($title) ?></h1>
+<div class="page-head">
+    <div class="page-head-text">
+        <h1><?= escape($title) ?></h1>
+    </div>
+</div>
 
-<section aria-labelledby="profile-heading">
+<section class="card" aria-labelledby="profile-heading">
     <h2 id="profile-heading"><?= escape(trans('student.profile.heading')) ?></h2>
 
     <form method="post" action="<?= escape(url('/student/profile')) ?>" novalidate data-rules="<?= escape($rules) ?>">
@@ -60,10 +64,10 @@ $columns = [
     </form>
 </section>
 
-<section aria-labelledby="cvs-heading">
+<section class="card" aria-labelledby="cvs-heading">
     <h2 id="cvs-heading"><?= escape(trans('student.cvs.heading')) ?></h2>
 
-    <form method="post" action="<?= escape(url('/student/cvs/upload')) ?>" enctype="multipart/form-data" novalidate data-rules="<?= escape($cvRules) ?>">
+    <form class="field-row" method="post" action="<?= escape(url('/student/cvs/upload')) ?>" enctype="multipart/form-data" novalidate data-rules="<?= escape($cvRules) ?>">
         <?= csrfField() ?>
 
         <?= View::partial('partials/field', [
@@ -74,7 +78,7 @@ $columns = [
             'hint'  => trans('student.cvs.hint'),
         ]) ?>
 
-        <p><button type="submit" class="button button-primary"><?= escape(trans('student.cvs.upload')) ?></button></p>
+        <button type="submit" class="button button-primary"><?= escape(trans('student.cvs.upload')) ?></button>
     </form>
 
 <?php if ($pagination->toArray()['total'] === 0): ?>

@@ -82,6 +82,7 @@ final class StudentController
                 'status'       => $application['status'],
                 'closed'       => (bool) $application['post_closed'],
                 'type'         => trans("type.{$application['type']}"),
+                'type_value'   => $application['type'],
                 'applied'      => formatDate($application['applied_at'], true),
                 'cv_name'      => $application['file_name'],
                 'cv_url'       => url("/cvs/{$application['cv_id']}"),

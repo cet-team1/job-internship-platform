@@ -11,7 +11,11 @@
 
 $total = $pagination->toArray()['total'];
 ?>
-<h1><?= escape($title) ?></h1>
+<div class="page-head">
+    <div class="page-head-text">
+        <h1><?= escape($title) ?></h1>
+    </div>
+</div>
 
 <p class="results-count" id="saved-count" role="status" tabindex="-1" data-total="<?= $total ?>"><?= escape($total === 0 ? trans('student.saved.none') : trans('student.saved.count', ['count' => $total])) ?></p>
 

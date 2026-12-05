@@ -1592,10 +1592,58 @@ textarea.field-control {
     color: var(--color-ink);
 }
 
+/* A fact with its icon (calendar, tag, pin, file) before the words; the icon
+   stays on the first line when the words wrap. */
+.post-fact {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    min-inline-size: 0;
+}
+
+.post-fact .icon {
+    margin-block-start: 0.2em;
+    color: var(--color-muted);
+}
+
 /* The company's line breaks, as it typed them. */
 .post-description {
     white-space: pre-line;
     overflow-wrap: anywhere;
+}
+
+/* ---- Apply for Job ---------------------------------------------------------- */
+/* The post in a small panel above the form's panel. */
+.apply {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 48rem;
+}
+
+.apply > * {
+    margin-block-end: 0;
+}
+
+.apply-post-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-block-end: 0.5rem;
+}
+
+.apply-post-title {
+    margin-block-end: 0.15rem;
+    font-size: 1.2rem;
+}
+
+.apply-post-title a {
+    color: var(--color-ink);
+}
+
+.apply-post-title a:hover {
+    color: var(--color-primary);
 }
 
 /* ---- Saved Jobs ------------------------------------------------------------ */
@@ -1620,6 +1668,30 @@ textarea.field-control {
     margin: 0;
     color: var(--color-muted);
     font-size: 0.875rem;
+}
+
+/* ---- Login and Register ---------------------------------------------------- */
+/* The form in one white panel, at the page's start. */
+.auth-card {
+    max-inline-size: 40rem;
+    margin-block-end: 1.25rem;
+}
+
+/* ---- Error pages ------------------------------------------------------------ */
+/* One centred panel: the title, the message and Back to Home. */
+.error-card {
+    max-inline-size: 34rem;
+    margin: clamp(1rem, 6vh, 4rem) auto;
+    padding: 2rem 1.5rem;
+    text-align: center;
+}
+
+.error-card p {
+    color: var(--color-muted);
+}
+
+.error-card p:last-child {
+    margin-block-start: 1.5rem;
 }
 
 /* ---- Dashboards and applications ------------------------------------------- */
@@ -1770,6 +1842,33 @@ textarea.field-control {
 .timeline time {
     color: var(--color-muted);
     font-size: 0.875rem;
+}
+
+/* The latest step's dot is filled in its status's colour (Badges); the badge
+   beside it carries the word. */
+.timeline li:last-child::before {
+    border-color: var(--dot, var(--color-primary));
+    background: var(--dot, var(--color-primary));
+}
+
+.timeline li:last-child:has(.badge-submitted) {
+    --dot: var(--color-grey-dot);
+}
+
+.timeline li:last-child:has(.badge-under-review) {
+    --dot: var(--color-blue-dot);
+}
+
+.timeline li:last-child:has(.badge-interview) {
+    --dot: var(--color-amber-dot);
+}
+
+.timeline li:last-child:has(.badge-accepted) {
+    --dot: var(--color-green-dot);
+}
+
+.timeline li:last-child:has(.badge-rejected) {
+    --dot: var(--color-red-dot);
 }
 
 /* ---- View Applicants ------------------------------------------------------- */

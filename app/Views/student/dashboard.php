@@ -22,25 +22,33 @@ $links = [
     ['/student/profile', 'nav.student_profile'],
 ];
 ?>
-<h1><?= escape($title) ?></h1>
+<div class="page-head">
+    <div class="page-head-text">
+        <h1><?= escape($title) ?></h1>
+    </div>
+</div>
 
 <section aria-labelledby="dashboard-overview">
-    <h2 id="dashboard-overview"><?= escape(trans('common.overview')) ?></h2>
+    <h2 class="section-title" id="dashboard-overview"><?= escape(trans('common.overview')) ?></h2>
 <?= View::partial('partials/stat-tiles', ['tiles' => $tiles]) ?>
 </section>
 
 <section aria-labelledby="dashboard-latest">
-    <h2 id="dashboard-latest"><?= escape(trans('student.dashboard.latest')) ?></h2>
+    <div class="section-head">
+        <h2 class="section-title" id="dashboard-latest"><?= escape(trans('student.dashboard.latest')) ?></h2>
+<?php if ($applications !== []): ?>
+        <a href="<?= escape(url('/student/applications')) ?>"><?= escape(trans('common.view_all')) ?></a>
+<?php endif; ?>
+    </div>
 <?php if ($applications === []): ?>
     <p><?= escape(trans('student.applications.none')) ?></p>
 <?php else: ?>
 <?= View::partial('partials/application-table', ['applications' => $applications]) ?>
-    <p><a href="<?= escape(url('/student/applications')) ?>"><?= escape(trans('common.view_all')) ?></a></p>
 <?php endif; ?>
 </section>
 
 <section aria-labelledby="dashboard-links">
-    <h2 id="dashboard-links"><?= escape(trans('common.quick_links')) ?></h2>
+    <h2 class="section-title" id="dashboard-links"><?= escape(trans('common.quick_links')) ?></h2>
     <div class="button-row">
 <?php foreach ($links as [$path, $labelKey]): ?>
         <a class="button button-secondary" href="<?= escape(url($path)) ?>"><?= escape(trans($labelKey)) ?></a>
