@@ -32,23 +32,30 @@ $autocomplete = [
     'password_confirm' => 'new-password',
 ];
 ?>
-<h1><?= escape($title) ?></h1>
+<div class="page-head">
+    <div class="page-head-text">
+        <h1><?= escape($title) ?></h1>
+        <p class="page-lead"><?= escape(trans("admin.users.add_{$role}_text")) ?></p>
+    </div>
+</div>
 
-<form method="post" action="<?= escape(url('/admin/users/create')) ?>" novalidate data-rules="<?= escape($rules) ?>">
-    <?= csrfField() ?>
-    <input type="hidden" name="role" value="<?= escape($role) ?>">
+<div class="card form-card">
+    <form method="post" action="<?= escape(url('/admin/users/create')) ?>" novalidate data-rules="<?= escape($rules) ?>">
+        <?= csrfField() ?>
+        <input type="hidden" name="role" value="<?= escape($role) ?>">
 
 <?php foreach ($fields as $name => $rule): ?>
-    <?= View::partial('partials/field', [
-        'name'         => $name,
-        'label'        => trans($labels[$name]),
-        'rule'         => $rule,
-        'value'        => $values[$name] ?? null,
-        'error'        => $errors[$name] ?? null,
-        'options'      => $name === 'city' ? $cities : null,
-        'autocomplete' => $autocomplete[$name] ?? null,
-    ]) ?>
+        <?= View::partial('partials/field', [
+            'name'         => $name,
+            'label'        => trans($labels[$name]),
+            'rule'         => $rule,
+            'value'        => $values[$name] ?? null,
+            'error'        => $errors[$name] ?? null,
+            'options'      => $name === 'city' ? $cities : null,
+            'autocomplete' => $autocomplete[$name] ?? null,
+        ]) ?>
 <?php endforeach; ?>
 
-    <p><button type="submit" class="button button-primary"><?= escape(trans('auth.register_submit')) ?></button></p>
-</form>
+        <p><button type="submit" class="button button-primary"><?= escape(trans('auth.register_submit')) ?></button></p>
+    </form>
+</div>

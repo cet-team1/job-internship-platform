@@ -19,11 +19,16 @@ $columns = [
     'created' => trans('admin.users.column_created'),
 ];
 ?>
-<h1><?= escape($title) ?></h1>
+<div class="page-head">
+    <div class="page-head-text">
+        <h1><?= escape($title) ?></h1>
+    </div>
+    <div class="page-actions">
+        <a class="button button-primary" href="<?= escape(url('/admin/users/create')) ?>"><?= View::partial('partials/icon', ['name' => 'plus']) ?> <?= escape(trans('admin.users.add')) ?></a>
+    </div>
+</div>
 
-<p><a class="button button-primary" href="<?= escape(url('/admin/users/create')) ?>"><?= escape(trans('admin.users.add')) ?></a></p>
-
-<form class="applicant-filter" method="get" action="<?= escape(url('/admin/users')) ?>">
+<form class="field-row" method="get" action="<?= escape(url('/admin/users')) ?>">
     <div class="field">
         <label class="field-label" for="filter-role"><?= escape($columns['role']) ?></label>
         <select class="field-control" id="filter-role" name="role">

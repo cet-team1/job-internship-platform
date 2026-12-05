@@ -13,10 +13,14 @@
 
 $total = $pagination->toArray()['total'];
 ?>
-<h1><?= escape($title) ?></h1>
+<div class="page-head">
+    <div class="page-head-text">
+        <h1><?= escape($title) ?></h1>
+    </div>
+</div>
 
 <?php if ($posts !== []): ?>
-<form class="applicant-filter" method="get" action="<?= escape(url('/company/applicants')) ?>">
+<form class="field-row" method="get" action="<?= escape(url('/company/applicants')) ?>">
     <div class="field">
         <label class="field-label" for="filter-post"><?= escape(trans('common.post')) ?></label>
         <select class="field-control" id="filter-post" name="post">

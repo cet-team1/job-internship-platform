@@ -17,14 +17,19 @@ $columns = [
     'actions'  => trans('company.posts.column_actions'),
 ];
 ?>
-<h1><?= escape($title) ?></h1>
-
-<p><a class="button button-primary" href="<?= escape(url('/company/posts/create')) ?>"><?= escape(trans('company.posts.add')) ?></a></p>
+<div class="page-head">
+    <div class="page-head-text">
+        <h1><?= escape($title) ?></h1>
+    </div>
+    <div class="page-actions">
+        <a class="button button-primary" href="<?= escape(url('/company/posts/create')) ?>"><?= View::partial('partials/icon', ['name' => 'plus']) ?> <?= escape(trans('company.posts.add')) ?></a>
+    </div>
+</div>
 
 <?php if ($pagination->toArray()['total'] === 0): ?>
 <p><?= escape(trans('company.posts.none')) ?></p>
 <?php elseif ($posts !== []): ?>
-<table class="table">
+<table class="table posts-table">
     <thead>
         <tr>
 <?php foreach ($columns as $label): ?>
@@ -53,7 +58,7 @@ $columns = [
 <?php endif; ?>
             </td>
             <td data-label="<?= escape($columns['actions']) ?>">
-                <div class="button-row">
+                <div class="button-row table-actions">
                     <a class="button button-secondary" href="<?= escape(url("/company/posts/{$post['id']}/edit")) ?>"><?= escape(trans('company.posts.edit')) ?></a>
                     <a class="button button-secondary" href="<?= escape(url('/company/applicants', ['post' => $post['id']])) ?>"><?= escape(trans('company.posts.applicants')) ?></a>
 <?php if ($post['can_close']): ?>

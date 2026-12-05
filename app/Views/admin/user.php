@@ -46,7 +46,7 @@ $notProvided = trans('common.not_provided');
         </div>
         <div>
             <dt><?= escape(trans('admin.users.column_created')) ?></dt>
-            <dd><?= escape($user['created']) ?></dd>
+            <dd class="post-fact"><?= View::partial('partials/icon', ['name' => 'calendar']) ?> <?= escape($user['created']) ?></dd>
         </div>
     </dl>
 
@@ -55,35 +55,39 @@ $notProvided = trans('common.not_provided');
 <?php endif; ?>
 
 <?php if ($profile !== null): ?>
-    <h2><?= escape(trans('common.profile')) ?></h2>
-    <dl class="profile-facts">
+    <section class="card" aria-labelledby="user-profile">
+        <h2 id="user-profile"><?= escape(trans('common.profile')) ?></h2>
+        <dl class="profile-facts">
 <?php foreach (['university' => 'student.profile.university', 'major' => 'student.profile.major', 'skills' => 'student.profile.skills', 'bio' => 'common.bio'] as $name => $labelKey): ?>
-        <dt><?= escape(trans($labelKey)) ?></dt>
+            <dt><?= escape(trans($labelKey)) ?></dt>
 <?php if ($profile[$name] === null || $profile[$name] === ''): ?>
-        <dd><?= escape($notProvided) ?></dd>
+            <dd><?= escape($notProvided) ?></dd>
 <?php else: ?>
-        <dd class="post-description" dir="auto"><?= escape($profile[$name]) ?></dd>
+            <dd class="post-description" dir="auto"><?= escape($profile[$name]) ?></dd>
 <?php endif; ?>
 <?php endforeach; ?>
-    </dl>
+        </dl>
+    </section>
 <?php endif; ?>
 
-    <h2><?= escape(trans('admin.users.edit_account')) ?></h2>
-    <form method="post" action="<?= escape(url("/admin/users/{$user['id']}")) ?>" novalidate data-rules="<?= escape($rules) ?>">
-        <?= csrfField() ?>
+    <section class="card form-card" aria-labelledby="user-edit">
+        <h2 id="user-edit"><?= escape(trans('admin.users.edit_account')) ?></h2>
+        <form method="post" action="<?= escape(url("/admin/users/{$user['id']}")) ?>" novalidate data-rules="<?= escape($rules) ?>">
+            <?= csrfField() ?>
 
 <?php foreach ($fields as $name => $rule): ?>
-        <?= View::partial('partials/field', [
-            'name'         => $name,
-            'label'        => trans($labels[$name]),
-            'rule'         => $rule,
-            'value'        => $values[$name] ?? null,
-            'error'        => $errors[$name] ?? null,
-            'hint'         => $name === 'password' ? trans('admin.users.new_password_hint') : null,
-            'autocomplete' => $name === 'password' || $name === 'password_confirm' ? 'new-password' : 'off',
-        ]) ?>
+            <?= View::partial('partials/field', [
+                'name'         => $name,
+                'label'        => trans($labels[$name]),
+                'rule'         => $rule,
+                'value'        => $values[$name] ?? null,
+                'error'        => $errors[$name] ?? null,
+                'hint'         => $name === 'password' ? trans('admin.users.new_password_hint') : null,
+                'autocomplete' => $name === 'password' || $name === 'password_confirm' ? 'new-password' : 'off',
+            ]) ?>
 <?php endforeach; ?>
 
-        <p><button type="submit" class="button button-primary"><?= escape(trans('admin.users.save')) ?></button></p>
-    </form>
+            <p><button type="submit" class="button button-primary"><?= escape(trans('admin.users.save')) ?></button></p>
+        </form>
+    </section>
 </article>

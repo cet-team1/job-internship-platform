@@ -10,7 +10,7 @@
  * @var list<string> $statuses Application::STATUSES
  */
 ?>
-<form class="status-form" id="status-form" hidden data-status-path="<?= escape($path) ?>">
+<form class="field-row" id="status-form" hidden data-status-path="<?= escape($path) ?>">
     <div class="field">
         <label class="field-label" for="status-select"><?= escape(trans('common.status')) ?></label>
         <select class="field-control" id="status-select" name="status">

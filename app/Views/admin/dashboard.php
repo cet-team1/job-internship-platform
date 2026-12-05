@@ -33,11 +33,15 @@ foreach ($applications as $status => $count) {
     $sections['applications'][] = ['count' => $count, 'label' => trans("status.$status"), 'status' => $status];
 }
 ?>
-<h1><?= escape($title) ?></h1>
+<div class="page-head">
+    <div class="page-head-text">
+        <h1><?= escape($title) ?></h1>
+    </div>
+</div>
 
 <?php foreach ($sections as $name => $tiles): ?>
 <section aria-labelledby="dashboard-<?= escape($name) ?>">
-    <h2 id="dashboard-<?= escape($name) ?>"><?= escape(trans("admin.dashboard.$name")) ?></h2>
+    <h2 class="section-title" id="dashboard-<?= escape($name) ?>"><?= escape(trans("admin.dashboard.$name")) ?></h2>
 <?= View::partial('partials/stat-tiles', ['tiles' => $tiles]) ?>
 <?php if ($name === 'posts'): ?>
     <p class="field-hint"><?= escape(trans('admin.dashboard.closed_note')) ?></p>
@@ -46,7 +50,7 @@ foreach ($applications as $status => $count) {
 
 <?php endforeach; ?>
 <section aria-labelledby="dashboard-links">
-    <h2 id="dashboard-links"><?= escape(trans('common.quick_links')) ?></h2>
+    <h2 class="section-title" id="dashboard-links"><?= escape(trans('common.quick_links')) ?></h2>
     <div class="button-row">
 <?php foreach ($links as [$path, $labelKey]): ?>
         <a class="button button-secondary" href="<?= escape(url($path)) ?>"><?= escape(trans($labelKey)) ?></a>

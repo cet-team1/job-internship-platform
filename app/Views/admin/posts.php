@@ -17,7 +17,11 @@ $columns = [
     'status'   => trans('common.status'),
 ];
 ?>
-<h1><?= escape($title) ?></h1>
+<div class="page-head">
+    <div class="page-head-text">
+        <h1><?= escape($title) ?></h1>
+    </div>
+</div>
 
 <?php if ($pagination->toArray()['total'] === 0): ?>
 <p><?= escape(trans('admin.posts.none')) ?></p>

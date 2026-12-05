@@ -19,25 +19,33 @@ foreach ($counts as $status => $count) {
     $tiles[] = ['count' => $count, 'label' => trans("status.$status"), 'status' => $status];
 }
 ?>
-<h1><?= escape($title) ?></h1>
+<div class="page-head">
+    <div class="page-head-text">
+        <h1><?= escape($title) ?></h1>
+    </div>
+</div>
 
 <section aria-labelledby="dashboard-overview">
-    <h2 id="dashboard-overview"><?= escape(trans('common.overview')) ?></h2>
+    <h2 class="section-title" id="dashboard-overview"><?= escape(trans('common.overview')) ?></h2>
 <?= View::partial('partials/stat-tiles', ['tiles' => $tiles]) ?>
 </section>
 
 <section aria-labelledby="dashboard-latest">
-    <h2 id="dashboard-latest"><?= escape(trans('company.dashboard.latest')) ?></h2>
+    <div class="section-head">
+        <h2 class="section-title" id="dashboard-latest"><?= escape(trans('company.dashboard.latest')) ?></h2>
+<?php if ($applicants !== []): ?>
+        <a href="<?= escape(url('/company/applicants')) ?>"><?= escape(trans('common.view_all')) ?></a>
+<?php endif; ?>
+    </div>
 <?php if ($applicants === []): ?>
     <p><?= escape(trans('company.applicants.none')) ?></p>
 <?php else: ?>
 <?= View::partial('partials/applicant-table', ['applicants' => $applicants]) ?>
-    <p><a href="<?= escape(url('/company/applicants')) ?>"><?= escape(trans('common.view_all')) ?></a></p>
 <?php endif; ?>
 </section>
 
 <section aria-labelledby="dashboard-links">
-    <h2 id="dashboard-links"><?= escape(trans('common.quick_links')) ?></h2>
+    <h2 class="section-title" id="dashboard-links"><?= escape(trans('common.quick_links')) ?></h2>
     <div class="button-row">
 <?php foreach ($links as [$path, $labelKey]): ?>
         <a class="button button-secondary" href="<?= escape(url($path)) ?>"><?= escape(trans($labelKey)) ?></a>

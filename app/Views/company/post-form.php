@@ -6,6 +6,12 @@
  * @var array<string, mixed> $form the data of partials/post-form
  */
 ?>
-<h1><?= escape($title) ?></h1>
+<div class="page-head">
+    <div class="page-head-text">
+        <h1><?= escape($title) ?></h1>
+    </div>
+</div>
 
-<?= View::partial('partials/post-form', $form) ?>
+<div class="card form-card">
+    <?= View::partial('partials/post-form', $form) ?>
+</div>
