@@ -16,7 +16,7 @@
     </div>
 </div>
 
-<div class="card auth-card">
+<div class="card form-card">
     <form method="post" action="<?= escape(url('/register/student')) ?>" novalidate data-rules="<?= escape($rules) ?>">
         <?= csrfField() ?>
 
