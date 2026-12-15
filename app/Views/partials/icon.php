@@ -25,6 +25,8 @@ $paths = [
     'file'      => 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5zM14 3v5h5',
     'search'    => 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
     'plus'      => 'M12 5v14M5 12h14',
+    'filter'    => 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4',
+    'progress'  => 'M4 4v16h16M8 15l4-4 3 3 5-6',
 ];
 
 // Icons that point along the line of text are mirrored in Arabic.

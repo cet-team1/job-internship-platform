@@ -12,8 +12,9 @@
  *                                   always loaded
  * @var list<string>|null $jsStrings translation keys the page's JavaScript
  *                                   reads with App.t()
- * @var bool|null         $band      Home only: the page opens on the blue band
- *                                   (Home band), drawn from $links
+ * @var bool|null         $band      Home only: the page opens on the light-blue
+ *                                   band with the hero (Home hero), drawn
+ *                                   from $links and $search
  */
 
 // What app.js, api.js and validation.js say themselves.
@@ -67,7 +68,7 @@ $appData = json_encode(
                 </div>
             </div>
 <?php if ($hasBand): ?>
-            <div class="band"><?= View::partial('partials/home-band', ['links' => $links]) ?></div>
+            <div class="band"><?= View::partial('partials/home-band', ['links' => $links, 'search' => $search]) ?></div>
 <?php endif; ?>
 <?= $page ?>
         </div>
@@ -75,7 +76,7 @@ $appData = json_encode(
 <?php elseif ($hasBand): ?>
     <div class="band">
 <?= View::partial('partials/header') ?>
-<?= View::partial('partials/home-band', ['links' => $links]) ?>
+<?= View::partial('partials/home-band', ['links' => $links, 'search' => $search]) ?>
     </div>
 <?= $page ?>
 <?php else: ?>
