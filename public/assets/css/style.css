@@ -68,9 +68,10 @@
    Every text colour has at least 4.5:1 on the backgrounds it is used on
    (WCAG AA), and every border of a control at least 3:1. Checked for the
    redesign: muted on page 6.98, on surface-2 7.11; primary-strong on tint
-   7.57; band-muted on band 9.46; white on band 13.85; control border on
-   surface 4.36, on surface-2 4.10; the badges 6.37 to 8.33; the flash
-   borders 5.02 (success) and 6.47 (error). */
+   7.57; on the Home band (tint): band 12.01, muted 6.56, control border
+   3.79; white on band 13.85, on ink 17.14; control border on surface 4.36,
+   on surface-2 4.10; the badges 6.37 to 8.33; the flash borders 5.02
+   (success) and 6.47 (error). */
 :root {
     --color-page: #f3f6fb;
     --color-surface: #fff;
@@ -88,8 +89,6 @@
     --color-tint-light: #f0f4fd;
     --color-hover: #eef2f8;
     --color-band: #0f2a5f;
-    --color-band-muted: #c9d6ef;
-    --color-band-button-hover: #dbe7ff;
     --color-danger: #b91c1c;
     --color-danger-strong: #7f1d1d;
     --color-success: #15803d;
@@ -610,53 +609,21 @@ main section {
 }
 
 /* ---- Home band (Home band) ------------------------------------------------
-   Deep blue with a faint briefcase pattern. For a guest the header sits
-   inside it; for a logged-in user it tops the main column. */
+   A light blue wash; navy only in the headline, the buttons and small
+   details, and deeper blue shapes behind the illustration. For a guest the
+   header sits inside it; for a logged-in user it tops the main column. */
 .band {
-    background-color: var(--color-band);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.5'%3E%3Crect x='17' y='22' width='22' height='15' rx='1.5'/%3E%3Cpath d='M23.5 22v-3.5h9V22M17 29h22'/%3E%3C/g%3E%3C/svg%3E");
-    color: var(--color-surface);
-}
-
-.band :focus-visible {
-    outline-color: var(--color-surface);
+    border-block-end: 1px solid var(--color-line);
+    background: var(--color-tint);
 }
 
 .band .site-header {
-    border-block-end-color: rgb(255 255 255 / 14%);
     background: transparent;
 }
 
-.band .brand,
-.band .brand:hover,
-.band .header-button,
-.band .user-name {
-    color: var(--color-surface);
-}
-
-/* Blue on a white tile on the band (Brand tile). */
-.band .brand-mark {
-    background: var(--color-surface);
-    color: var(--color-primary);
-}
-
-.band .menu-toggle {
-    border-color: rgb(255 255 255 / 70%);
-}
-
-.band .header-button:hover,
-.band .site-menu a:hover {
-    background: rgb(255 255 255 / 10%);
-    color: var(--color-surface);
-}
-
-.band .site-menu a {
-    color: var(--color-band-muted);
-}
-
+/* The current page's tint would vanish on the band: white instead. */
 .band .site-menu a[aria-current] {
-    background: rgb(255 255 255 / 16%);
-    color: var(--color-surface);
+    background: var(--color-surface);
 }
 
 .band-head {
@@ -666,7 +633,7 @@ main section {
 .band-title {
     max-inline-size: 15ch;
     margin-block-end: 1rem;
-    color: var(--color-surface);
+    color: var(--color-band);
     font-size: clamp(2.4rem, 0.9rem + 5.4vw, 4.6rem);
     line-height: 1.05;
     letter-spacing: -0.035em;
@@ -675,30 +642,393 @@ main section {
 .band-lead {
     max-inline-size: 54ch;
     margin-block-end: 1.5rem;
-    color: var(--color-band-muted);
+    color: var(--color-muted);
     font-size: 1.2rem;
 }
 
-.band .button-primary {
+/* The hero (Home): the headline, the intro, the search and the links beside
+   the illustration. Below 900 px the illustration goes under the text, smaller
+   on phones, so the search stays near the top. */
+.hero {
+    display: grid;
+    align-items: center;
+    gap: 2rem;
+}
+
+@media (width >= 900px) {
+    .hero {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+        gap: 3rem;
+    }
+}
+
+.hero .band-title {
+    max-inline-size: 18ch;
+    font-size: clamp(2.2rem, 1rem + 3.6vw, 3.6rem);
+}
+
+.hero-visual {
+    position: relative;
+    justify-self: center;
+    inline-size: 100%;
+    max-inline-size: 18rem;
+    isolation: isolate;
+    background:
+        radial-gradient(circle, var(--color-band) 0 6px, transparent 7px) 100% 100% / 3rem 3rem no-repeat,
+        radial-gradient(circle, var(--color-primary) 0 9px, transparent 10px) 4% 12% / 3rem 3rem no-repeat;
+}
+
+@media (width >= 640px) {
+    .hero-visual {
+        max-inline-size: 22rem;
+    }
+}
+
+@media (width >= 900px) {
+    .hero-visual {
+        max-inline-size: 30rem;
+    }
+}
+
+.hero-art {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+}
+
+/* Behind the student: a large light blue shape, and a smaller, deeper one
+   with a soft blue glow, so the illustration has depth and colour without
+   competing with the search. Two small dots, navy and blue, are the accents.
+   All decoration only. */
+.hero-visual::before,
+.hero-visual::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+}
+
+.hero-visual::before {
+    inset-block: 2% 0;
+    inset-inline: 0 4%;
+    border-radius: 58% 42% 52% 48% / 46% 54% 46% 54%;
+    background: color-mix(in srgb, var(--color-internship) 48%, var(--color-surface));
+    rotate: -6deg;
+}
+
+.hero-visual::after {
+    inset-block: 16% 10%;
+    inset-inline: 14% 12%;
+    border-radius: 44% 56% 48% 52% / 55% 45% 55% 45%;
+    background: color-mix(in srgb, var(--color-internship) 70%, var(--color-surface));
+    box-shadow: 0 0 90px 30px rgb(59 111 224 / 22%);
+    rotate: 8deg;
+}
+
+/* The search: a white panel raised off the band. The keyword field takes the
+   first row on phones, with Filters and Search below it; from 640 px all
+   three share one row. */
+.hero-search {
+    max-inline-size: 42rem;
+    margin-block-end: 1.5rem;
+    padding: 1rem;
+    border-radius: calc(var(--radius) * 2);
+    border: 1px solid var(--color-line);
     background: var(--color-surface);
-    color: var(--color-band);
+    box-shadow: 0 16px 40px rgb(15 42 95 / 14%);
 }
 
-.band .button-primary:hover {
-    background: var(--color-band-button-hover);
-    color: var(--color-band);
+.hero-search-label {
+    display: block;
+    margin-block-end: 0.5rem;
+    color: var(--color-ink);
+    font-size: 0.95rem;
+    font-weight: 600;
 }
 
-.band .button-secondary {
-    border-color: rgb(255 255 255 / 70%);
-    background: transparent;
+.hero-search-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+.hero-search-input {
+    position: relative;
+    grid-column: 1 / -1;
+}
+
+/* Without JavaScript there is no Filters button: Search takes its place. */
+.hero-filters-toggle[hidden] + .hero-search-submit {
+    grid-column: 1 / -1;
+}
+
+@media (width >= 640px) {
+    .hero-search-bar {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+
+    .hero-search-input,
+    .hero-filters-toggle[hidden] + .hero-search-submit {
+        grid-column: auto;
+    }
+}
+
+.hero-search-input .icon {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0.9rem;
+    color: var(--color-muted);
+    pointer-events: none;
+    translate: 0 -50%;
+}
+
+.hero-search .field-control {
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+}
+
+.hero-search-input .field-control {
+    padding-inline-start: 2.75rem;
+}
+
+.hero-search .button {
+    border-radius: var(--radius-pill);
+}
+
+/* Navy is the hero's accent: the headline, the buttons and their borders. */
+.hero .button-primary {
+    background: var(--color-band);
     color: var(--color-surface);
 }
 
-.band .button-secondary:hover {
-    border-color: var(--color-surface);
-    background: rgb(255 255 255 / 8%);
+.hero .button-primary:hover {
+    background: var(--color-ink);
     color: var(--color-surface);
+}
+
+.hero .button-secondary {
+    color: var(--color-band);
+}
+
+.hero .button-secondary:hover,
+.hero .button-secondary[aria-expanded="true"] {
+    border-color: var(--color-band);
+    background: var(--color-tint);
+    color: var(--color-band);
+}
+
+.hero-filters {
+    display: grid;
+    gap: 0.75rem;
+    margin-block-start: 0.9rem;
+    padding-block-start: 0.9rem;
+    border-block-start: 1px solid var(--color-line);
+}
+
+@media (width >= 640px) {
+    .hero-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.hero-filters .field {
+    max-inline-size: none;
+    margin: 0;
+}
+
+.hero-filters .field-label {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+/* ---- Home -------------------------------------------------------------------
+   Below the band: How it works, the newest posts, why use the platform and,
+   for a guest, the call to register. Spacious sections on the page
+   background; only How it works and the call sit on a surface. */
+main .home-section {
+    margin-block: 1rem 3.5rem;
+}
+
+main .home-section:last-child {
+    margin-block-end: 1rem;
+}
+
+.home-section-head {
+    margin-block-end: 1.5rem;
+}
+
+.home-section-head h2,
+.home-cta h2 {
+    margin-block-end: 0;
+    font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem);
+    letter-spacing: -0.02em;
+}
+
+.home-section-head .page-lead {
+    margin-block-start: 0.5rem;
+}
+
+.home-more {
+    font-weight: 600;
+}
+
+.home-empty {
+    color: var(--color-muted);
+}
+
+/* One panel per journey, so another journey can sit beside the student's. */
+.journeys {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.journey {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--color-line);
+    border-radius: calc(var(--radius) * 2);
+    background: var(--color-surface);
+    box-shadow: 0 10px 30px var(--color-shadow);
+}
+
+.journey-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-block-end: 1.75rem;
+    font-size: 1.125rem;
+}
+
+.journey-icon {
+    display: inline-flex;
+    padding: 0.4rem;
+    border-radius: var(--radius-small);
+    background: var(--color-band);
+    color: var(--color-surface);
+}
+
+.journey-icon .icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+}
+
+.steps,
+.benefits {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.steps {
+    gap: 1.75rem 2rem;
+}
+
+@media (width >= 640px) {
+    .steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Four in a row, joined by a dashed line from each icon to the next. */
+@media (width >= 1100px) {
+    .steps {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .step {
+        position: relative;
+    }
+
+    .step:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        inset-block-start: 1.5rem;
+        inset-inline: 4rem -1.25rem;
+        border-block-start: 2px dashed var(--color-line);
+    }
+}
+
+.step-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    margin-block-end: 0.9rem;
+    border-radius: var(--radius);
+    background: var(--color-tint);
+    color: var(--color-primary);
+}
+
+.step-icon .icon {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+}
+
+.step-number {
+    margin-block-end: 0.25rem;
+    color: var(--color-primary-strong);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.step-number:lang(ar) {
+    font-size: 0.9rem;
+}
+
+.step-title,
+.benefit-title {
+    margin-block: 0 0.35rem;
+    color: var(--color-ink);
+    font-size: 1.0625rem;
+    line-height: 1.3;
+}
+
+.step-text,
+.benefit-text {
+    margin: 0;
+    color: var(--color-muted);
+}
+
+.benefits {
+    gap: 1.5rem 2rem;
+}
+
+@media (width >= 900px) {
+    .benefits {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.benefit {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.benefit .step-icon {
+    flex: none;
+    margin: 0;
+}
+
+/* The call to register: a light blue panel, the words at the start and the
+   buttons at the end, below them on phones. */
+.home-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid var(--color-line);
+    border-radius: calc(var(--radius) * 2);
+    background: var(--color-tint);
+}
+
+.home-cta-text {
+    margin: 0.5rem 0 0;
+    color: var(--color-muted);
 }
 
 /* ---- Messages (Flash style) ------------------------------------------------

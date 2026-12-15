@@ -29,24 +29,14 @@ final class PostController
             $categoryOptions[$category['category_id']] = Category::displayName($category['name'], $category['name_ar']);
         }
 
-        $cityOptions = [];
-        foreach (cities() as $city) {
-            $cityOptions[$city] = trans("city.$city");
-        }
-
-        $typeOptions = [];
-        foreach (Post::TYPES as $type) {
-            $typeOptions[$type] = trans("type.$type");
-        }
-
         View::render('public/posts', [
             'title'      => trans('nav.browse'),
             'scripts'    => ['api', 'posts'],
             'jsStrings'  => ['public.browse.count', 'public.browse.none', 'common.pages', 'common.previous_page', 'common.next_page'],
             'filters'    => $filters,
-            'types'      => $typeOptions,
+            'types'      => self::typeOptions(),
             'categories' => $categoryOptions,
-            'cities'     => $cityOptions,
+            'cities'     => self::cityOptions(),
             'posts'      => self::present($result['items']),
             'pagination' => $result['pagination'],
         ]);
@@ -154,6 +144,36 @@ final class PostController
             'category_id' => $filters['category'] === null ? null : (int) $filters['category'],
             'location'    => $filters['location'],
         ];
+    }
+
+    /**
+     * The post types for a filter, for Browse and Home's search.
+     *
+     * @return array<string, string> value => label
+     */
+    public static function typeOptions(): array
+    {
+        $options = [];
+        foreach (Post::TYPES as $type) {
+            $options[$type] = trans("type.$type");
+        }
+
+        return $options;
+    }
+
+    /**
+     * The cities for a filter (D-Q23b), for Browse and Home's search.
+     *
+     * @return array<string, string> key => name
+     */
+    public static function cityOptions(): array
+    {
+        $options = [];
+        foreach (cities() as $city) {
+            $options[$city] = trans("city.$city");
+        }
+
+        return $options;
     }
 
     /**
