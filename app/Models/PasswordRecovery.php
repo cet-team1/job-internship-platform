@@ -12,7 +12,11 @@ class PasswordRecovery extends Model
     /** How long a link works, counted from requested_at. */
     public const LINK_MINUTES = 60;
 
-    /** An account gets at most one recovery email in this time. */
+    /**
+     * An account gets a new link at the earliest this long after the one
+     * still open. Once that one is used or ended, its row is gone and the
+     * next request isn't held back.
+     */
     private const WAIT_MINUTES = 2;
 
     /**
@@ -105,8 +109,8 @@ class PasswordRecovery extends Model
     }
 
     /**
-     * Ends an open link, inside the transaction of User::updateAccount(),
-     * which has locked the account.
+     * Ends an open link, inside the transaction of User::updateAccount() or
+     * User::setActive(), which has locked the account.
      */
     public function deleteForUser(int $userId): void
     {

@@ -182,7 +182,7 @@ class User extends Model
      * The admin's edit of an account (FR3, Passwords). The values are already
      * validated by the controller; the role never changes (Admin users). With
      * a new email or password, an open recovery link stops working in the
-     * same transaction (Password recovery).
+     * same transaction (Recovery links).
      *
      * @param string      $email    already lowercase (Validator)
      * @param string|null $password a new password (D-Q13), or null to keep the current one
@@ -226,7 +226,9 @@ class User extends Model
      * Suspends or activates an account (D-Q5, D-Q5b). A second suspend or
      * activate changes nothing. The controller has already refused the
      * admin's own account; suspending another admin is refused here when no
-     * other active admin would be left (lock-out rule).
+     * other active admin would be left (lock-out rule). Suspending also ends
+     * an open recovery link, so activating doesn't bring it back (Recovery
+     * links).
      *
      * @return bool false only when that refusal happened
      */
@@ -239,6 +241,12 @@ class User extends Model
 
             $statement = $this->db->prepare('UPDATE users SET is_active = ? WHERE user_id = ?');
             $statement->execute([$active ? 1 : 0, $userId]);
+
+            // The UPDATE has locked the account. lock() before the admin check
+            // would let two admins who suspend each other block one another.
+            if (!$active) {
+                (new PasswordRecovery())->deleteForUser($userId);
+            }
 
             return true;
         });
@@ -324,9 +332,10 @@ class User extends Model
 
     /**
      * Locks an account until the caller's transaction ends. Whoever changes
-     * an account's recovery link locks the account first, always by its ID:
-     * so changes of one link wait for each other, even while it has no row to
-     * lock, and two of them never block each other.
+     * an account's recovery link locks the account first, always by its ID,
+     * with this or, in setActive(), with its UPDATE: so changes of one link
+     * wait for each other, even while it has no row to lock, and two of them
+     * never block each other.
      *
      * @return array{full_name: string, email: string, is_active: int}|null
      */
@@ -357,7 +366,7 @@ class User extends Model
 
     /**
      * The account of a session: findById() and password_hash, which Auth
-     * checks and drops again (Password recovery).
+     * checks and drops again (Password sessions).
      *
      * @return array<string, mixed>|null
      */

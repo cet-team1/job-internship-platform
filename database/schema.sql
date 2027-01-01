@@ -2,8 +2,10 @@
 -- Job & Internship Management Platform: database schema
 --
 -- Source of truth: PROJECT_RULES.md, Section 6 (tables, field rules,
--- deletion rules, database rules) and the Schema decision in Section 11.
--- Requirements: S1-DB-1, S1-DB-2, Field rules, Deadline, Title search.
+-- deletion rules, database rules) and the Schema and Recovery links
+-- decisions in Section 11.
+-- Requirements: S1-DB-1, S1-DB-2, S1-BE-14, Field rules, Deadline, Title
+-- search.
 --
 -- Runs on MySQL 8.0.16 or later and MariaDB 10.4 or later.
 -- MySQL before 8.0.16 parses CHECK constraints but does not enforce them.
@@ -62,7 +64,8 @@ CREATE TABLE users (
 -- ---------------------------------------------------------------------
 -- password_recoveries (+): the open recovery link of an account (S1-BE-14)
 -- Only the hash of the link's token is stored, so this table holds no
--- usable link. The row is deleted when the link is used.
+-- usable link. The row is deleted when the link is used, when the admin
+-- changes the account's email or password, and when the account is Suspended.
 -- ---------------------------------------------------------------------
 CREATE TABLE password_recoveries (
     recovery_id  INT UNSIGNED NOT NULL AUTO_INCREMENT,
