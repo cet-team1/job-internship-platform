@@ -106,7 +106,7 @@ final class AdminUserController
      * Saves the account: name, email (lowercase, unique) and phone, and a new
      * password under D-Q13 if one was entered. A new password ends the
      * account's open sessions on their next request; an admin who changes
-     * their own keeps this one (Password recovery).
+     * their own keeps this one (Password sessions).
      */
     public function update(int $id): void
     {
@@ -122,8 +122,11 @@ final class AdminUserController
 
         if ($validator->passes()) {
             if ($users->updateAccount($id, $values['full_name'], $values['email'], $values['phone'], $values['password'])) {
+                // Keeps this session (Password sessions). If another admin has
+                // replaced the password since, the login fails and the session
+                // ends on its next request.
                 if ($id === Auth::id() && $values['password'] !== null) {
-                    Auth::login($id);
+                    Auth::attempt($values['email'], $values['password']);
                 }
 
                 flash(Session::FLASH_SUCCESS, trans('admin.saved'));

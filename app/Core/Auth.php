@@ -52,7 +52,7 @@ final class Auth
      * deletion or an edit counts at once. The session of a Suspended or
      * deleted user ends here (D-Q5), and so does one opened with a password
      * that has been replaced since: the visitor continues as a guest
-     * (Password recovery).
+     * (Password sessions).
      */
     public static function init(): void
     {
@@ -193,8 +193,7 @@ final class Auth
 
     /**
      * Logs a user in without a password check: after attempt() has checked
-     * it, right after registration (FR1), or when an admin has changed their
-     * own password and keeps this session. A new session ID first, so an ID
+     * it, or right after registration (FR1). A new session ID first, so an ID
      * known before login is useless afterwards (Section 9.5); it also renews
      * the CSRF token.
      *
