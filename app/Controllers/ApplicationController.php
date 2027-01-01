@@ -28,8 +28,9 @@ final class ApplicationController
     /**
      * POST /api/applications/{id}/status. Unknown is 404; a company that
      * doesn't own the post 403; an invalid status 422. The same status again
-     * changes nothing and sends no email (D-Q6). The email goes after the
-     * model has returned, so a mail failure never undoes the change (FR11).
+     * changes nothing and sends no email (D-Q6); "changed" tells api.js to
+     * show that as a warning. The email goes after the model has returned, so
+     * a mail failure never undoes the change (FR11).
      */
     public function updateStatus(int $id): void
     {
@@ -52,11 +53,11 @@ final class ApplicationController
         $label = trans("status.$status");
 
         if ($applications->changeStatus($id, $status, Auth::id()) === null) {
-            View::json(true, trans('common.status_same', ['status' => $label]), ['status' => $status]);
+            View::json(true, trans('common.status_same', ['status' => $label]), ['status' => $status, 'changed' => false]);
         }
 
         Mailer::statusChanged($application, $status);
-        View::json(true, trans('common.status_changed', ['status' => $label]), ['status' => $status]);
+        View::json(true, trans('common.status_changed', ['status' => $label]), ['status' => $status, 'changed' => true]);
     }
 
     public function create(int $id): void
@@ -88,7 +89,7 @@ final class ApplicationController
 
         // Applied in another request since postToApplyTo() checked.
         if ($applicationId === null) {
-            flash(Session::FLASH_ERROR, trans('student.apply.already'));
+            flash(Session::FLASH_WARNING, trans('student.apply.already'));
             redirect("/posts/$id");
         }
 
@@ -97,6 +98,7 @@ final class ApplicationController
         $application = $applications->findById($applicationId);
         if ($application !== null) {
             Mailer::newApplication($application);
+            Mailer::applicationSubmitted($application);
         }
 
         flash(Session::FLASH_SUCCESS, trans('student.apply.submitted'));
@@ -120,7 +122,7 @@ final class ApplicationController
         }
 
         if ((new Application())->hasApplied($id, StudentController::studentId())) {
-            flash(Session::FLASH_ERROR, trans('student.apply.already'));
+            flash(Session::FLASH_WARNING, trans('student.apply.already'));
             redirect("/posts/$id");
         }
 
@@ -138,7 +140,7 @@ final class ApplicationController
         $cvs = (new Cv())->allForStudent(StudentController::studentId());
 
         if ($cvs === []) {
-            flash(Session::FLASH_ERROR, trans('student.apply.no_cv'));
+            flash(Session::FLASH_WARNING, trans('student.apply.no_cv'));
             redirect('/student/profile');
         }
 

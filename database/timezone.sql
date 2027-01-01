@@ -9,7 +9,7 @@
 --
 -- Import once per server, as root, from the project folder, then
 -- restart MySQL:
---   C:\xampp\mysql\bin\mysql.exe -u root -e "source database/timezone.sql"
+--   C:\xampp\mysql\bin\mariadb.exe -u root -e "source database/timezone.sql"
 -- README.md has the steps and the check query.
 --
 -- Runs on MySQL 8 and MariaDB 10.4 or later. It touches only the

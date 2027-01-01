@@ -18,7 +18,7 @@
  */
 
 // What app.js, api.js and validation.js say themselves.
-$sharedStrings = ['common.cancel', 'common.confirm', 'common.fix_errors', 'common.request_failed'];
+$sharedStrings = ['common.cancel', 'common.confirm', 'common.fix_errors', 'common.loading', 'common.request_failed'];
 
 $strings = [];
 foreach ([...$sharedStrings, ...($jsStrings ?? [])] as $key) {

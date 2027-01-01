@@ -7,6 +7,10 @@
 final class Session
 {
     public const FLASH_SUCCESS = 'success';
+
+    /** Neither a success nor a failure, e.g. nothing had to change (Warnings). */
+    public const FLASH_WARNING = 'warning';
+
     public const FLASH_ERROR = 'error';
 
     /** Own cookie name, so other PHP projects on localhost don't collide. */

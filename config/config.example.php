@@ -30,15 +30,18 @@ return [
     // Email (FR11, D-Q4). While "enabled" is false, or this section is
     // missing, nothing is sent: every email is written to
     // storage/logs/mail.log instead. With true, every setting below is
-    // required and checked at startup.
+    // required and checked at startup. README.md has the steps (Email).
     'mail' => [
         'enabled'    => false,
         'host'       => 'smtp.example.com',
         'port'       => 587,
         // 'tls' (STARTTLS, usually port 587) or 'ssl' (usually port 465).
         'encryption' => 'tls',
+        // Gmail: the full address, and an app password, not the account's
+        // own password.
         'username'   => 'your_smtp_user',
         'password'   => 'your_smtp_password',
+        // The address of the SMTP account, or one it may send as.
         'from_email' => 'no-reply@example.com',
         'from_name'  => 'Job & Internship Management Platform',
     ],

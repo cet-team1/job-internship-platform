@@ -11,7 +11,7 @@
  *   if (result.success) { ... result.data ... }
  *
  * options: method, data (an object; a GET sends it as the query) and control,
- * the element to disable while the request runs.
+ * the button to disable and show as loading while the request runs.
  *
  * The promise always resolves, to the response format or, if there is no valid
  * answer, to a failure in the same format. The message is shown here, so
@@ -50,17 +50,28 @@
         return { success: false, message: App.trans('common.request_failed'), data: null, errors: null };
     }
 
+    /** A success that changed nothing is a warning (Warnings). */
+    function messageType({ success, data }) {
+        if (!success) {
+            return 'error';
+        }
+
+        return data?.changed === false ? 'warning' : 'success';
+    }
+
     App.api = async (path, { method = 'GET', data = {}, control = null } = {}) => {
         const hadFocus = control !== null && control === document.activeElement;
 
         if (control) {
             control.disabled = true;
+            App.setLoading(control, true);
         }
 
         const result = await send(path, method, toFields(data));
 
         if (control) {
             control.disabled = false;
+            App.setLoading(control, false);
 
             // A disabled control loses the focus, and a keyboard user would
             // start again at the top of the page.
@@ -70,7 +81,7 @@
         }
 
         if (result.message !== '') {
-            App.showMessage(result.success ? 'success' : 'error', result.message);
+            App.showMessage(messageType(result), result.message);
         }
 
         return result;

@@ -34,7 +34,7 @@ final class Router
         }
 
         if (Auth::wasSuspended()) {
-            self::refuseGuest('auth.suspended');
+            self::refuseGuest('auth.suspended', Session::FLASH_ERROR);
         }
 
         // HEAD is a GET without the body.
@@ -168,7 +168,7 @@ final class Router
         }
 
         if (Auth::user() === null) {
-            self::refuseGuest('auth.login_required');
+            self::refuseGuest('auth.login_required', Session::FLASH_WARNING);
         }
 
         // A logged-in user who opens the login or a registration form.
@@ -180,13 +180,13 @@ final class Router
     }
 
     /** Sends a guest to the login page; /api never redirects. */
-    private static function refuseGuest(string $messageKey): never
+    private static function refuseGuest(string $messageKey, string $type): never
     {
         if (self::isApi()) {
             View::json(false, trans($messageKey), status: 401);
         }
 
-        flash(Session::FLASH_ERROR, trans($messageKey));
+        flash($type, trans($messageKey));
         redirect('/login');
     }
 
