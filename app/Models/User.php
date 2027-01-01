@@ -13,7 +13,8 @@ class User extends Model
 
     /**
      * How every password is hashed (Section 9.2): registration, an admin
-     * creating a user, and an admin setting a new password all call
+     * creating a user, an admin setting a new password and a password
+     * recovery all call
      * password_hash($password, User::PASSWORD_ALGO, User::PASSWORD_OPTIONS).
      *
      * Both are fixed rather than left to PHP. bcrypt is what the 72-byte limit
@@ -179,7 +180,9 @@ class User extends Model
 
     /**
      * The admin's edit of an account (FR3, Passwords). The values are already
-     * validated by the controller; the role never changes (Admin users).
+     * validated by the controller; the role never changes (Admin users). With
+     * a new email or password, an open recovery link stops working in the
+     * same transaction (Recovery links).
      *
      * @param string      $email    already lowercase (Validator)
      * @param string|null $password a new password (D-Q13), or null to keep the current one
@@ -191,6 +194,7 @@ class User extends Model
         $columns = 'full_name = ?, email = ?, phone = ?';
         $values = [$fullName, $email, $phone];
 
+        // Hashed before the transaction, as in create().
         if ($password !== null) {
             $columns .= ', password_hash = ?';
             $values[] = password_hash($password, self::PASSWORD_ALGO, self::PASSWORD_OPTIONS);
@@ -199,7 +203,14 @@ class User extends Model
         $values[] = $userId;
 
         try {
-            $this->db->prepare("UPDATE users SET $columns WHERE user_id = ?")->execute($values);
+            $this->inTransaction(function () use ($userId, $email, $password, $columns, $values): void {
+                $current = $this->lock($userId);
+                $this->db->prepare("UPDATE users SET $columns WHERE user_id = ?")->execute($values);
+
+                if ($password !== null || ($current['email'] ?? null) !== $email) {
+                    (new PasswordRecovery())->deleteForUser($userId);
+                }
+            });
         } catch (PDOException $error) {
             if (($error->errorInfo[1] ?? null) === self::DUPLICATE_KEY) {
                 return false;
@@ -215,7 +226,9 @@ class User extends Model
      * Suspends or activates an account (D-Q5, D-Q5b). A second suspend or
      * activate changes nothing. The controller has already refused the
      * admin's own account; suspending another admin is refused here when no
-     * other active admin would be left (lock-out rule).
+     * other active admin would be left (lock-out rule). Suspending also ends
+     * an open recovery link, so activating doesn't bring it back (Recovery
+     * links).
      *
      * @return bool false only when that refusal happened
      */
@@ -228,6 +241,12 @@ class User extends Model
 
             $statement = $this->db->prepare('UPDATE users SET is_active = ? WHERE user_id = ?');
             $statement->execute([$active ? 1 : 0, $userId]);
+
+            // The UPDATE has locked the account. lock() before the admin check
+            // would let two admins who suspend each other block one another.
+            if (!$active) {
+                (new PasswordRecovery())->deleteForUser($userId);
+            }
 
             return true;
         });
@@ -300,7 +319,36 @@ class User extends Model
     }
 
     /**
-     * Without password_hash, which only the login needs.
+     * Saves the new password of a recovery (S1-BE-14), inside the
+     * transaction of PasswordRecovery::complete().
+     *
+     * @param string $passwordHash made with PASSWORD_ALGO and PASSWORD_OPTIONS
+     */
+    public function updatePasswordHash(int $userId, string $passwordHash): void
+    {
+        $statement = $this->db->prepare('UPDATE users SET password_hash = ? WHERE user_id = ?');
+        $statement->execute([$passwordHash, $userId]);
+    }
+
+    /**
+     * Locks an account until the caller's transaction ends. Whoever changes
+     * an account's recovery link locks the account first, always by its ID,
+     * with this or, in setActive(), with its UPDATE: so changes of one link
+     * wait for each other, even while it has no row to lock, and two of them
+     * never block each other.
+     *
+     * @return array{full_name: string, email: string, is_active: int}|null
+     */
+    public function lock(int $userId): ?array
+    {
+        $statement = $this->db->prepare('SELECT full_name, email, is_active FROM users WHERE user_id = ? FOR UPDATE');
+        $statement->execute([$userId]);
+
+        return $statement->fetch() ?: null;
+    }
+
+    /**
+     * Without password_hash, which only the login and the session need.
      *
      * @return array<string, mixed>|null
      */
@@ -317,8 +365,36 @@ class User extends Model
     }
 
     /**
-     * The account for a login attempt (FR2), the only query that reads
-     * password_hash. Emails are stored lowercase (Field rules).
+     * The account of a session: findById() and password_hash, which Auth
+     * checks and drops again (Password sessions).
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findForSession(int $userId): ?array
+    {
+        $statement = $this->db->prepare(
+            'SELECT user_id, full_name, email, role, phone, is_active, created_at, password_hash
+             FROM users
+             WHERE user_id = ?'
+        );
+        $statement->execute([$userId]);
+
+        return $statement->fetch() ?: null;
+    }
+
+    /** @param string $email already lowercase (Validator) */
+    public function findIdByEmail(string $email): ?int
+    {
+        $statement = $this->db->prepare('SELECT user_id FROM users WHERE email = ?');
+        $statement->execute([$email]);
+        $userId = $statement->fetchColumn();
+
+        return $userId === false ? null : (int) $userId;
+    }
+
+    /**
+     * The account for a login attempt (FR2). Emails are stored lowercase
+     * (Field rules).
      *
      * @return array{user_id: int, password_hash: string, is_active: int}|null
      */
@@ -363,37 +439,5 @@ class User extends Model
         }
 
         return false;
-    }
-
-    /**
-     * Runs $work in a transaction: commits its result, or rolls back and
-     * rethrows.
-     *
-     * @template T
-     * @param callable(): T $work
-     * @return T
-     */
-    private function inTransaction(callable $work): mixed
-    {
-        $this->db->beginTransaction();
-
-        try {
-            $result = $work();
-            $this->db->commit();
-
-            return $result;
-        } catch (Throwable $error) {
-            if ($this->db->inTransaction()) {
-                try {
-                    $this->db->rollBack();
-                } catch (PDOException) {
-                    // The original error is the one to report; the server
-                    // rolls back an unfinished transaction when its
-                    // connection ends.
-                }
-            }
-
-            throw $error;
-        }
     }
 }

@@ -3,7 +3,8 @@
 use PHPMailer\PHPMailer\PHPMailer;
 
 /**
- * Email notifications (FR11, S1-BE-11, D-Q4): the one place that sends mail.
+ * Email notifications (FR11, S1-BE-11, D-Q4) and the password recovery email
+ * (S1-BE-14): the one place that sends mail.
  *
  * Every email holds both languages, English first and Arabic below a
  * separator, with a two-language subject (D-Q26), as HTML with a plain-text
@@ -107,6 +108,23 @@ final class Mailer
             'fullName'       => $fullName,
             'createdByAdmin' => $createdByAdmin,
             'link'           => url('/login'),
+        ]]);
+    }
+
+    /**
+     * The link of a password recovery (S1-BE-14). Like every email it goes to
+     * the log while sending is off or fails, link included.
+     *
+     * @param string $email the address stored for the account, never the one
+     *                      typed into the form
+     * @param string $token as PasswordRecovery::request() returned it
+     */
+    public static function passwordRecovery(string $email, string $fullName, string $token): void
+    {
+        self::send(static fn (): array => [$email, 'password-recovery', ['email.password_recovery.subject', []], [
+            'fullName' => $fullName,
+            'minutes'  => PasswordRecovery::LINK_MINUTES,
+            'link'     => url('/new-password', ['token' => $token]),
         ]]);
     }
 

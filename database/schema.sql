@@ -2,8 +2,10 @@
 -- Job & Internship Management Platform: database schema
 --
 -- Source of truth: PROJECT_RULES.md, Section 6 (tables, field rules,
--- deletion rules, database rules) and the Schema decision in Section 11.
--- Requirements: S1-DB-1, S1-DB-2, Field rules, Deadline, Title search.
+-- deletion rules, database rules) and the Schema and Recovery links
+-- decisions in Section 11.
+-- Requirements: S1-DB-1, S1-DB-2, S1-BE-14, Field rules, Deadline, Title
+-- search.
 --
 -- Runs on MySQL 8.0.16 or later and MariaDB 10.4 or later.
 -- MySQL before 8.0.16 parses CHECK constraints but does not enforce them.
@@ -57,6 +59,27 @@ CREATE TABLE users (
         CHECK (CAST(role AS BINARY) IN ('admin', 'company', 'student')),
     CONSTRAINT chk_users_is_active
         CHECK (is_active IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- password_recoveries (+): the open recovery link of an account (S1-BE-14)
+-- Only the hash of the link's token is stored, so this table holds no
+-- usable link. The row is deleted when the link is used, when the admin
+-- changes the account's email or password, and when the account is Suspended.
+-- ---------------------------------------------------------------------
+CREATE TABLE password_recoveries (
+    recovery_id  INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id      INT UNSIGNED NOT NULL,
+    token_hash   CHAR(64)     NOT NULL,            -- SHA-256 of the token, in hex
+    requested_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (recovery_id),
+    -- One row per account, so a newer link replaces the older one; also
+    -- serves as the FK index.
+    CONSTRAINT uq_password_recoveries_user_id UNIQUE (user_id),
+    CONSTRAINT uq_password_recoveries_token_hash UNIQUE (token_hash),
+    CONSTRAINT fk_password_recoveries_user_id FOREIGN KEY (user_id)
+        REFERENCES users (user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------

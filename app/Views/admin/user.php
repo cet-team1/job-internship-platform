@@ -18,8 +18,8 @@ $labels = [
     'full_name'        => $user['role'] === User::ROLE_COMPANY ? 'auth.contact_name' : 'auth.full_name',
     'email'            => 'auth.email',
     'phone'            => 'auth.phone',
-    'password'         => 'admin.users.new_password',
-    'password_confirm' => 'admin.users.new_password_confirm',
+    'password'         => 'common.new_password',
+    'password_confirm' => 'common.new_password_confirm',
 ];
 
 $notProvided = trans('common.not_provided');

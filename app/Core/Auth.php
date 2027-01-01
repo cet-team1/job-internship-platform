@@ -19,6 +19,9 @@ final class Auth
 
     private const SESSION_KEY = 'user_id';
 
+    /** Which password the session was opened with, see fingerprint(). */
+    private const PASSWORD_KEY = 'password_fingerprint';
+
     /**
      * A bcrypt hash of a random value nobody knows, made with
      * User::PASSWORD_ALGO and User::PASSWORD_OPTIONS like every real hash. An
@@ -47,7 +50,9 @@ final class Auth
     /**
      * Loads the user from the database on every request, so a suspension, a
      * deletion or an edit counts at once. The session of a Suspended or
-     * deleted user ends here (D-Q5).
+     * deleted user ends here (D-Q5), and so does one opened with a password
+     * that has been replaced since: the visitor continues as a guest
+     * (Password sessions).
      */
     public static function init(): void
     {
@@ -57,14 +62,15 @@ final class Auth
             return;
         }
 
-        $user = (new User())->findById($userId);
+        $user = (new User())->findForSession($userId);
+        $isActive = $user !== null && (int) $user['is_active'] === 1;
 
-        if ($user !== null && (int) $user['is_active'] === 1) {
-            self::$user = $user;
+        if ($isActive && Session::get(self::PASSWORD_KEY) === self::fingerprint($user['password_hash'])) {
+            self::setUser($user);
             return;
         }
 
-        self::$wasSuspended = $user !== null;
+        self::$wasSuspended = $user !== null && !$isActive;
 
         // A new session, so the next page can show a flash message.
         Session::destroy();
@@ -139,7 +145,7 @@ final class Auth
             return self::LOGIN_SUSPENDED;
         }
 
-        self::login((int) $account['user_id']);
+        self::login((int) $account['user_id'], $account['password_hash']);
 
         return self::LOGIN_OK;
     }
@@ -194,14 +200,42 @@ final class Auth
      * Never pass an ID taken from the request ($_GET, $_POST, a cookie or the
      * URL): that would log anyone in as any user. Only an ID the server has
      * just verified or created is safe.
+     *
+     * @param string|null $passwordHash the hash attempt() checked, so a
+     *     password replaced at that moment still ends this session; null for
+     *     the current one
      */
-    public static function login(int $userId): void
+    public static function login(int $userId, ?string $passwordHash = null): void
     {
+        $user = (new User())->findForSession($userId);
+
         Session::regenerate();
         Session::set(self::SESSION_KEY, $userId);
+        Session::set(self::PASSWORD_KEY, self::fingerprint($passwordHash ?? $user['password_hash'] ?? ''));
 
         self::forget();
-        self::$user = (new User())->findById($userId);
+        self::setUser($user);
+    }
+
+    /**
+     * Keeps the user without password_hash, so no view can ever print it.
+     *
+     * @param array<string, mixed>|null $user a row of User::findForSession()
+     */
+    private static function setUser(?array $user): void
+    {
+        unset($user['password_hash']);
+        self::$user = $user;
+    }
+
+    /**
+     * What a session remembers of its password. Every password_hash() has its
+     * own salt, so each new password gives another value, even the same one
+     * again; the session files never hold the hash itself.
+     */
+    private static function fingerprint(string $passwordHash): string
+    {
+        return hash('sha256', $passwordHash);
     }
 
     /** Clears what this request knows about the user. */
