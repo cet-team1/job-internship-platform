@@ -25,7 +25,7 @@ final class PasswordRecoveryController
 
     /**
      * Sends the link. Every valid email gets the same answer, so the form
-     * never tells which emails have an account.
+     * itself doesn't tell which emails have an account (Password recovery).
      */
     public function request(): void
     {

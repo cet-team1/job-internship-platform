@@ -3,7 +3,8 @@
 use PHPMailer\PHPMailer\PHPMailer;
 
 /**
- * Email notifications (FR11, S1-BE-11, D-Q4): the one place that sends mail.
+ * Email notifications (FR11, S1-BE-11, D-Q4) and the password recovery email
+ * (S1-BE-14): the one place that sends mail.
  *
  * Every email holds both languages, English first and Arabic below a
  * separator, with a two-language subject (D-Q26), as HTML with a plain-text
