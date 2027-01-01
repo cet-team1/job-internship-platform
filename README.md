@@ -106,6 +106,7 @@ The application sends these emails, each in English and Arabic:
 | A user registers, or the admin creates an account | The new user |
 | A student applies to a post | The company, and the student as a confirmation |
 | An application's status changes | The student |
+| A user asks for a link to choose a new password | That user |
 
 While `enabled` is `false`, or the `mail` section is missing, **nothing is sent**: each email is added to `storage/logs/mail.log` instead, which is where to read them during development.
 
@@ -147,6 +148,6 @@ Every setting is required once `enabled` is `true`; if one is missing or invalid
 
 3. Point the web server's document root at `public/`, if the host allows it. Otherwise the `.htaccess` files must keep working, because they protect the configuration, the CVs and the logs. Nginx ignores them, so there the document root must be `public/`.
 4. Check that private files are refused: opening `/config/config.php`, `/storage/logs/mail.log` and `/database/seed.sql` on your site must show an error, never the file.
-5. Keep `config/config.php` out of the repository, and clear `storage/logs/mail.log` from time to time: it contains names and email addresses.
+5. Keep `config/config.php` out of the repository, and clear `storage/logs/mail.log` from time to time: it contains names, email addresses and password recovery links.
 
 Project rules and conventions: [PROJECT_RULES.md](PROJECT_RULES.md). Terms: [GLOSSARY.md](GLOSSARY.md).
