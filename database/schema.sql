@@ -60,6 +60,26 @@ CREATE TABLE users (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
+-- password_recoveries (+): the open recovery link of an account (S1-BE-14)
+-- Only the hash of the link's token is stored, so this table holds no
+-- usable link. The row is deleted when the link is used.
+-- ---------------------------------------------------------------------
+CREATE TABLE password_recoveries (
+    recovery_id  INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id      INT UNSIGNED NOT NULL,
+    token_hash   CHAR(64)     NOT NULL,            -- SHA-256 of the token, in hex
+    requested_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (recovery_id),
+    -- One row per account, so a newer link replaces the older one; also
+    -- serves as the FK index.
+    CONSTRAINT uq_password_recoveries_user_id UNIQUE (user_id),
+    CONSTRAINT uq_password_recoveries_token_hash UNIQUE (token_hash),
+    CONSTRAINT fk_password_recoveries_user_id FOREIGN KEY (user_id)
+        REFERENCES users (user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
 -- companies: profile of a company account (1:0..1 with users)
 -- ---------------------------------------------------------------------
 CREATE TABLE companies (

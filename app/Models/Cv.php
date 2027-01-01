@@ -172,36 +172,4 @@ class Cv extends Model
         $statement = $this->db->prepare('SELECT student_id FROM students WHERE student_id = ? FOR UPDATE');
         $statement->execute([$studentId]);
     }
-
-    /**
-     * Runs $work in a transaction: commits its result, or rolls back and
-     * rethrows.
-     *
-     * @template T
-     * @param callable(): T $work
-     * @return T
-     */
-    private function inTransaction(callable $work): mixed
-    {
-        $this->db->beginTransaction();
-
-        try {
-            $result = $work();
-            $this->db->commit();
-
-            return $result;
-        } catch (Throwable $error) {
-            if ($this->db->inTransaction()) {
-                try {
-                    $this->db->rollBack();
-                } catch (PDOException) {
-                    // The original error is the one to report; the server
-                    // rolls back an unfinished transaction when its
-                    // connection ends.
-                }
-            }
-
-            throw $error;
-        }
-    }
 }
