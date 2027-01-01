@@ -98,3 +98,8 @@ _Avoid_: enabled
 A user account that is blocked from logging in.
 _Arabic_: موقوف
 _Avoid_: closed, banned, deactivated
+
+**Password recovery**:
+A user who forgot their password choosing a new one through a link sent to their email.
+_Arabic_: استعادة كلمة المرور
+_Avoid_: password reset
