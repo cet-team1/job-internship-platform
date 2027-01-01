@@ -111,6 +111,23 @@ final class Mailer
     }
 
     /**
+     * The link of a password recovery (S1-BE-14). Like every email it goes to
+     * the log while sending is off or fails, link included.
+     *
+     * @param string $email the address stored for the account, never the one
+     *                      typed into the form
+     * @param string $token as PasswordRecovery::request() returned it
+     */
+    public static function passwordRecovery(string $email, string $fullName, string $token): void
+    {
+        self::send(static fn (): array => [$email, 'password-recovery', ['email.password_recovery.subject', []], [
+            'fullName' => $fullName,
+            'minutes'  => PasswordRecovery::LINK_MINUTES,
+            'link'     => url('/new-password', ['token' => $token]),
+        ]]);
+    }
+
+    /**
      * A new application, to the company (FR8, #14).
      *
      * @param array<string, mixed> $application a row of Application::findById()

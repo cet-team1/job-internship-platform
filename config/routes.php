@@ -24,6 +24,11 @@ return [
     ['GET',  '/login',                          'AuthController@loginForm',            Auth::GUEST],
     ['POST', '/login',                          'AuthController@login',                Auth::GUEST],
     ['POST', '/logout',                         'AuthController@logout',               Auth::LOGGED_IN],
+    ['GET',  '/forgot-password',                'PasswordRecoveryController@requestForm',     Auth::GUEST],
+    ['POST', '/forgot-password',                'PasswordRecoveryController@request',         Auth::GUEST],
+    // The link of the recovery email: it also works while someone is logged in.
+    ['GET',  '/new-password',                   'PasswordRecoveryController@newPasswordForm', Auth::ALL],
+    ['POST', '/new-password',                   'PasswordRecoveryController@saveNewPassword', Auth::ALL],
     ['POST', '/language',                       'LanguageController@switch',           Auth::ALL],
     // Who may download which CV (D-Q16) is checked in the controller.
     ['GET',  '/cvs/{id}',                       'CvController@download',               Auth::LOGGED_IN],

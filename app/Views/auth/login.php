@@ -36,6 +36,8 @@
             'autocomplete' => 'current-password',
         ]) ?>
 
+        <p><a href="<?= escape(url('/forgot-password')) ?>"><?= escape(trans('auth.forgot_password')) ?></a></p>
+
         <p><button type="submit" class="button button-primary"><?= escape(trans('auth.login_submit')) ?></button></p>
     </form>
 </div>
