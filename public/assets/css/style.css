@@ -604,10 +604,16 @@ main section {
     }
 }
 
-/* The Arabic labels still fit in one row. */
+/* The Arabic labels still fit in one row, also beside a scrollbar that takes
+   space. */
 @media (width < 360px) {
+    .header-end,
+    .header-account {
+        gap: 0.25rem;
+    }
+
     .header-account .button {
-        padding-inline: 0.55rem;
+        padding-inline: 0.45rem;
     }
 }
 
