@@ -430,6 +430,44 @@ main section {
     margin: 0;
 }
 
+/* A guest's language button, Login and Register, above the menu (Header
+   buttons): at the end of the brand's row, or a row of their own below it
+   where they don't fit. */
+.guest-header .header-bar {
+    justify-content: flex-end;
+}
+
+.header-end {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.header-end .header-tools {
+    flex: none;
+}
+
+.header-account {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.header-account .button {
+    white-space: nowrap;
+}
+
+.header-account .button[aria-current] {
+    font-weight: 700;
+}
+
+.header-account .button-secondary[aria-current] {
+    border-color: var(--color-primary);
+    background: var(--color-tint);
+}
+
 .user-name {
     display: inline-flex;
     flex: 1 1 0;
@@ -556,6 +594,27 @@ main section {
     .header-tools .header-button .icon {
         display: none;
     }
+
+    .header-account .button {
+        padding-inline: 0.85rem;
+    }
+
+    .header-end .header-button {
+        padding-inline: 0.35rem;
+    }
+}
+
+/* The Arabic labels still fit in one row, also beside a scrollbar that takes
+   space. */
+@media (width < 360px) {
+    .header-end,
+    .header-account {
+        gap: 0.25rem;
+    }
+
+    .header-account .button {
+        padding-inline: 0.45rem;
+    }
 }
 
 @media (width >= 640px) {
@@ -563,8 +622,16 @@ main section {
         flex: 0 1 auto;
     }
 
+    .guest-header .brand {
+        margin-inline-end: auto;
+    }
+
     .header-tools {
         flex: 1 1 auto;
+    }
+
+    .header-end {
+        flex: none;
     }
 
     .user-name {

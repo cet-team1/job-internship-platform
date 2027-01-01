@@ -1,16 +1,15 @@
 <?php
 /**
  * The top of Home (Home hero): the headline, the intro, the search and the
- * links on the light-blue band, beside the student illustration and its
- * pale-blue shapes. The layout prints it, because for a guest the header sits
- * inside the band.
+ * link to Browse on the light-blue band, beside the student illustration and
+ * its pale-blue shapes. The layout prints it, because for a guest the header
+ * sits inside the band.
  *
  * The search is a GET form to Browse Jobs / Internships with the same query
  * parameters (FR7, Section 16). Its type and location filters are printed
  * open; home.js puts them behind the Filters button, so they stay usable
  * without JavaScript.
  *
- * @var list<array{0: string, 1: string, 2: string}>                      $links  path, label key, button class
  * @var array{types: array<string, string>, cities: array<string, string>}|null $search null without Browse
  */
 
@@ -51,12 +50,8 @@ $selects = $search === null ? [] : [
 <?php endforeach; ?>
             </div>
         </form>
-<?php endif; ?>
-<?php if ($links !== []): ?>
-        <div class="button-row hero-links">
-<?php foreach ($links as [$path, $labelKey, $class]): ?>
-            <a class="button <?= escape($class) ?>" href="<?= escape(url($path)) ?>"><?= escape(trans($labelKey)) ?></a>
-<?php endforeach; ?>
+        <div class="button-row">
+            <a class="button button-primary" href="<?= escape(url('/posts')) ?>"><?= escape(trans('nav.browse')) ?></a>
         </div>
 <?php endif; ?>
     </div>
