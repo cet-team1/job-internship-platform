@@ -11,6 +11,7 @@
     const count = document.getElementById('post-count');
     const pages = document.getElementById('post-pagination');
     const cardTemplate = document.getElementById('post-card-template');
+    const submitButton = form.querySelector('.post-filters-submit');
 
     /** Typing waits this long for the next key before it asks the server. */
     const TYPING_DELAY = 300;
@@ -18,6 +19,8 @@
     let timer = null;
     // Answers can arrive out of order; only the newest request's counts.
     let latest = 0;
+    // The address of the running search; null while none runs.
+    let running = null;
 
     /** The filled-in filters, as the query of /posts and of the API. */
     function filters() {
@@ -135,10 +138,24 @@
         pages.replaceChildren(nav);
     }
 
+    /** The Search button loads and the old results fade (Loading). */
+    function setRunning(address) {
+        running = address;
+        App.setLoading(submitButton, address !== null);
+        list.setAttribute('aria-busy', String(address !== null));
+    }
+
     async function search(page = 1) {
         clearTimeout(timer);
 
         const query = filters();
+        const address = pageUrl(query, page);
+
+        // The same search again, e.g. a second click.
+        if (address === running) {
+            return false;
+        }
+
         const data = Object.fromEntries(query);
 
         if (page > 1) {
@@ -147,10 +164,18 @@
 
         latest += 1;
         const request = latest;
+        setRunning(address);
         const result = await App.api('/api/posts/search', { data });
 
+        // A newer search runs, and it is the one that is loading now.
+        if (request !== latest) {
+            return false;
+        }
+
+        setRunning(null);
+
         // api.js has shown the message of a failure; the old results stay.
-        if (request !== latest || !result.success) {
+        if (!result.success) {
             return false;
         }
 

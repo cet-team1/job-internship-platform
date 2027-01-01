@@ -71,7 +71,7 @@
    7.57; on the Home band (tint): band 12.01, muted 6.56, control border
    3.79; white on band 13.85, on ink 17.14; control border on surface 4.36,
    on surface-2 4.10; the badges 6.37 to 8.33; the flash borders 5.02
-   (success) and 6.47 (error). */
+   (success), 5.02 (warning) and 6.47 (error). */
 :root {
     --color-page: #f3f6fb;
     --color-surface: #fff;
@@ -92,6 +92,7 @@
     --color-danger: #b91c1c;
     --color-danger-strong: #7f1d1d;
     --color-success: #15803d;
+    --color-warning: #b45309;
     --color-job: #1d4ed8;
     --color-internship: #93b4f5;
     --color-tooltip: #111827;
@@ -136,6 +137,17 @@
 *::before,
 *::after {
     box-sizing: border-box;
+}
+
+/* Only for screen readers. */
+.visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 /* hidden wins over a class that sets display, e.g. a .button that a script
@@ -608,7 +620,7 @@ main section {
     padding-block: 1.5rem;
 }
 
-/* ---- Home band (Home band) ------------------------------------------------
+/* ---- Home band (Home hero) ------------------------------------------------
    A light blue wash; navy only in the headline, the buttons and small
    details, and deeper blue shapes behind the illustration. For a guest the
    header sits inside it; for a logged-in user it tops the main column. */
@@ -1059,6 +1071,10 @@ main .home-section:last-child {
     box-shadow: 0 2px 8px var(--color-shadow);
 }
 
+.flash-warning {
+    --flash-color: var(--color-warning);
+}
+
 .flash-error {
     --flash-color: var(--color-danger);
 }
@@ -1173,6 +1189,55 @@ html:not(.js) .flash-close {
 :disabled {
     cursor: not-allowed;
     opacity: 0.6;
+}
+
+/* ---- Loading ----------------------------------------------------------------
+   A button whose request runs: a spinner over its hidden words, so it keeps
+   its size. Only the fill is transparent, so the spinner has the colour of
+   the words. */
+.is-loading {
+    position: relative;
+    cursor: progress;
+    -webkit-text-fill-color: transparent;
+}
+
+.is-loading:disabled {
+    cursor: progress;
+}
+
+.is-loading > .icon {
+    visibility: hidden;
+}
+
+.is-loading::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: auto;
+    border: 3px solid currentcolor;
+    border-block-start-color: transparent;
+    border-radius: 50%;
+    animation: loading-spin 800ms linear infinite;
+}
+
+/* Results that are about to change (live search). */
+[aria-busy="true"] {
+    opacity: 0.5;
+    transition: opacity var(--transition);
+}
+
+@keyframes loading-spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+@keyframes loading-fade {
+    50% {
+        opacity: 0.35;
+    }
 }
 
 /* ---- Tooltips ---------------------------------------------------------------
@@ -2252,13 +2317,18 @@ textarea.field-control {
 }
 
 /* ---- Motion ----------------------------------------------------------------- */
-/* Only short hover and focus changes and the dialog opening; none at all for
-   a visitor who asks for less motion. */
+/* Only short hover and focus changes, the dialog opening and the spinner;
+   none at all for a visitor who asks for less motion, except that the
+   spinner fades in place, as it must still show that something runs. */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
         animation: none !important;
         transition: none !important;
+    }
+
+    .is-loading::after {
+        animation: loading-fade 1.6s ease-in-out infinite !important;
     }
 }

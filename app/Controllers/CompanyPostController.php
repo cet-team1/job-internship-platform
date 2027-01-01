@@ -108,7 +108,7 @@ final class CompanyPostController
         if ((new Post())->close($id)) {
             flash(Session::FLASH_SUCCESS, trans('common.posts.closed'));
         } else {
-            flash(Session::FLASH_ERROR, trans('common.posts.already_closed'));
+            flash(Session::FLASH_WARNING, trans('common.posts.already_closed'));
         }
 
         redirect('/company/posts');

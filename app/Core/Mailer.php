@@ -41,6 +41,9 @@ final class Mailer
      */
     private static ?array $smtp = null;
 
+    /** The server didn't answer or refused the login, in this request. */
+    private static bool $isUnreachable = false;
+
     /** Static only: there is never a Mailer object. */
     private function __construct()
     {
@@ -58,6 +61,7 @@ final class Mailer
     public static function configure(array $settings): void
     {
         self::$smtp = null;
+        self::$isUnreachable = false;
         $enabled = $settings['enabled'] ?? false;
 
         if ($enabled === false) {
@@ -128,6 +132,27 @@ final class Mailer
     }
 
     /**
+     * A new application, to the student as a confirmation (FR8, S1-BE-11).
+     *
+     * @param array<string, mixed> $application a row of Application::findById()
+     */
+    public static function applicationSubmitted(array $application): void
+    {
+        self::send(static fn (): array => [
+            $application['email'],
+            'application-submitted',
+            ['email.application_submitted.subject', ['title' => $application['title']]],
+            [
+                'studentName' => $application['full_name'],
+                'title'       => $application['title'],
+                'companyName' => $application['company_name'],
+                'appliedAt'   => formatDate($application['applied_at'], true),
+                'link'        => url("/student/applications/{$application['application_id']}"),
+            ],
+        ]);
+    }
+
+    /**
      * A status change, to the student (FR9, D-Q6, #19). Only for a real
      * change: Application::changeStatus() returned the old status.
      *
@@ -179,12 +204,20 @@ final class Mailer
             return;
         }
 
+        // An application sends two emails; the visitor waits for a server that
+        // is down only once.
+        if (self::$isUnreachable) {
+            self::log('not sent: no connection to the mail server, see the email before', $to, $subjectText, $text);
+            return;
+        }
+
         try {
             $mail = self::smtpMailer();
             $mail->addAddress($to);
             $mail->Subject = $subjectText;
             $mail->Body = $html;
             $mail->AltBody = $text;
+            self::connect($mail);
             $mail->send();
         } catch (Throwable $error) {
             // PHPMailer's own message, without a stack trace; the password
@@ -256,6 +289,20 @@ final class Mailer
         $mail->setFrom($smtp['from_email'], $smtp['from_name']);
 
         return $mail;
+    }
+
+    /**
+     * Connects and logs in before send(), which would do the same: so a server
+     * that is down is told apart from one refused email.
+     */
+    private static function connect(PHPMailer $mail): void
+    {
+        try {
+            $mail->smtpConnect();
+        } catch (Throwable $error) {
+            self::$isUnreachable = true;
+            throw $error;
+        }
     }
 
     /**

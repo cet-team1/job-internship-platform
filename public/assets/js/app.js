@@ -1,8 +1,8 @@
 'use strict';
 
 /*
- * Loaded on every page: the menu button, messages, the language button and
- * the confirmation dialog. App is the one global object; api.js and
+ * Loaded on every page: the menu button, messages, the language button, the
+ * confirmation dialog and the loading state of sent forms. App is the one global object; api.js and
  * validation.js add to it.
  */
 const App = (() => {
@@ -29,7 +29,7 @@ const App = (() => {
     /**
      * Shows a message in the same area as the messages from PHP.
      *
-     * @param {'success'|'error'} type
+     * @param {'success'|'warning'|'error'} type
      * @param {string} text already translated
      */
     function showMessage(type, text) {
@@ -49,7 +49,33 @@ const App = (() => {
         area.scrollTop = area.scrollHeight;
     }
 
-    return { basePath, fill, trans, showMessage };
+    /** The buttons that are loading now. */
+    const loading = new Set();
+
+    /** Tells a screen reader what the spinner shows. */
+    const loadingStatus = document.createElement('p');
+    loadingStatus.className = 'visually-hidden';
+    loadingStatus.setAttribute('role', 'status');
+    document.body.append(loadingStatus);
+
+    /**
+     * Shows or ends a button's loading state: a spinner in place of its words,
+     * at the same size (Loading). Only the look: who calls this also keeps
+     * the request from being sent twice.
+     */
+    function setLoading(button, isLoading) {
+        button.classList.toggle('is-loading', isLoading);
+
+        if (isLoading) {
+            loading.add(button);
+        } else {
+            loading.delete(button);
+        }
+
+        loadingStatus.textContent = loading.size > 0 ? trans('common.loading') : '';
+    }
+
+    return { basePath, fill, trans, showMessage, setLoading };
 })();
 
 // Closing a message. The listener is on the document because messages come
@@ -164,5 +190,57 @@ document.querySelector('.language-form').addEventListener('submit', (event) => {
         asked = { form, button: event.submitter };
         question.textContent = form.dataset.confirm;
         dialog.showModal();
+    });
+})();
+
+// A normal form is sent once: its button loads until the next page is there,
+// and sending it again meanwhile does nothing (Loading). Registered after the
+// confirmation, so a refused or unconfirmed form never loads.
+(() => {
+    /**
+     * If the page is still here after this long, loading was stopped or the
+     * next page opened in another tab: the form can be sent again.
+     */
+    const GIVE_UP_DELAY = 60000;
+
+    /** The sent forms, each with its button and its timer. */
+    const sent = new Map();
+
+    function release(form) {
+        const { button, timer } = sent.get(form);
+
+        clearTimeout(timer);
+        sent.delete(form);
+        App.setLoading(button, false);
+    }
+
+    // Before every other listener, so a second try checks and asks nothing.
+    document.addEventListener('submit', (event) => {
+        if (sent.has(event.target)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    }, true);
+
+    document.addEventListener('submit', (event) => {
+        // Refused, waiting for the confirmation, or sent through Fetch.
+        if (event.defaultPrevented) {
+            return;
+        }
+
+        const form = event.target;
+        const button = event.submitter ?? form.querySelector('button:not([type="button"])');
+
+        // Not disabled: the browser would leave out the button's own value,
+        // which the language button needs.
+        sent.set(form, { button, timer: setTimeout(() => release(form), GIVE_UP_DELAY) });
+        App.setLoading(button, true);
+    });
+
+    // Back to this page, the browser may show it as it was left.
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+            [...sent.keys()].forEach(release);
+        }
     });
 })();

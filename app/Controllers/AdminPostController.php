@@ -65,7 +65,7 @@ final class AdminPostController
         if ((new Post())->close($id)) {
             flash(Session::FLASH_SUCCESS, trans('common.posts.closed'));
         } else {
-            flash(Session::FLASH_ERROR, trans('common.posts.already_closed'));
+            flash(Session::FLASH_WARNING, trans('common.posts.already_closed'));
         }
 
         redirect("/admin/posts/$id");
@@ -81,11 +81,12 @@ final class AdminPostController
         $posts = new Post();
 
         if (!$posts->reopen($id)) {
-            flash(Session::FLASH_ERROR, trans('admin.posts.already_open'));
+            flash(Session::FLASH_WARNING, trans('admin.posts.already_open'));
             redirect("/admin/posts/$id");
         }
 
-        flash(Session::FLASH_SUCCESS, trans(self::reopenedMessage($posts->findForEdit($id))));
+        $message = self::reopenedMessage($posts->findForEdit($id));
+        flash($message === 'admin.posts.reopened' ? Session::FLASH_SUCCESS : Session::FLASH_WARNING, trans($message));
         redirect("/admin/posts/$id");
     }
 
